@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.9", "3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run standalone unit tests (zero dependencies)
+        run: python -B scripts/test_prd_arch_diff.py -v
+      - name: Smoke-render built-in examples
+        run: |
+          python -B scripts/render_arch_diff.py --spec examples/layered-service.json -o preview-layered.html --pr-summary preview-layered.md
+          python -B scripts/render_arch_diff.py --spec examples/pipeline-lineage.json -o preview-lineage.html --pr-summary preview-lineage.md

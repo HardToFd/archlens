@@ -1,0 +1,12 @@
+{
+  "host": "github",
+  "boilerplate_patterns": [
+    "(^|/)generated/.*\\.ts$",
+    "\\.snap$",
+    "(^|/)__snapshots__/"
+  ],
+  "ddl_patterns": [
+    "(^|/)db/schema\\.rb$",
+    "(^|/)prisma/migrations/"
+  ]
+}

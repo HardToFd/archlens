@@ -1,0 +1,96 @@
+{
+  "prd_id": "PRD-EXAMPLE-LAYERED",
+  "title": "订单导出服务新增异步任务与鉴权隔离",
+  "subtitle": "分层服务标准演变示例",
+  "layout": "layered",
+  "animation_mode": "standard",
+  "revision": {
+    "version": "v1",
+    "rework_id": "初版",
+    "summary": "新增异步导出入口并下线同步全表查询"
+  },
+  "nodes": [
+    {
+      "id": "api",
+      "layer": 0,
+      "name": "OrderExportController",
+      "role": "HTTP 入口",
+      "state": "modified",
+      "delta": "切异步入队",
+      "summary": "将同步导出接口切换为提交异步任务并返回 task_id，同时保留权限校验。",
+      "files": ["app:src/controller/OrderExportController.php"],
+      "prds": ["AC-1"]
+    },
+    {
+      "id": "guard",
+      "layer": 0,
+      "name": "OrderQueryController",
+      "role": "既有查询 · 红线零改动",
+      "state": "guard",
+      "summary": "日常订单分页查询接口零触碰，作为回归保护边界。",
+      "files": [],
+      "repo": "app"
+    },
+    {
+      "id": "old_sync",
+      "layer": 1,
+      "name": "SyncCsvExporter",
+      "role": "旧同步导出 · 下线",
+      "state": "removed",
+      "summary": "移除易触发 504 超时的同步全表 CSV 导出逻辑。",
+      "files": ["app:src/service/SyncCsvExporter.php"],
+      "prds": ["AC-1"]
+    },
+    {
+      "id": "worker",
+      "layer": 1,
+      "name": "AsyncExportWorker",
+      "role": "异步导出消费",
+      "state": "added",
+      "delta": "新增",
+      "summary": "分批拉取订单并写入对象存储，完成后更新任务状态。",
+      "files": ["app:src/worker/AsyncExportWorker.php"],
+      "prds": ["AC-1", "AC-2"]
+    },
+    {
+      "id": "db",
+      "layer": 2,
+      "name": "export_tasks",
+      "role": "MySQL · 任务表",
+      "state": "ddl",
+      "is_new": true,
+      "summary": "新增导出任务状态表，支持幂等防重与过期清理。",
+      "files": ["app:sql/20261216_create_export_tasks.sql"],
+      "prds": ["AC-2"]
+    }
+  ],
+  "edges": [
+    {"from": "api", "to": "old_sync", "state": "removed", "label": "下线同步导出"},
+    {"from": "api", "to": "worker", "state": "added", "label": "提交任务"},
+    {"from": "worker", "to": "db", "state": "added", "risk": true, "label": "先执行建表 DDL"}
+  ],
+  "prd_items": [
+    {
+      "id": "AC-1",
+      "label": "异步化防超时",
+      "status": "pass",
+      "requirement": "导出请求需异步化并移除同步全表导出",
+      "actual": "入口切入队，旧 SyncCsvExporter 已删除",
+      "verify": "单测 PASS",
+      "nodes": ["api", "old_sync", "worker"]
+    },
+    {
+      "id": "AC-2",
+      "label": "任务状态可追踪",
+      "status": "warn",
+      "requirement": "落表记录任务状态与下载地址",
+      "actual": "新增 export_tasks DDL 及状态回写",
+      "verify": "DDL 待测试库执行",
+      "nodes": ["worker", "db"]
+    }
+  ],
+  "pre_deploy_alerts": [
+    {"level": "ddl", "text": "上线前先执行 sql/20261216_create_export_tasks.sql"}
+  ],
+  "muted_files": []
+}

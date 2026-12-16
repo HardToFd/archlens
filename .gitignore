@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+arch-diff-out/
+preview-*.html
+preview-*.md
+.DS_Store
+Thumbs.db

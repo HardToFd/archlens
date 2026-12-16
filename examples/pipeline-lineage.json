@@ -1,0 +1,95 @@
+{
+  "prd_id": "DW-EXAMPLE-LINEAGE",
+  "title": "广告小时宽表新增首创时间与聚合口径调整",
+  "subtitle": "数仓分层血缘演变示例",
+  "layout": "pipeline",
+  "animation_mode": "lineage",
+  "layer_headers": ["0. ODS 源表", "1. DWD 明细宽表", "2. DWS 汇总表", "3. VIEW 看板视图"],
+  "revision": {
+    "version": "v1",
+    "rework_id": "初版",
+    "summary": "DWD/DWS 加列并同步看板视图口径"
+  },
+  "nodes": [
+    {
+      "id": "ods",
+      "layer": 0,
+      "name": "ods_role_events",
+      "role": "ODS · 锚定源表",
+      "state": "untouched",
+      "summary": "既有 ODS 源表结构不变，已包含原始创角时间戳。",
+      "files": [],
+      "repo": "dw-sql"
+    },
+    {
+      "id": "dwd",
+      "layer": 1,
+      "name": "dwd_role_wide_hi",
+      "role": "DWD · DupKey",
+      "state": "ddl",
+      "is_new": false,
+      "contract": "DUPLICATE KEY(event_at, role_id) · DAY 分区",
+      "schema_delta": [
+        {"op": "+", "col": "first_create_at", "note": "新增首创时间"}
+      ],
+      "summary": "在既有明细宽表补齐 first_create_at 字段。",
+      "files": ["dw-sql:dwd/dwd_role_wide_hi.sql"],
+      "prds": ["DW-1"]
+    },
+    {
+      "id": "dws",
+      "layer": 2,
+      "name": "dws_role_hourly",
+      "role": "DWS · 小时汇总",
+      "state": "modified",
+      "contract": "AGGREGATE KEY(stat_hour, game_id) · 幂等重跑",
+      "schema_delta": [
+        {"op": "+", "col": "new_role_cnt", "note": "按首创时间聚合"},
+        {"op": "~", "col": "active_role_cnt", "note": "去重口径校准"}
+      ],
+      "summary": "基于 first_create_at 计算小时新增角色数并校准去重口径。",
+      "files": ["dw-sql:dws/dws_role_hourly.sql"],
+      "prds": ["DW-1", "DW-2"]
+    },
+    {
+      "id": "view",
+      "layer": 3,
+      "name": "v_ad_role_dashboard",
+      "role": "VIEW · 看板消费",
+      "state": "modified",
+      "summary": "透出 new_role_cnt 指标供看板查询。",
+      "files": ["dw-sql:ads/v_ad_role_dashboard.sql"],
+      "prds": ["DW-2"]
+    }
+  ],
+  "edges": [
+    {"from": "ods", "to": "dwd", "state": "modified", "label": "映射首创时间"},
+    {"from": "dwd", "to": "dws", "state": "modified", "risk": true, "label": "先回刷近7天分区"},
+    {"from": "dws", "to": "view", "state": "modified", "label": "透出新指标"}
+  ],
+  "prd_items": [
+    {
+      "id": "DW-1",
+      "label": "补齐首创时间字段",
+      "status": "pass",
+      "requirement": "DWD 与 DWS 补齐首创时间及新增角色统计",
+      "actual": "已完成 DDL 与小时汇总 SQL 更新",
+      "verify": "语法检查 PASS",
+      "nodes": ["dwd", "dws"]
+    },
+    {
+      "id": "DW-2",
+      "label": "看板口径同步",
+      "status": "warn",
+      "requirement": "看板视图透出 new_role_cnt 且历史 7 天一致",
+      "actual": "视图已更新，待历史分区回刷验收",
+      "verify": "回刷 NOT_RUN",
+      "nodes": ["dws", "view"]
+    }
+  ],
+  "pre_deploy_alerts": [
+    {"level": "ddl", "text": "先对 dwd_role_wide_hi 执行 ALTER TABLE 加列"},
+    {"level": "backfill", "text": "发布后需按日分区回刷近 7 天 dws_role_hourly"}
+  ],
+  "muted_files": []
+}
