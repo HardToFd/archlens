@@ -3307,7 +3307,10 @@ def main(argv: list[str] | None = None) -> int:
         "edge_hints_total": coverage.get("edge_hints_total", 0),
         "unmapped_edge_hints": len(coverage.get("unmapped_edge_hints") or []),
     }
-    sys.stdout.write(json.dumps(status_msg, ensure_ascii=False) + "\n")
+    try:
+        sys.stdout.write(json.dumps(status_msg, ensure_ascii=False) + "\n")
+    except UnicodeEncodeError:
+        sys.stdout.write(json.dumps(status_msg, ensure_ascii=True) + "\n")
 
     if args.strict_coverage and coverage["has_diff_summary"] and not coverage["ok"]:
         return 2

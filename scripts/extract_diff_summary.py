@@ -955,13 +955,16 @@ def main(argv: list[str] | None = None) -> int:
         "edge_hints": edge_hints,
     }
 
-    text = json.dumps(payload, ensure_ascii=False, indent=2)
     if args.output:
+        text = json.dumps(payload, ensure_ascii=False, indent=2)
         out_path = Path(args.output)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(text + "\n", encoding="utf-8")
     else:
-        sys.stdout.write(text + "\n")
+        try:
+            sys.stdout.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+        except UnicodeEncodeError:
+            sys.stdout.write(json.dumps(payload, ensure_ascii=True, indent=2) + "\n")
     return 0
 
 
