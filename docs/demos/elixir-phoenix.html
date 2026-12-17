@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="en" data-theme="dark" data-lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>[v1 · 296abf4] 为 Socket 序列化器新增 max_parse_heap_size 内存防护上限</title>
+  <title>[v1 · 296abf4] Add max_parse_heap_size safeguard to Phoenix Socket serializer</title>
   <style>
     * { box-sizing: border-box; }
 
@@ -127,8 +127,19 @@
       background: var(--surface);
       color: var(--text);
       font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
     }
     .btn:hover { border-color: var(--primary); }
+    .lang-btn {
+      border-color: var(--primary);
+      background: var(--primary-bg);
+      color: var(--primary);
+      font-weight: 600;
+    }
     .btn.holding {
       background: var(--amber-bg);
       border-color: var(--amber);
@@ -331,7 +342,7 @@
     }
     .svg-scroll.dragging { cursor: grabbing; }
     svg#archSvg {
-      width: 1096px;
+      width: 1115px;
       max-width: none;
       height: auto;
       display: block;
@@ -874,26 +885,28 @@
       <div>
         <div class="meta">
           <span class="rev-badge">v1 · 296abf4 @ 296abf422</span>
-          <span>PHOENIX-SOCKET-HEAP · 7 文件 · +307 / -9 行</span>
-          <button id="btnCoverage" type="button" class="cov-badge cov-ok">文件覆盖 7/7 ✓</button>
+          <span>PHOENIX-SOCKET-HEAP · 7 files · +307 / -9 lines</span>
+          <button id="btnCoverage" type="button" class="cov-badge cov-ok">Coverage 7/7 ✓</button>
         </div>
-        <h1>为 Socket 序列化器新增 max_parse_heap_size 内存防护上限</h1>
+        <h1>Add max_parse_heap_size safeguard to Phoenix Socket serializer</h1>
       </div>
       <div class="controls">
-        <button id="btnHoldBefore" type="button" class="btn" title="按住瞬间对照改动前结构">👁 按住看改前</button>
-        <button id="btnPlay" type="button" class="btn">⏸ 暂停</button>
-        <div class="seg"><button type="button" data-set-phase="before" class="phase-btn active">改前</button><button type="button" data-set-phase="diff-mod" class="phase-btn">改既有</button><button type="button" data-set-phase="after" class="phase-btn">改后</button></div>
+        <a class="btn nav-link" href="../index.html" title="Back to 18-Language Interactive Demo Gallery">← Gallery</a>
+        <button id="btnHoldBefore" type="button" class="btn" title="Hold to compare baseline architecture before changes" data-i18n="btn_hold_before">👁 Hold Before</button>
+        <button id="btnPlay" type="button" class="btn">⏸ Pause</button>
+        <div class="seg"><button type="button" data-set-phase="before" class="phase-btn active">Before</button><button type="button" data-set-phase="diff-mod" class="phase-btn">Modified</button><button type="button" data-set-phase="after" class="phase-btn">After</button></div>
+        <a id="btnLangLink" class="btn nav-link lang-btn" href="elixir-phoenix.zh.html" title="Switch to Chinese / 切换为中文界面">🌐 中文</a>
         <button id="btnTheme" type="button" class="btn">☀️</button>
       </div>
     </header>
 
     <section id="covDrawer" class="cov-drawer"></section>
 
-    <div class="pills"><span class="filter-group"><span class="pills-label">仓库：</span><span class="repo-pill static" style="border-color:var(--repo-0);color:var(--repo-0)"><i class="pdot" style="background:var(--repo-0)"></i>phoenix @296abf4</span></span></div>
+    <div class="pills"><span class="filter-group"><span class="pills-label" data-i18n="repo_label">Repos:</span><span class="repo-pill static" style="border-color:var(--repo-0);color:var(--repo-0)"><i class="pdot" style="background:var(--repo-0)"></i>phoenix @296abf4</span></span></div>
 
     <div class="pills">
-      <span class="pills-label">PRD 映射：</span>
-      <button type="button" data-prd="all" class="pill active">全貌</button><button type="button" data-prd="AC-1" class="pill"><i class="pdot" style="background:var(--green)"></i>Socket 序列化堆上限生效</button><button type="button" data-prd="AC-2" class="pill"><i class="pdot" style="background:var(--green)"></i>WebSocket 与 LongPoll 双通道验证</button>
+      <span class="pills-label" data-i18n="prd_mapping">PRD Mapping:</span>
+      <button type="button" data-prd="all" data-i18n="prd_all" class="pill active">All</button><button type="button" data-prd="AC-1" class="pill"><i class="pdot" style="background:var(--green)"></i>Enforce socket parse heap limit</button><button type="button" data-prd="AC-2" class="pill"><i class="pdot" style="background:var(--green)"></i>WebSocket &amp; LongPoll verification</button>
     </div>
 
     <section class="stage-box">
@@ -904,33 +917,33 @@
           <span id="phaseSub" style="color: var(--muted)"></span>
         </div>
         <div class="legend">
-          <span><i class="dot" style="background: var(--red)"></i>移除/DDL</span>
-          <span><i class="dot" style="background: var(--amber)"></i>改既有/风险</span>
-          <span><i class="dot" style="background: var(--green)"></i>新增</span>
-          <span><i class="dot" style="background: var(--muted)"></i>未动</span>
+          <span><i class="dot" style="background: var(--red)"></i><em style="font-style:normal" data-i18n="legend_rem_ddl">Removed / DDL</em></span>
+          <span><i class="dot" style="background: var(--amber)"></i><em style="font-style:normal" data-i18n="legend_mod_risk">Modified / Risk</em></span>
+          <span><i class="dot" style="background: var(--green)"></i><em style="font-style:normal" data-i18n="legend_add">Added</em></span>
+          <span><i class="dot" style="background: var(--muted)"></i><em style="font-style:normal" data-i18n="legend_untouched">Unchanged</em></span>
           <span class="zoom-bar">
-            <button id="btnZoomOut" type="button" title="缩小">−</button>
-            <button id="btnZoomReset" type="button" title="100% 原始清晰尺寸">100%</button>
-            <button id="btnZoomIn" type="button" title="放大">+</button>
-            <button id="btnZoomFit" type="button" title="适配屏幕宽度">适配</button>
+            <button id="btnZoomOut" type="button" title="Zoom out">−</button>
+            <button id="btnZoomReset" type="button" title="Reset to 100% crisp scale">100%</button>
+            <button id="btnZoomIn" type="button" title="Zoom in">+</button>
+            <button id="btnZoomFit" type="button" title="Fit to viewport width" data-i18n="zoom_fit">Fit</button>
           </span>
         </div>
       </div>
 
       <div class="layer-bar">
         <div class="layer-bar-left">
-          <span class="pills-label">图层层级：</span>
-          <button type="button" class="layer-toggle active" data-layer-toggle="bands" title="切换 L0 架构泳道底带与层级标尺"><span class="ztag">L0</span>泳道</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="edges-base" title="切换 L1 常规依赖边（大图去噪）"><span class="ztag">L1</span>普通边</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="edges-risk" title="切换 L2 琥珀风险边"><span class="ztag">L2</span>风险边</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="nodes-anchor" title="切换 L3 未动/护栏锚定节点"><span class="ztag">L3</span>锚定节点</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="annotations" title="切换 L5 连线文字标签"><span class="ztag">L5</span>边标签</button>
+          <span class="pills-label" data-i18n="layer_label">SVG Layers:</span>
+          <button type="button" class="layer-toggle active" data-layer-toggle="bands" title="Toggle L0 architecture swimlane bands &amp; layer headers"><span class="ztag">L0</span><span data-i18n="l0_name">Bands</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="edges-base" title="Toggle L1 standard dependency edges (declutter large graphs)"><span class="ztag">L1</span><span data-i18n="l1_name">Base Edges</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="edges-risk" title="Toggle L2 elevated amber risk edges"><span class="ztag">L2</span><span data-i18n="l2_name">Risk Edges</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="nodes-anchor" title="Toggle L3 unchanged &amp; guard anchor nodes"><span class="ztag">L3</span><span data-i18n="l3_name">Anchors</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="annotations" title="Toggle L5 edge text annotations"><span class="ztag">L5</span><span data-i18n="l5_name">Labels</span></button>
         </div>
-        <button id="btnClearFocus" type="button" class="layer-focus-btn" title="清除节点邻域或泳道层聚焦">✕ 退出聚焦</button>
+        <button id="btnClearFocus" type="button" class="layer-focus-btn" title="Clear node neighborhood or swimlane spotlight" data-i18n="btn_clear_focus">✕ Clear Focus</button>
       </div>
 
       <div class="svg-scroll">
-        <svg id="archSvg" viewBox="0 0 1096 578" data-phase="before" data-anim="standard" data-prd-active="false" data-focus-active="false">
+        <svg id="archSvg" viewBox="0 0 1115 578" data-phase="before" data-anim="standard" data-prd-active="false" data-focus-active="false">
           <defs>
             <filter id="cardElevation" x="-8%" y="-10%" width="116%" height="128%">
               <feDropShadow dx="0" dy="3" stdDeviation="3.2" flood-color="#000000" flood-opacity="0.22" />
@@ -948,12 +961,12 @@
               <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--red)" />
             </marker>
           </defs>
-          <g id="layer-bands" data-layer="bands"><g class="lane-group" data-band-layer="0"><rect class="swimlane-band" x="8" y="18.0" width="1080.0" height="118.0" rx="12" /><g class="lane-header" data-band-trigger="0"><title>0. Endpoint 传输配置入口</title><rect x="14" y="66.0" width="176.0" height="26.0" rx="6" fill="var(--surface)" stroke="var(--border)" /><text x="102.0" y="83.0" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="600">0. Endpoint 传输配置入口</text></g></g><g class="lane-group" data-band-layer="1"><rect class="swimlane-band band-alt" x="8" y="216.0" width="1080.0" height="118.0" rx="12" /><g class="lane-header" data-band-trigger="1"><title>1. Socket 序列化器与 Channel 引擎</title><rect x="14" y="264.0" width="176.0" height="26.0" rx="6" fill="var(--surface)" stroke="var(--border)" /><text x="102.0" y="281.0" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="600">1. Socket 序列化器与 Ch…</text></g></g><g class="lane-group" data-band-layer="2"><rect class="swimlane-band" x="8" y="414.0" width="1080.0" height="118.0" rx="12" /><g class="lane-header" data-band-trigger="2"><title>2. WebSocket / LongPoll 集成测试</title><rect x="14" y="462.0" width="176.0" height="26.0" rx="6" fill="var(--surface)" stroke="var(--border)" /><text x="102.0" y="479.0" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="600">2. WebSocket / LongPoll…</text></g></g></g>
-          <g id="layer-edges-base" data-layer="edges-base"><path data-from="endpoint" data-to="socket" data-prds="AC-1" class="arch-edge edge-mod" d="M 648.0 120.0 L 648.0 166.0 Q 648.0 176.0 638.0 176.0 L 434.5 176.0 Q 424.5 176.0 424.5 186.0 L 424.5 232.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrMuted)" /><path data-from="ex_tests" data-to="socket" data-prds="" class="arch-edge edge-mod" d="M 648.0 434.0 L 648.0 388.0 Q 648.0 378.0 638.0 378.0 L 434.5 378.0 Q 424.5 378.0 424.5 368.0 L 424.5 322.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrMuted)" /></g>
-          <g id="layer-edges-risk" data-layer="edges-risk"><path data-from="socket" data-to="channel" data-prds="AC-1" class="arch-edge edge-mod risk-edge edge-flowing" d="M 572.5 277.0 L 719.5 277.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrAmber)" /></g>
+          <g id="layer-bands" data-layer="bands"><g class="lane-group" data-band-layer="0"><rect class="swimlane-band" x="8" y="18.0" width="1099.0" height="118.0" rx="12" /><g class="lane-header" data-band-trigger="0"><title>0. Endpoint Transport Config</title><rect x="14" y="66.0" width="176.0" height="26.0" rx="6" fill="var(--surface)" stroke="var(--border)" /><text x="102.0" y="83.0" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="600">0. Endpoint Transport C…</text></g></g><g class="lane-group" data-band-layer="1"><rect class="swimlane-band band-alt" x="8" y="216.0" width="1099.0" height="118.0" rx="12" /><g class="lane-header" data-band-trigger="1"><title>1. Socket Serializer &amp; Channel</title><rect x="14" y="264.0" width="176.0" height="26.0" rx="6" fill="var(--surface)" stroke="var(--border)" /><text x="102.0" y="281.0" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="600">1. Socket Serializer &amp;…</text></g></g><g class="lane-group" data-band-layer="2"><rect class="swimlane-band" x="8" y="414.0" width="1099.0" height="118.0" rx="12" /><g class="lane-header" data-band-trigger="2"><title>2. WS / LongPoll Integration Tests</title><rect x="14" y="462.0" width="176.0" height="26.0" rx="6" fill="var(--surface)" stroke="var(--border)" /><text x="102.0" y="479.0" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="600">2. WS / LongPoll Integr…</text></g></g></g>
+          <g id="layer-edges-base" data-layer="edges-base"><path data-from="endpoint" data-to="socket" data-prds="AC-1" class="arch-edge edge-mod" d="M 657.5 120.0 L 657.5 166.0 Q 657.5 176.0 647.5 176.0 L 416.0 176.0 Q 406.0 176.0 406.0 186.0 L 406.0 232.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrMuted)" /><path data-from="ex_tests" data-to="socket" data-prds="AC-2" class="arch-edge edge-mod" d="M 657.5 434.0 L 657.5 388.0 Q 657.5 378.0 647.5 378.0 L 416.0 378.0 Q 406.0 378.0 406.0 368.0 L 406.0 322.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrMuted)" /></g>
+          <g id="layer-edges-risk" data-layer="edges-risk"><path data-from="socket" data-to="channel" data-prds="AC-1" class="arch-edge edge-mod risk-edge edge-flowing" d="M 554.0 277.0 L 757.0 277.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrAmber)" /></g>
           <g id="layer-nodes-anchor" data-layer="nodes-anchor"></g>
-          <g id="layer-nodes-active" data-layer="nodes-active"><g data-node="endpoint" data-layer="0" data-prds="AC-1" data-repos="phoenix" class="arch-node node-mod"><title>Phoenix.Endpoint (endpoint.ex) — Elixir 端点配置 (+33/-4) [phoenix]</title><rect class="card-bg" x="500.0" y="38.0" width="296.0" height="82.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="516.0" y="66.0" fill="var(--muted)" font-size="12.5">Elixir 端点配置 (+33/-4)</text><text x="516.0" y="94.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">Phoenix.Endpoint (endpoint.…</text><g class="repo-tag"><rect x="512.0" y="29.0" width="69.7" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="520.5" cy="38.0" r="3" fill="var(--repo-0)" /><text x="527.5" y="41.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">phoenix</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="606.0" y="110.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="648.0" y="124.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="socket" data-layer="1" data-prds="AC-1" data-repos="phoenix" class="arch-node node-mod"><title>Phoenix.Socket (socket.ex) — Socket 序列化防护 (+99/-3) [phoenix]</title><rect class="card-bg" x="276.5" y="236.0" width="296.0" height="82.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="292.5" y="264.0" fill="var(--muted)" font-size="12.5">Socket 序列化防护 (+99/-3)</text><text x="292.5" y="292.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">Phoenix.Socket (socket.ex)</text><g class="repo-tag"><rect x="288.5" y="227.0" width="69.7" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="297.0" cy="236.0" r="3" fill="var(--repo-0)" /><text x="304.0" y="239.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">phoenix</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="382.5" y="308.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="424.5" y="322.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="channel" data-layer="1" data-prds="AC-1" data-repos="phoenix" class="arch-node node-mod"><title>Phoenix.Channel (channel.ex) — Channel 消息消费 [phoenix]</title><rect class="card-bg" x="723.5" y="236.0" width="296.0" height="82.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="739.5" y="264.0" fill="var(--muted)" font-size="12.5">Channel 消息消费</text><text x="739.5" y="292.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">Phoenix.Channel (channel.ex)</text><g class="repo-tag"><rect x="735.5" y="227.0" width="69.7" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="744.0" cy="236.0" r="3" fill="var(--repo-0)" /><text x="751.0" y="239.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">phoenix</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="829.5" y="308.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="871.5" y="322.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="ex_tests" data-layer="2" data-prds="AC-2" data-repos="phoenix" class="arch-node node-mod"><title>WS / LongPoll / Socket Tests (4) — ExUnit 集成与单测 (+171) [phoenix]</title><rect class="card-bg" x="500.0" y="434.0" width="296.0" height="82.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="516.0" y="462.0" fill="var(--muted)" font-size="12.5">ExUnit 集成与单测 (+171)</text><text x="516.0" y="490.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">WS / LongPoll / Socket Test…</text><g class="repo-tag"><rect x="512.0" y="425.0" width="69.7" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="520.5" cy="434.0" r="3" fill="var(--repo-0)" /><text x="527.5" y="437.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">phoenix</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="606.0" y="506.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="648.0" y="520.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g></g>
-          <g id="layer-annotations" data-layer="annotations"><g data-from="endpoint" data-to="socket" data-prds="AC-1" class="edge-label"><rect x="479.8" y="148.0" width="113.0" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1" /><text x="536.2" y="164.5" text-anchor="middle" fill="var(--muted)" font-size="12.5" font-weight="500">下发堆上限配置</text></g><g data-from="socket" data-to="channel" data-prds="AC-1" class="edge-label pill-risk"><rect x="589.5" y="247.0" width="113.0" height="24" rx="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.1" /><text x="646.0" y="263.5" text-anchor="middle" fill="var(--amber)" font-size="12.5" font-weight="500">反序列化堆防护</text></g><g data-from="ex_tests" data-to="socket" data-prds="" class="edge-label"><rect x="463.2" y="350.0" width="146.0" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1" /><text x="536.2" y="366.5" text-anchor="middle" fill="var(--muted)" font-size="12.5" font-weight="500">WS &amp; LongPoll 校验</text></g></g>
+          <g id="layer-nodes-active" data-layer="nodes-active"><g data-node="endpoint" data-layer="0" data-prds="AC-1" data-repos="phoenix" class="arch-node node-mod"><title>Phoenix.Endpoint (endpoint.ex) — Elixir Endpoint Config (+33/-4) [phoenix]</title><rect class="card-bg" x="509.5" y="38.0" width="296.0" height="82.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="525.5" y="66.0" fill="var(--muted)" font-size="12.5">Elixir Endpoint Config (+33/-4)</text><text x="525.5" y="94.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">Phoenix.Endpoint (endpoint.…</text><g class="repo-tag"><rect x="521.5" y="29.0" width="69.7" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="530.0" cy="38.0" r="3" fill="var(--repo-0)" /><text x="537.0" y="41.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">phoenix</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="615.5" y="110.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="657.5" y="124.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="socket" data-layer="1" data-prds="AC-1" data-repos="phoenix" class="arch-node node-mod"><title>Phoenix.Socket (socket.ex) — Socket Serializer Guard (+99/-3) [phoenix]</title><rect class="card-bg" x="258.0" y="236.0" width="296.0" height="82.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="274.0" y="264.0" fill="var(--muted)" font-size="12.5">Socket Serializer Guard (+99/-3)</text><text x="274.0" y="292.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">Phoenix.Socket (socket.ex)</text><g class="repo-tag"><rect x="270.0" y="227.0" width="69.7" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="278.5" cy="236.0" r="3" fill="var(--repo-0)" /><text x="285.5" y="239.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">phoenix</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="364.0" y="308.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="406.0" y="322.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="channel" data-layer="1" data-prds="AC-1" data-repos="phoenix" class="arch-node node-mod"><title>Phoenix.Channel (channel.ex) — Channel Message Routing [phoenix]</title><rect class="card-bg" x="761.0" y="236.0" width="296.0" height="82.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="777.0" y="264.0" fill="var(--muted)" font-size="12.5">Channel Message Routing</text><text x="777.0" y="292.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">Phoenix.Channel (channel.ex)</text><g class="repo-tag"><rect x="773.0" y="227.0" width="69.7" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="781.5" cy="236.0" r="3" fill="var(--repo-0)" /><text x="788.5" y="239.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">phoenix</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="867.0" y="308.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="909.0" y="322.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="ex_tests" data-layer="2" data-prds="AC-2" data-repos="phoenix" class="arch-node node-mod"><title>WS / LongPoll / Socket Tests (4) — ExUnit Integration &amp; Unit (+171) [phoenix]</title><rect class="card-bg" x="509.5" y="434.0" width="296.0" height="82.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="525.5" y="462.0" fill="var(--muted)" font-size="12.5">ExUnit Integration &amp; Unit (+171)</text><text x="525.5" y="490.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">WS / LongPoll / Socket Test…</text><g class="repo-tag"><rect x="521.5" y="425.0" width="69.7" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="530.0" cy="434.0" r="3" fill="var(--repo-0)" /><text x="537.0" y="437.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">phoenix</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="615.5" y="506.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="657.5" y="520.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g></g>
+          <g id="layer-annotations" data-layer="annotations"><g data-from="endpoint" data-to="socket" data-prds="AC-1" class="edge-label"><rect x="468.2" y="148.0" width="127.0" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1" /><text x="531.8" y="164.5" text-anchor="middle" fill="var(--muted)" font-size="12.5" font-weight="500">Pass heap limit</text></g><g data-from="socket" data-to="channel" data-prds="AC-1" class="edge-label pill-risk"><rect x="571.0" y="247.0" width="169.0" height="24" rx="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.1" /><text x="655.5" y="263.5" text-anchor="middle" fill="var(--amber)" font-size="12.5" font-weight="500">Guard deserialization</text></g><g data-from="ex_tests" data-to="socket" data-prds="AC-2" class="edge-label"><rect x="450.8" y="350.0" width="162.0" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1" /><text x="531.8" y="366.5" text-anchor="middle" fill="var(--muted)" font-size="12.5" font-weight="500">Verify WS &amp; LongPoll</text></g></g>
         </svg>
       </div>
       <div class="timeline-track"><div id="timelineFill" class="timeline-fill"></div></div>
@@ -964,12 +977,12 @@
     <footer id="inspector" class="inspector">
       <div class="insp-head">
         <div class="insp-left">
-          <strong id="inspTitle">总览 · 零代码结构导览</strong>
+          <strong id="inspTitle" data-i18n="insp_default_title">Overview · Architecture Diff Guide</strong>
           <span id="inspTag" class="insp-tag">layered auto-layout</span>
         </div>
         <span id="inspRight" class="meta"></span>
       </div>
-      <p id="inspDesc" class="insp-desc">点击图上任意节点看 1 句业务影响与 GitLab Diff 直跳链接；按住「看改前」或空格键可随时对照基线。</p>
+      <p id="inspDesc" class="insp-desc">Click any node to inspect business impact &amp; direct code diff anchors; hold &#x27;Hold Before&#x27; or press Space to compare baseline.</p>
       <div id="inspContract" class="contract-line"></div>
       <div id="inspSchema" class="schema-chips"></div>
       <div id="inspFiles" class="file-chips"></div>
@@ -977,11 +990,13 @@
   </div>
 
   <script>
-    const DATA = {"phases": [{"id": "before", "label": "改前", "dot": "var(--muted)", "title": "Before · 改动前结构", "sub": "基线既有结构（未触碰模块全程静止锚定）", "dur": 1900}, {"id": "diff-mod", "label": "改既有", "dot": "var(--amber)", "title": "Diff · 改动既有模块 / 表结构", "sub": "琥珀虚线为既有业务改动，红框为表结构 DDL 变更", "dur": 2200}, {"id": "after", "label": "改后", "dot": "var(--primary)", "title": "After · 最终稳态", "sub": "仅保留琥珀风险边与 DDL 标记；点击节点看 1 句影响与 GitLab 直跳", "dur": 3200}], "nodes": {"endpoint": {"name": "Phoenix.Endpoint (endpoint.ex)", "role": "Elixir 端点配置 (+33/-4)", "state": "modified", "repos": ["phoenix"], "delta": "+33 / -4", "summary": "在 Endpoint socket 配置中接收并下发 max_parse_heap_size 选项。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "phoenix", "path": "lib/phoenix/endpoint.ex", "added": 33, "deleted": 4, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/phoenixframework/phoenix/commit/296abf422aa71ac9c36605e5af8fa747b421ffc1#diff-1ac02d79991bbc4e96cb6fdb5067d1abf66c62b07798ec8633c0515baf96ec84"}]}, "socket": {"name": "Phoenix.Socket (socket.ex)", "role": "Socket 序列化防护 (+99/-3)", "state": "modified", "repos": ["phoenix"], "delta": "+99 / -3", "summary": "在消息反序列化执行期施加 max_parse_heap_size 堆内存保护阈值。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "phoenix", "path": "lib/phoenix/socket.ex", "added": 99, "deleted": 3, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/phoenixframework/phoenix/commit/296abf422aa71ac9c36605e5af8fa747b421ffc1#diff-66ad41da8dd1b4d2b908b1ad774497be0892189a5e988e99312d94fb31f927a7"}]}, "channel": {"name": "Phoenix.Channel (channel.ex)", "role": "Channel 消息消费", "state": "modified", "repos": ["phoenix"], "delta": "+4 / -2", "summary": "透传并兼容带堆上限约束的 Channel 消息路由。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "phoenix", "path": "lib/phoenix/channel.ex", "added": 4, "deleted": 2, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/phoenixframework/phoenix/commit/296abf422aa71ac9c36605e5af8fa747b421ffc1#diff-aef525f41a834667128e7717249484006723cf432e10725353c70460b0955059"}]}, "ex_tests": {"name": "WS / LongPoll / Socket Tests (4)", "role": "ExUnit 集成与单测 (+171)", "state": "modified", "repos": ["phoenix"], "delta": "+171 / -0", "summary": "分别在 endpoint_test、socket_test、websocket_channels_test 与 long_poll_channels_test 验证超限拦截。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "phoenix", "path": "test/phoenix/endpoint/endpoint_test.exs", "added": 26, "deleted": 0, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/phoenixframework/phoenix/commit/296abf422aa71ac9c36605e5af8fa747b421ffc1#diff-cc944e70472e8e84b644b08ce4145dd187118e48388e0540f8081ae8ccd1288f"}, {"repo": "phoenix", "path": "test/phoenix/socket/socket_test.exs", "added": 16, "deleted": 0, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/phoenixframework/phoenix/commit/296abf422aa71ac9c36605e5af8fa747b421ffc1#diff-5183b43b1b16c47c6cff42623888e8d4f4fc618320c74082968d16684faa6c4d"}, {"repo": "phoenix", "path": "test/phoenix/integration/websocket_channels_test.exs", "added": 84, "deleted": 0, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/phoenixframework/phoenix/commit/296abf422aa71ac9c36605e5af8fa747b421ffc1#diff-b42689a1ca21b6b157723b477c470b1b922d95b9d4df14ae60086ca067abaa54"}, {"repo": "phoenix", "path": "test/phoenix/integration/long_poll_channels_test.exs", "added": 45, "deleted": 0, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/phoenixframework/phoenix/commit/296abf422aa71ac9c36605e5af8fa747b421ffc1#diff-3df9b6de0f3c3da028489ef0238847ba325b45e9119c8ffe5d6d59040cf3220d"}]}}, "prds": {"AC-1": {"label": "Socket 序列化堆上限生效", "status": "pass", "requirement": "支持通过 max_parse_heap_size 限制单次消息解析堆内存", "actual": "endpoint.ex / socket.ex / channel.ex 全链路贯通", "verify": "mix test PASS"}, "AC-2": {"label": "WebSocket 与 LongPoll 双通道验证", "status": "pass", "requirement": "两种传输协议下超限均安全拒绝且不拖垮节点", "actual": "4 份 ExUnit 测试新增 171 行覆盖", "verify": "ExUnit PASS"}}, "repos": {"phoenix": 0}, "revision": {"version": "v1", "rework_id": "296abf4", "label": "v1 · 296abf4", "head_ref": "296abf422", "prev_ref": "", "summary": "为 Phoenix Socket 序列化解析引入 max_parse_heap_size 防护并在 WebSocket / LongPoll 全链路验证", "history": []}, "coverage": {"has_diff_summary": true, "total": 7, "covered": 7, "ok": true, "uncovered": [], "muted_groups": []}};
-    const PHASES = DATA.phases;
+    const DATA = {"lang": "en", "i18n": {"zh": {"html_lang": "zh-CN", "default_title": "架构级 Diff 演变图", "btn_hold_before": "👁 按住看改前", "btn_hold_before_title": "按住瞬间对照改动前结构", "btn_pause": "⏸ 暂停", "btn_play": "▶ 播放", "btn_lang_switch": "🌐 EN", "btn_lang_title": "切换为英文界面 / Switch to English", "gallery_label": "← 画廊", "gallery_title": "返回 18 语言交互式示例画廊", "prd_mapping": "PRD 映射：", "prd_all": "全貌", "rework_label": "返修：", "rework_all": "全量累计", "rework_current": " · 当前", "repo_label": "仓库：", "repo_all": "全仓", "legend_rem_ddl": "移除/DDL", "legend_mod_risk": "改既有/风险", "legend_add": "新增", "legend_untouched": "未动", "zoom_out_title": "缩小", "zoom_reset_title": "100% 原始清晰尺寸", "zoom_in_title": "放大", "zoom_fit": "适配", "zoom_fit_title": "适配屏幕宽度", "layer_label": "图层层级：", "l0_name": "泳道", "l0_title": "切换 L0 架构泳道底带与层级标尺", "l1_name": "普通边", "l1_title": "切换 L1 常规依赖边（大图去噪）", "l2_name": "风险边", "l2_title": "切换 L2 琥珀风险边", "l3_name": "锚定节点", "l3_title": "切换 L3 未动/护栏锚定节点", "l5_name": "边标签", "l5_title": "切换 L5 连线文字标签", "btn_clear_focus": "✕ 退出聚焦", "btn_clear_focus_title": "清除节点邻域或泳道层聚焦", "insp_default_title": "总览 · 零代码结构导览", "insp_default_desc": "点击图上任意节点看 1 句业务影响与 Diff 直跳链接；按住「看改前」或空格键可随时对照基线。", "cov_ok_fmt": "文件覆盖 {covered}/{total} ✓", "cov_err_fmt": "⚠ 漏覆盖 {uncovered}/{total} 文件", "cov_muted": "未传入 diff 索引（跳过覆盖校验）", "meta_files_fmt": "{total} 文件 · +{ins} / -{dels} 行", "pill_ddl_new": "+ 新建 DDL", "pill_ddl_mod": "DDL 变更", "pill_rem": "− 移除", "pill_add": "+ 新增", "pill_mod": "改造", "cov_drawer_uncovered": "⚠ 以下 git diff 文件未映射到任何节点或静音桶（请审查是否遗漏）：", "cov_drawer_ok_prefix": "✓ 确定性校验通过：git diff 全部 ", "cov_drawer_ok_suffix": " 个改动文件均已归属到图上节点或静音样板桶，无遗漏。", "cov_drawer_muted": "静音样板桶 · ", "focus_lane_title": "泳道层聚焦 · ", "focus_lane_tag_a": "本层 ", "focus_lane_tag_b": " 个节点 · 关联 ", "focus_lane_tag_c": " 个模块", "focus_lane_desc": "已高亮该架构层的全部模块及其直接上下游连线；再次点击该层标头或点击空白处恢复全貌。", "repo_filter_title": "仓库筛选 · ", "repo_filter_tag_a": "涉及 ", "repo_filter_tag_b": " 个模块节点", "repo_filter_desc_a": "高亮显示归属于仓库 ", "repo_filter_desc_b": " 的全部改动模块；点击「全仓」恢复全貌。", "rw_title": "返修版本 · ", "rw_tag_fallback": "返修记录", "prd_pass": "🟢 已对齐", "prd_warn": "🟡 需留意", "prd_gap": "🔴 缺口", "prd_item_title": "PRD 条目 · ", "prd_req_prefix": "要求：", "prd_actual_sep": "  →  实现：", "contract_prefix": "表契约 · ", "latest_rework_dot": "●本轮"}, "en": {"html_lang": "en", "default_title": "Architecture Diff Diagram", "btn_hold_before": "👁 Hold Before", "btn_hold_before_title": "Hold to compare baseline architecture before changes", "btn_pause": "⏸ Pause", "btn_play": "▶ Play", "btn_lang_switch": "🌐 中文", "btn_lang_title": "Switch to Chinese / 切换为中文界面", "gallery_label": "← Gallery", "gallery_title": "Back to 18-Language Interactive Demo Gallery", "prd_mapping": "PRD Mapping:", "prd_all": "All", "rework_label": "Revisions:", "rework_all": "All Rounds", "rework_current": " · Current", "repo_label": "Repos:", "repo_all": "All Repos", "legend_rem_ddl": "Removed / DDL", "legend_mod_risk": "Modified / Risk", "legend_add": "Added", "legend_untouched": "Unchanged", "zoom_out_title": "Zoom out", "zoom_reset_title": "Reset to 100% crisp scale", "zoom_in_title": "Zoom in", "zoom_fit": "Fit", "zoom_fit_title": "Fit to viewport width", "layer_label": "SVG Layers:", "l0_name": "Bands", "l0_title": "Toggle L0 architecture swimlane bands & layer headers", "l1_name": "Base Edges", "l1_title": "Toggle L1 standard dependency edges (declutter large graphs)", "l2_name": "Risk Edges", "l2_title": "Toggle L2 elevated amber risk edges", "l3_name": "Anchors", "l3_title": "Toggle L3 unchanged & guard anchor nodes", "l5_name": "Labels", "l5_title": "Toggle L5 edge text annotations", "btn_clear_focus": "✕ Clear Focus", "btn_clear_focus_title": "Clear node neighborhood or swimlane spotlight", "insp_default_title": "Overview · Architecture Diff Guide", "insp_default_desc": "Click any node to inspect business impact & direct code diff anchors; hold 'Hold Before' or press Space to compare baseline.", "cov_ok_fmt": "Coverage {covered}/{total} ✓", "cov_err_fmt": "⚠ Uncovered {uncovered}/{total} files", "cov_muted": "No diff summary (coverage check skipped)", "meta_files_fmt": "{total} files · +{ins} / -{dels} lines", "pill_ddl_new": "+ New DDL", "pill_ddl_mod": "DDL Change", "pill_rem": "− Removed", "pill_add": "+ Added", "pill_mod": "Modified", "cov_drawer_uncovered": "⚠ Unmapped git diff files (not assigned to any node or muted bucket):", "cov_drawer_ok_prefix": "✓ Deterministic reconciliation passed: all ", "cov_drawer_ok_suffix": " changed git diff files are accounted for with zero omissions.", "cov_drawer_muted": "Muted Boilerplate · ", "focus_lane_title": "Layer Spotlight · ", "focus_lane_tag_a": "", "focus_lane_tag_b": " nodes in layer · ", "focus_lane_tag_c": " connected modules", "focus_lane_desc": "Highlighting all modules in this layer and their direct upstream/downstream edges. Click the header again or canvas whitespace to reset.", "repo_filter_title": "Repo Filter · ", "repo_filter_tag_a": "", "repo_filter_tag_b": " module nodes", "repo_filter_desc_a": "Highlighting all changed modules belonging to repository ", "repo_filter_desc_b": ". Click 'All Repos' to restore full view.", "rw_title": "Revision · ", "rw_tag_fallback": "Revision", "prd_pass": "🟢 Pass", "prd_warn": "🟡 Warn", "prd_gap": "🔴 Gap", "prd_item_title": "PRD Item · ", "prd_req_prefix": "Requirement: ", "prd_actual_sep": "  →  Implemented: ", "contract_prefix": "Contract · ", "latest_rework_dot": "●Latest"}}, "phases": [{"id": "before", "label": "Before", "dot": "var(--muted)", "title": "Before · Baseline Architecture", "sub": "Existing baseline architecture (untouched anchor modules stay steady throughout)", "dur": 1900}, {"id": "diff-mod", "label": "Modified", "dot": "var(--amber)", "title": "Diff · Modified Modules & Schema", "sub": "Amber dashed highlights modified existing modules; red marks DDL schema changes", "dur": 2200}, {"id": "after", "label": "After", "dot": "var(--primary)", "title": "After · Final Steady State", "sub": "Amber risk edges and DDL markers remain visible; click any node for impact & direct diff links", "dur": 3200}], "phases_i18n": {"zh": [{"id": "before", "label": "改前", "dot": "var(--muted)", "title": "Before · 改动前结构", "sub": "基线既有结构（未触碰模块全程静止锚定）", "dur": 1900}, {"id": "diff-mod", "label": "改既有", "dot": "var(--amber)", "title": "Diff · 改动既有模块 / 表结构", "sub": "琥珀虚线为既有业务改动，红框为表结构 DDL 变更", "dur": 2200}, {"id": "after", "label": "改后", "dot": "var(--primary)", "title": "After · 最终稳态", "sub": "仅保留琥珀风险边与 DDL 标记；点击节点看 1 句影响与 Diff 直跳", "dur": 3200}], "en": [{"id": "before", "label": "Before", "dot": "var(--muted)", "title": "Before · Baseline Architecture", "sub": "Existing baseline architecture (untouched anchor modules stay steady throughout)", "dur": 1900}, {"id": "diff-mod", "label": "Modified", "dot": "var(--amber)", "title": "Diff · Modified Modules & Schema", "sub": "Amber dashed highlights modified existing modules; red marks DDL schema changes", "dur": 2200}, {"id": "after", "label": "After", "dot": "var(--primary)", "title": "After · Final Steady State", "sub": "Amber risk edges and DDL markers remain visible; click any node for impact & direct diff links", "dur": 3200}]}, "nodes": {"endpoint": {"name": "Phoenix.Endpoint (endpoint.ex)", "role": "Elixir Endpoint Config (+33/-4)", "state": "modified", "repos": ["phoenix"], "delta": "+33 / -4", "summary": "Accepts and forwards max_parse_heap_size in Endpoint socket configuration.", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "phoenix", "path": "lib/phoenix/endpoint.ex", "added": 33, "deleted": 4, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/phoenixframework/phoenix/commit/296abf422aa71ac9c36605e5af8fa747b421ffc1#diff-1ac02d79991bbc4e96cb6fdb5067d1abf66c62b07798ec8633c0515baf96ec84"}]}, "socket": {"name": "Phoenix.Socket (socket.ex)", "role": "Socket Serializer Guard (+99/-3)", "state": "modified", "repos": ["phoenix"], "delta": "+99 / -3", "summary": "Enforces max_parse_heap_size heap limit while decoding incoming socket frames.", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "phoenix", "path": "lib/phoenix/socket.ex", "added": 99, "deleted": 3, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/phoenixframework/phoenix/commit/296abf422aa71ac9c36605e5af8fa747b421ffc1#diff-66ad41da8dd1b4d2b908b1ad774497be0892189a5e988e99312d94fb31f927a7"}]}, "channel": {"name": "Phoenix.Channel (channel.ex)", "role": "Channel Message Routing", "state": "modified", "repos": ["phoenix"], "delta": "+4 / -2", "summary": "Propagates heap-bounded socket serialization through Channel message handling.", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "phoenix", "path": "lib/phoenix/channel.ex", "added": 4, "deleted": 2, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/phoenixframework/phoenix/commit/296abf422aa71ac9c36605e5af8fa747b421ffc1#diff-aef525f41a834667128e7717249484006723cf432e10725353c70460b0955059"}]}, "ex_tests": {"name": "WS / LongPoll / Socket Tests (4)", "role": "ExUnit Integration & Unit (+171)", "state": "modified", "repos": ["phoenix"], "delta": "+171 / -0", "summary": "Verifies oversized-parse rejection across endpoint, socket, WebSocket, and LongPoll suites.", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "phoenix", "path": "test/phoenix/endpoint/endpoint_test.exs", "added": 26, "deleted": 0, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/phoenixframework/phoenix/commit/296abf422aa71ac9c36605e5af8fa747b421ffc1#diff-cc944e70472e8e84b644b08ce4145dd187118e48388e0540f8081ae8ccd1288f"}, {"repo": "phoenix", "path": "test/phoenix/socket/socket_test.exs", "added": 16, "deleted": 0, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/phoenixframework/phoenix/commit/296abf422aa71ac9c36605e5af8fa747b421ffc1#diff-5183b43b1b16c47c6cff42623888e8d4f4fc618320c74082968d16684faa6c4d"}, {"repo": "phoenix", "path": "test/phoenix/integration/websocket_channels_test.exs", "added": 84, "deleted": 0, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/phoenixframework/phoenix/commit/296abf422aa71ac9c36605e5af8fa747b421ffc1#diff-b42689a1ca21b6b157723b477c470b1b922d95b9d4df14ae60086ca067abaa54"}, {"repo": "phoenix", "path": "test/phoenix/integration/long_poll_channels_test.exs", "added": 45, "deleted": 0, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/phoenixframework/phoenix/commit/296abf422aa71ac9c36605e5af8fa747b421ffc1#diff-3df9b6de0f3c3da028489ef0238847ba325b45e9119c8ffe5d6d59040cf3220d"}]}}, "prds": {"AC-1": {"label": "Enforce socket parse heap limit", "status": "pass", "requirement": "Cap single-message decode heap usage via max_parse_heap_size", "actual": "Wired across endpoint.ex, socket.ex, and channel.ex", "verify": "mix test PASS"}, "AC-2": {"label": "WebSocket & LongPoll verification", "status": "pass", "requirement": "Safely reject oversized payloads on both transports without crashing the node", "actual": "Added 171 lines across 4 ExUnit test suites", "verify": "ExUnit PASS"}}, "repos": {"phoenix": 0}, "revision": {"version": "v1", "rework_id": "296abf4", "label": "v1 · 296abf4", "head_ref": "296abf422", "prev_ref": "", "summary": "Enforce max_parse_heap_size protection during Phoenix Socket payload parsing across WebSocket and LongPoll", "history": []}, "coverage": {"has_diff_summary": true, "total": 7, "covered": 7, "ok": true, "uncovered": [], "muted_groups": []}};
+    let curLang = DATA.lang || 'zh';
+    let PHASES = (DATA.phases_i18n && DATA.phases_i18n[curLang]) || DATA.phases;
+    function T(k) { return (DATA.i18n && DATA.i18n[curLang] && DATA.i18n[curLang][k]) || k; }
     const svg = document.getElementById('archSvg');
     const svgScroll = document.querySelector('.svg-scroll');
-    const BASE_W = 1096;
+    const BASE_W = 1115;
     let zoomScale = 1.0;
 
     function applyZoom(scale) {
@@ -1006,7 +1021,7 @@
     document.getElementById('btnZoomFit').addEventListener('click', () => {
       svg.style.width = '';
       svg.classList.add('fit-mode');
-      document.getElementById('btnZoomReset').textContent = '适配';
+      document.getElementById('btnZoomReset').textContent = T('zoom_fit');
     });
     svgScroll.addEventListener('dblclick', (e) => {
       if (e.target.closest('.arch-node')) return;
@@ -1015,7 +1030,7 @@
       } else {
         svg.style.width = '';
         svg.classList.add('fit-mode');
-        document.getElementById('btnZoomReset').textContent = '适配';
+        document.getElementById('btnZoomReset').textContent = T('zoom_fit');
       }
     });
 
@@ -1070,12 +1085,44 @@
 
     function setPlaying(val) {
       playing = val;
-      document.getElementById('btnPlay').textContent = playing ? '⏸ 暂停' : '▶ 播放';
+      document.getElementById('btnPlay').textContent = playing ? T('btn_pause') : T('btn_play');
       if (playing) scheduleNext();
       else clearTimeout(timer);
     }
 
     document.getElementById('btnPlay').addEventListener('click', () => setPlaying(!playing));
+
+    // In-place UI chrome language switcher (when no paired alt-lang HTML link is configured)
+    const btnLang = document.getElementById('btnLang');
+    function applyUiLang(nextLang) {
+      curLang = nextLang === 'en' ? 'en' : 'zh';
+      document.documentElement.setAttribute('lang', T('html_lang'));
+      document.documentElement.setAttribute('data-lang', curLang);
+      PHASES = (DATA.phases_i18n && DATA.phases_i18n[curLang]) || DATA.phases;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key && DATA.i18n[curLang][key]) el.textContent = T(key);
+      });
+      document.querySelectorAll('.phase-btn').forEach((btn, i) => {
+        if (PHASES[i]) btn.textContent = PHASES[i].label;
+      });
+      document.getElementById('btnPlay').textContent = playing ? T('btn_pause') : T('btn_play');
+      if (btnLang) btnLang.textContent = T('btn_lang_switch');
+      if (svg.classList.contains('fit-mode')) {
+        document.getElementById('btnZoomReset').textContent = T('zoom_fit');
+      }
+      const btnCovEl = document.getElementById('btnCoverage');
+      if (btnCovEl && DATA.coverage && DATA.coverage.has_diff_summary) {
+        const cov = DATA.coverage;
+        btnCovEl.textContent = cov.ok
+          ? T('cov_ok_fmt').replace('{covered}', cov.covered).replace('{total}', cov.total)
+          : T('cov_err_fmt').replace('{uncovered}', cov.uncovered.length).replace('{total}', cov.total);
+      }
+      applyPhase(phaseIdx);
+    }
+    if (btnLang) {
+      btnLang.addEventListener('click', () => applyUiLang(curLang === 'zh' ? 'en' : 'zh'));
+    }
 
     // Hold-to-Compare Before button
     const holdBtn = document.getElementById('btnHoldBefore');
@@ -1133,18 +1180,18 @@
         const blocks = [];
         if (cov.uncovered && cov.uncovered.length > 0) {
           blocks.push(
-            '<div style="color:var(--red);font-weight:600">⚠ 以下 git diff 文件未映射到任何节点或静音桶（请审查是否遗漏）：</div>' +
+            '<div style="color:var(--red);font-weight:600">' + escHtml(T('cov_drawer_uncovered')) + '</div>' +
             '<div class="cov-list">' + cov.uncovered.map(f =>
               escHtml((f.repo ? f.repo + ':' : '') + f.path + ' (+' + f.added + '/-' + f.deleted + ')')
             ).join('<br>') + '</div>'
           );
         } else {
-          blocks.push('<div style="color:var(--green);font-weight:600">✓ 确定性校验通过：git diff 全部 ' + cov.total + ' 个改动文件均已归属到图上节点或静音样板桶，无遗漏。</div>');
+          blocks.push('<div style="color:var(--green);font-weight:600">' + escHtml(T('cov_drawer_ok_prefix')) + cov.total + escHtml(T('cov_drawer_ok_suffix')) + '</div>');
         }
         if (cov.muted_groups && cov.muted_groups.length > 0) {
           cov.muted_groups.forEach(g => {
             blocks.push(
-              '<div><strong>静音样板桶 · ' + escHtml(g.group) + '</strong></div>' +
+              '<div><strong>' + escHtml(T('cov_drawer_muted')) + escHtml(g.group) + '</strong></div>' +
               '<div class="cov-list">' + g.files.map(f => escHtml(f.path)).join(' · ') + '</div>'
             );
           });
@@ -1238,10 +1285,10 @@
       });
       svg.setAttribute('data-focus-active', 'true');
       if (btnClearFocus) btnClearFocus.classList.add('show');
-      document.getElementById('inspTitle').textContent = '泳道层聚焦 · ' + labelText;
-      document.getElementById('inspTag').textContent = '本层 ' + layerNodes.size + ' 个节点 · 关联 ' + relatedNodes.size + ' 个模块';
+      document.getElementById('inspTitle').textContent = T('focus_lane_title') + labelText;
+      document.getElementById('inspTag').textContent = T('focus_lane_tag_a') + layerNodes.size + T('focus_lane_tag_b') + relatedNodes.size + T('focus_lane_tag_c');
       document.getElementById('inspRight').textContent = '';
-      document.getElementById('inspDesc').textContent = '已高亮该架构层的全部模块及其直接上下游连线；再次点击该层标头或点击空白处恢复全貌。';
+      document.getElementById('inspDesc').textContent = T('focus_lane_desc');
       document.getElementById('inspContract').classList.remove('show');
       document.getElementById('inspSchema').innerHTML = '';
       document.getElementById('inspFiles').innerHTML = '';
@@ -1297,10 +1344,10 @@
         svg.querySelectorAll('.arch-edge, .edge-label').forEach(el => {
           el.classList.remove('prd-match');
         });
-        document.getElementById('inspTitle').textContent = '仓库筛选 · ' + targetRepo;
-        document.getElementById('inspTag').textContent = '涉及 ' + matchedCount + ' 个模块节点';
+        document.getElementById('inspTitle').textContent = T('repo_filter_title') + targetRepo;
+        document.getElementById('inspTag').textContent = T('repo_filter_tag_a') + matchedCount + T('repo_filter_tag_b');
         document.getElementById('inspRight').textContent = '';
-        document.getElementById('inspDesc').textContent = '高亮显示归属于仓库 ' + targetRepo + ' 的全部改动模块；点击「全仓」恢复全貌。';
+        document.getElementById('inspDesc').textContent = T('repo_filter_desc_a') + targetRepo + T('repo_filter_desc_b');
         document.getElementById('inspContract').classList.remove('show');
         document.getElementById('inspSchema').innerHTML = '';
         document.getElementById('inspFiles').innerHTML = '';
@@ -1333,9 +1380,9 @@
           el.classList.remove('prd-match');
         });
         document.getElementById('inspTitle').textContent =
-          '返修版本 · ' + h.version + (h.rework_id ? ' (' + h.rework_id + ')' : '');
-        document.getElementById('inspTag').textContent = h.sha ? 'commit ' + h.sha : '返修记录';
-        document.getElementById('inspRight').textContent = '涉及 ' + targetNodes.size + ' 个模块节点';
+          T('rw_title') + h.version + (h.rework_id ? ' (' + h.rework_id + ')' : '');
+        document.getElementById('inspTag').textContent = h.sha ? 'commit ' + h.sha : T('rw_tag_fallback');
+        document.getElementById('inspRight').textContent = T('repo_filter_tag_a') + targetNodes.size + T('repo_filter_tag_b');
         document.getElementById('inspDesc').textContent = h.summary || '';
         document.getElementById('inspContract').classList.remove('show');
         document.getElementById('inspSchema').innerHTML = '';
@@ -1368,12 +1415,12 @@
         svg.setAttribute('data-prd-active', matchedNodes > 0 ? 'true' : 'false');
         const info = DATA.prds[prd];
         if (info) {
-          const stLabel = info.status === 'pass' ? '🟢 已对齐' : info.status === 'warn' ? '🟡 需留意' : '🔴 缺口';
-          document.getElementById('inspTitle').textContent = 'PRD 条目 · ' + info.label;
+          const stLabel = info.status === 'pass' ? T('prd_pass') : info.status === 'warn' ? T('prd_warn') : T('prd_gap');
+          document.getElementById('inspTitle').textContent = T('prd_item_title') + info.label;
           document.getElementById('inspTag').textContent = stLabel;
           document.getElementById('inspRight').textContent = info.verify || '';
           document.getElementById('inspDesc').textContent =
-            '要求：' + info.requirement + '  →  实现：' + info.actual;
+            T('prd_req_prefix') + info.requirement + T('prd_actual_sep') + info.actual;
           document.getElementById('inspContract').classList.remove('show');
           document.getElementById('inspSchema').innerHTML = '';
           document.getElementById('inspFiles').innerHTML = '';
@@ -1399,7 +1446,7 @@
         document.getElementById('inspDesc').textContent = info.summary || '';
         const contractEl = document.getElementById('inspContract');
         if (info.contract) {
-          contractEl.textContent = '表契约 · ' + info.contract;
+          contractEl.textContent = T('contract_prefix') + info.contract;
           contractEl.classList.add('show');
         } else {
           contractEl.classList.remove('show');
@@ -1421,7 +1468,7 @@
             const rIdx = (DATA.repos && f.repo && DATA.repos[f.repo] !== undefined) ? DATA.repos[f.repo] : 0;
             const repoTag = f.repo ? '<span class="frepo" style="color:var(--repo-' + rIdx + ')">' + escHtml(f.repo) + '</span>' : '';
             const stat = f.added !== null ? '<span class="fstat">+' + f.added + '/-' + f.deleted + '</span>' : '';
-            const rwDot = f.in_latest_rework ? '<span style="color:var(--amber)">●本轮</span>' : '';
+            const rwDot = f.in_latest_rework ? '<span style="color:var(--amber)">' + escHtml(T('latest_rework_dot')) + '</span>' : '';
             if (f.gitlab_url) {
               return '<a class="file-chip" href="' + escHtml(f.gitlab_url) + '" target="_blank" rel="noopener">' +
                      repoTag + rwDot + escHtml(shortName) + stat + ' ↗</a>';

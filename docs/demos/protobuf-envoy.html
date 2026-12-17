@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="en" data-theme="dark" data-lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>[v1 · 9750c5b] AI Filters 新增路由元数据协议与配额感知路由选择 (Protobuf v3)</title>
+  <title>[v1 · 9750c5b] Add AI routing metadata schema and quota-aware route selection (Protobuf v3)</title>
   <style>
     * { box-sizing: border-box; }
 
@@ -127,8 +127,19 @@
       background: var(--surface);
       color: var(--text);
       font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
     }
     .btn:hover { border-color: var(--primary); }
+    .lang-btn {
+      border-color: var(--primary);
+      background: var(--primary-bg);
+      color: var(--primary);
+      font-weight: 600;
+    }
     .btn.holding {
       background: var(--amber-bg);
       border-color: var(--amber);
@@ -874,26 +885,28 @@
       <div>
         <div class="meta">
           <span class="rev-badge">v1 · 9750c5b @ 9750c5b16</span>
-          <span>ENVOY-49757 · 3 文件 · +103 / -1 行 · envoyproxy/data-plane-api 9750c5b · 3 份 Protobuf v3 契约演进</span>
-          <button id="btnCoverage" type="button" class="cov-badge cov-ok">文件覆盖 3/3 ✓</button>
+          <span>ENVOY-49757 · 3 files · +103 / -1 lines · envoyproxy/data-plane-api 9750c5b · 3 Protobuf v3 API contracts</span>
+          <button id="btnCoverage" type="button" class="cov-badge cov-ok">Coverage 3/3 ✓</button>
         </div>
-        <h1>AI Filters 新增路由元数据协议与配额感知路由选择 (Protobuf v3)</h1>
+        <h1>Add AI routing metadata schema and quota-aware route selection (Protobuf v3)</h1>
       </div>
       <div class="controls">
-        <button id="btnHoldBefore" type="button" class="btn" title="按住瞬间对照改动前结构">👁 按住看改前</button>
-        <button id="btnPlay" type="button" class="btn">⏸ 暂停</button>
-        <div class="seg"><button type="button" data-set-phase="before" class="phase-btn active">改前</button><button type="button" data-set-phase="diff-mod" class="phase-btn">改既有</button><button type="button" data-set-phase="diff-add" class="phase-btn">新增</button><button type="button" data-set-phase="after" class="phase-btn">改后</button></div>
+        <a class="btn nav-link" href="../index.html" title="Back to 18-Language Interactive Demo Gallery">← Gallery</a>
+        <button id="btnHoldBefore" type="button" class="btn" title="Hold to compare baseline architecture before changes" data-i18n="btn_hold_before">👁 Hold Before</button>
+        <button id="btnPlay" type="button" class="btn">⏸ Pause</button>
+        <div class="seg"><button type="button" data-set-phase="before" class="phase-btn active">Before</button><button type="button" data-set-phase="diff-mod" class="phase-btn">Modified</button><button type="button" data-set-phase="diff-add" class="phase-btn">Added</button><button type="button" data-set-phase="after" class="phase-btn">After</button></div>
+        <a id="btnLangLink" class="btn nav-link lang-btn" href="protobuf-envoy.zh.html" title="Switch to Chinese / 切换为中文界面">🌐 中文</a>
         <button id="btnTheme" type="button" class="btn">☀️</button>
       </div>
     </header>
 
     <section id="covDrawer" class="cov-drawer"></section>
 
-    <div class="pills"><span class="filter-group"><span class="pills-label">仓库：</span><span class="repo-pill static" style="border-color:var(--repo-0);color:var(--repo-0)"><i class="pdot" style="background:var(--repo-0)"></i>data-plane-api @9750c5b</span></span></div>
+    <div class="pills"><span class="filter-group"><span class="pills-label" data-i18n="repo_label">Repos:</span><span class="repo-pill static" style="border-color:var(--repo-0);color:var(--repo-0)"><i class="pdot" style="background:var(--repo-0)"></i>data-plane-api @9750c5b</span></span></div>
 
     <div class="pills">
-      <span class="pills-label">PRD 映射：</span>
-      <button type="button" data-prd="all" class="pill active">全貌</button><button type="button" data-prd="AC-1" class="pill"><i class="pdot" style="background:var(--green)"></i>新增 AI 路由元数据 Proto</button><button type="button" data-prd="AC-2" class="pill"><i class="pdot" style="background:var(--green)"></i>RouteSelector &amp; ModelRouter 接入</button>
+      <span class="pills-label" data-i18n="prd_mapping">PRD Mapping:</span>
+      <button type="button" data-prd="all" data-i18n="prd_all" class="pill active">All</button><button type="button" data-prd="AC-1" class="pill"><i class="pdot" style="background:var(--green)"></i>New AI routing metadata proto</button><button type="button" data-prd="AC-2" class="pill"><i class="pdot" style="background:var(--green)"></i>Wire RouteSelector &amp; ModelRouter</button>
     </div>
 
     <section class="stage-box">
@@ -904,29 +917,29 @@
           <span id="phaseSub" style="color: var(--muted)"></span>
         </div>
         <div class="legend">
-          <span><i class="dot" style="background: var(--red)"></i>移除/DDL</span>
-          <span><i class="dot" style="background: var(--amber)"></i>改既有/风险</span>
-          <span><i class="dot" style="background: var(--green)"></i>新增</span>
-          <span><i class="dot" style="background: var(--muted)"></i>未动</span>
+          <span><i class="dot" style="background: var(--red)"></i><em style="font-style:normal" data-i18n="legend_rem_ddl">Removed / DDL</em></span>
+          <span><i class="dot" style="background: var(--amber)"></i><em style="font-style:normal" data-i18n="legend_mod_risk">Modified / Risk</em></span>
+          <span><i class="dot" style="background: var(--green)"></i><em style="font-style:normal" data-i18n="legend_add">Added</em></span>
+          <span><i class="dot" style="background: var(--muted)"></i><em style="font-style:normal" data-i18n="legend_untouched">Unchanged</em></span>
           <span class="zoom-bar">
-            <button id="btnZoomOut" type="button" title="缩小">−</button>
-            <button id="btnZoomReset" type="button" title="100% 原始清晰尺寸">100%</button>
-            <button id="btnZoomIn" type="button" title="放大">+</button>
-            <button id="btnZoomFit" type="button" title="适配屏幕宽度">适配</button>
+            <button id="btnZoomOut" type="button" title="Zoom out">−</button>
+            <button id="btnZoomReset" type="button" title="Reset to 100% crisp scale">100%</button>
+            <button id="btnZoomIn" type="button" title="Zoom in">+</button>
+            <button id="btnZoomFit" type="button" title="Fit to viewport width" data-i18n="zoom_fit">Fit</button>
           </span>
         </div>
       </div>
 
       <div class="layer-bar">
         <div class="layer-bar-left">
-          <span class="pills-label">图层层级：</span>
-          <button type="button" class="layer-toggle active" data-layer-toggle="bands" title="切换 L0 架构泳道底带与层级标尺"><span class="ztag">L0</span>泳道</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="edges-base" title="切换 L1 常规依赖边（大图去噪）"><span class="ztag">L1</span>普通边</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="edges-risk" title="切换 L2 琥珀风险边"><span class="ztag">L2</span>风险边</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="nodes-anchor" title="切换 L3 未动/护栏锚定节点"><span class="ztag">L3</span>锚定节点</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="annotations" title="切换 L5 连线文字标签"><span class="ztag">L5</span>边标签</button>
+          <span class="pills-label" data-i18n="layer_label">SVG Layers:</span>
+          <button type="button" class="layer-toggle active" data-layer-toggle="bands" title="Toggle L0 architecture swimlane bands &amp; layer headers"><span class="ztag">L0</span><span data-i18n="l0_name">Bands</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="edges-base" title="Toggle L1 standard dependency edges (declutter large graphs)"><span class="ztag">L1</span><span data-i18n="l1_name">Base Edges</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="edges-risk" title="Toggle L2 elevated amber risk edges"><span class="ztag">L2</span><span data-i18n="l2_name">Risk Edges</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="nodes-anchor" title="Toggle L3 unchanged &amp; guard anchor nodes"><span class="ztag">L3</span><span data-i18n="l3_name">Anchors</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="annotations" title="Toggle L5 edge text annotations"><span class="ztag">L5</span><span data-i18n="l5_name">Labels</span></button>
         </div>
-        <button id="btnClearFocus" type="button" class="layer-focus-btn" title="清除节点邻域或泳道层聚焦">✕ 退出聚焦</button>
+        <button id="btnClearFocus" type="button" class="layer-focus-btn" title="Clear node neighborhood or swimlane spotlight" data-i18n="btn_clear_focus">✕ Clear Focus</button>
       </div>
 
       <div class="svg-scroll">
@@ -948,12 +961,12 @@
               <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--red)" />
             </marker>
           </defs>
-          <g id="layer-bands" data-layer="bands"><g class="lane-group" data-band-layer="0"><rect class="swimlane-band" x="16.0" y="8" width="328.0" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="0"><rect x="28.0" y="14" width="304.0" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="180.0" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">0. 共享数据契约 (data/ai/v3)</text></g></g><g class="lane-group" data-band-layer="1"><rect class="swimlane-band band-alt" x="492.0" y="8" width="328.0" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="1"><rect x="504.0" y="14" width="304.0" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="656.0" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">1. 路由选择过滤器</text></g></g><line x1="418.0" y1="50" x2="418.0" y2="404.0" stroke="var(--border-soft)" stroke-width="1" stroke-dasharray="3 5" /><g class="lane-group" data-band-layer="2"><rect class="swimlane-band" x="968.0" y="8" width="328.0" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="2"><rect x="980.0" y="14" width="304.0" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="1132.0" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">2. 模型路由网关</text></g></g><line x1="894.0" y1="50" x2="894.0" y2="404.0" stroke="var(--border-soft)" stroke-width="1" stroke-dasharray="3 5" /></g>
-          <g id="layer-edges-base" data-layer="edges-base"><path data-from="selector_proto" data-to="router_proto" data-prds="AC-2" class="arch-edge edge-mod" d="M 808.0 226.0 L 976.0 226.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrMuted)" /></g>
+          <g id="layer-bands" data-layer="bands"><g class="lane-group" data-band-layer="0"><rect class="swimlane-band" x="16.0" y="8" width="328.0" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="0"><rect x="28.0" y="14" width="304.0" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="180.0" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">0. Shared Data Contract (ai/v3)</text></g></g><g class="lane-group" data-band-layer="1"><rect class="swimlane-band band-alt" x="492.0" y="8" width="328.0" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="1"><rect x="504.0" y="14" width="304.0" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="656.0" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">1. Route Selector Filter</text></g></g><line x1="418.0" y1="50" x2="418.0" y2="404.0" stroke="var(--border-soft)" stroke-width="1" stroke-dasharray="3 5" /><g class="lane-group" data-band-layer="2"><rect class="swimlane-band" x="968.0" y="8" width="328.0" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="2"><rect x="980.0" y="14" width="304.0" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="1132.0" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">2. Model Router Gateway</text></g></g><line x1="894.0" y1="50" x2="894.0" y2="404.0" stroke="var(--border-soft)" stroke-width="1" stroke-dasharray="3 5" /></g>
+          <g id="layer-edges-base" data-layer="edges-base"><path data-from="selector_proto" data-to="router_proto" data-prds="AC-2,AC-1" class="arch-edge edge-mod" d="M 808.0 226.0 L 976.0 226.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrMuted)" /></g>
           <g id="layer-edges-risk" data-layer="edges-risk"><path data-from="routing_proto" data-to="selector_proto" data-prds="AC-1" class="arch-edge only-after edge-add risk-edge edge-flowing" d="M 332.0 226.0 L 500.0 226.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrAmber)" /></g>
           <g id="layer-nodes-anchor" data-layer="nodes-anchor"></g>
-          <g id="layer-nodes-active" data-layer="nodes-active"><g data-node="routing_proto" data-layer="0" data-prds="AC-1" data-repos="data-plane-api" class="arch-node only-after node-add"><title>data/ai/v3/routing.proto — 新增 AI 路由元数据契约 (+86) [data-plane-api]</title><rect class="card-bg" x="28.0" y="183.0" width="304.0" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="44.0" y="211.0" fill="var(--muted)" font-size="12.5">新增 AI 路由元数据契约 (+86)</text><text x="44.0" y="239.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">data/ai/v3/routing.proto</text><g class="repo-tag"><rect x="40.0" y="174.0" width="117.5" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="48.5" cy="183.0" r="3" fill="var(--repo-0)" /><text x="55.5" y="186.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">data-plane-api</text></g><g class="arch-pill pill-add" style="opacity:0"><rect x="140.0" y="259.0" width="80" height="20" rx="10" fill="var(--green)" /><text x="180.0" y="273.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">+ Added</text></g></g><g data-node="selector_proto" data-layer="1" data-prds="AC-1,AC-2" data-repos="data-plane-api" class="arch-node node-mod"><title>route_selector/v3/route_selector.proto — 配额感知路由选择器 (+12/-1) [data-plane-api]</title><rect class="card-bg" x="504.0" y="183.0" width="304.0" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="520.0" y="211.0" fill="var(--muted)" font-size="12.5">配额感知路由选择器 (+12/-1)</text><text x="520.0" y="239.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">route_selector/v3/route_sele…</text><g class="repo-tag"><rect x="516.0" y="174.0" width="117.5" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="524.5" cy="183.0" r="3" fill="var(--repo-0)" /><text x="531.5" y="186.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">data-plane-api</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="614.0" y="259.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="656.0" y="273.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="router_proto" data-layer="2" data-prds="AC-2" data-repos="data-plane-api" class="arch-node node-mod"><title>model_router/v3/model_router.proto — AI 模型路由器协议 (+5) [data-plane-api]</title><rect class="card-bg" x="980.0" y="183.0" width="304.0" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="996.0" y="211.0" fill="var(--muted)" font-size="12.5">AI 模型路由器协议 (+5)</text><text x="996.0" y="239.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">model_router/v3/model_router…</text><g class="repo-tag"><rect x="992.0" y="174.0" width="117.5" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="1000.5" cy="183.0" r="3" fill="var(--repo-0)" /><text x="1007.5" y="186.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">data-plane-api</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="1090.0" y="259.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="1132.0" y="273.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g></g>
-          <g id="layer-annotations" data-layer="annotations"><g data-from="routing_proto" data-to="selector_proto" data-prds="AC-1" class="edge-label only-after pill-risk"><rect x="335.0" y="146.0" width="162.0" height="24" rx="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.1" /><text x="416.0" y="162.5" text-anchor="middle" fill="var(--amber)" font-size="12.5" font-weight="500">import routing.proto</text></g><g data-from="selector_proto" data-to="router_proto" data-prds="AC-2" class="edge-label"><rect x="829.0" y="198.0" width="126.0" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1" /><text x="892.0" y="214.5" text-anchor="middle" fill="var(--muted)" font-size="12.5" font-weight="500">配额感知路由传递</text></g></g>
+          <g id="layer-nodes-active" data-layer="nodes-active"><g data-node="routing_proto" data-layer="0" data-prds="AC-1" data-repos="data-plane-api" class="arch-node only-after node-add"><title>data/ai/v3/routing.proto — New AI Routing Metadata (+86) [data-plane-api]</title><rect class="card-bg" x="28.0" y="183.0" width="304.0" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="44.0" y="211.0" fill="var(--muted)" font-size="12.5">New AI Routing Metadata (+86)</text><text x="44.0" y="239.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">data/ai/v3/routing.proto</text><g class="repo-tag"><rect x="40.0" y="174.0" width="117.5" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="48.5" cy="183.0" r="3" fill="var(--repo-0)" /><text x="55.5" y="186.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">data-plane-api</text></g><g class="arch-pill pill-add" style="opacity:0"><rect x="140.0" y="259.0" width="80" height="20" rx="10" fill="var(--green)" /><text x="180.0" y="273.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">+ Added</text></g></g><g data-node="selector_proto" data-layer="1" data-prds="AC-1,AC-2" data-repos="data-plane-api" class="arch-node node-mod"><title>route_selector/v3/route_selector.proto — Quota-Aware Selector (+12/-1) [data-plane-api]</title><rect class="card-bg" x="504.0" y="183.0" width="304.0" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="520.0" y="211.0" fill="var(--muted)" font-size="12.5">Quota-Aware Selector (+12/-1)</text><text x="520.0" y="239.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">route_selector/v3/route_sele…</text><g class="repo-tag"><rect x="516.0" y="174.0" width="117.5" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="524.5" cy="183.0" r="3" fill="var(--repo-0)" /><text x="531.5" y="186.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">data-plane-api</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="614.0" y="259.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="656.0" y="273.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="router_proto" data-layer="2" data-prds="AC-2" data-repos="data-plane-api" class="arch-node node-mod"><title>model_router/v3/model_router.proto — AI Model Router API (+5) [data-plane-api]</title><rect class="card-bg" x="980.0" y="183.0" width="304.0" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="996.0" y="211.0" fill="var(--muted)" font-size="12.5">AI Model Router API (+5)</text><text x="996.0" y="239.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">model_router/v3/model_router…</text><g class="repo-tag"><rect x="992.0" y="174.0" width="117.5" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="1000.5" cy="183.0" r="3" fill="var(--repo-0)" /><text x="1007.5" y="186.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">data-plane-api</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="1090.0" y="259.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="1132.0" y="273.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g></g>
+          <g id="layer-annotations" data-layer="annotations"><g data-from="routing_proto" data-to="selector_proto" data-prds="AC-1" class="edge-label only-after pill-risk"><rect x="335.0" y="146.0" width="162.0" height="24" rx="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.1" /><text x="416.0" y="162.5" text-anchor="middle" fill="var(--amber)" font-size="12.5" font-weight="500">import routing.proto</text></g><g data-from="selector_proto" data-to="router_proto" data-prds="AC-2,AC-1" class="edge-label"><rect x="796.0" y="146.0" width="192.0" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1" /><text x="892.0" y="162.5" text-anchor="middle" fill="var(--muted)" font-size="12.5" font-weight="500">Pass quota route metadata</text></g></g>
         </svg>
       </div>
       <div class="timeline-track"><div id="timelineFill" class="timeline-fill"></div></div>
@@ -964,12 +977,12 @@
     <footer id="inspector" class="inspector">
       <div class="insp-head">
         <div class="insp-left">
-          <strong id="inspTitle">总览 · 零代码结构导览</strong>
+          <strong id="inspTitle" data-i18n="insp_default_title">Overview · Architecture Diff Guide</strong>
           <span id="inspTag" class="insp-tag">pipeline auto-layout</span>
         </div>
         <span id="inspRight" class="meta"></span>
       </div>
-      <p id="inspDesc" class="insp-desc">点击图上任意节点看 1 句业务影响与 GitLab Diff 直跳链接；按住「看改前」或空格键可随时对照基线。</p>
+      <p id="inspDesc" class="insp-desc">Click any node to inspect business impact &amp; direct code diff anchors; hold &#x27;Hold Before&#x27; or press Space to compare baseline.</p>
       <div id="inspContract" class="contract-line"></div>
       <div id="inspSchema" class="schema-chips"></div>
       <div id="inspFiles" class="file-chips"></div>
@@ -977,8 +990,10 @@
   </div>
 
   <script>
-    const DATA = {"phases": [{"id": "before", "label": "改前", "dot": "var(--muted)", "title": "Before · 改动前结构", "sub": "基线既有结构（未触碰模块全程静止锚定）", "dur": 1900}, {"id": "diff-mod", "label": "改既有", "dot": "var(--amber)", "title": "Diff · 改动既有模块 / 表结构", "sub": "琥珀虚线为既有业务改动，红框为表结构 DDL 变更", "dur": 2200}, {"id": "diff-add", "label": "新增", "dot": "var(--green)", "title": "Diff · 新增模块与连线", "sub": "绿框与流动连线为本次新增实现", "dur": 2500}, {"id": "after", "label": "改后", "dot": "var(--primary)", "title": "After · 最终稳态", "sub": "仅保留琥珀风险边与 DDL 标记；点击节点看 1 句影响与 GitLab 直跳", "dur": 3200}], "nodes": {"routing_proto": {"name": "data/ai/v3/routing.proto", "role": "新增 AI 路由元数据契约 (+86)", "state": "added", "repos": ["data-plane-api"], "delta": "+86 / -0", "summary": "新增标准 AI 路由元数据与配额信号 Protobuf message 定义。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "data-plane-api", "path": "envoy/data/ai/v3/routing.proto", "added": 86, "deleted": 0, "git_status": "A", "category": "added", "in_latest_rework": false, "gitlab_url": "https://github.com/envoyproxy/data-plane-api/commit/9750c5b1627a763523a14ba953f02936c51fe22c#diff-083228546b02e1ca85666bdcef43b34aba7225d77f195f537b26dad0f6789752"}]}, "selector_proto": {"name": "route_selector/v3/route_selector.proto", "role": "配额感知路由选择器 (+12/-1)", "state": "modified", "repos": ["data-plane-api"], "delta": "+12 / -1", "summary": "扩展 route_selector.proto 支持基于配额与元数据的路由决策配置。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "data-plane-api", "path": "envoy/extensions/http/ai_filters/route_selector/v3/route_selector.proto", "added": 12, "deleted": 1, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/envoyproxy/data-plane-api/commit/9750c5b1627a763523a14ba953f02936c51fe22c#diff-2b0c9f3a47a9ed4e37eedb06bf7390801710194ca19af13945e8764db4498edf"}]}, "router_proto": {"name": "model_router/v3/model_router.proto", "role": "AI 模型路由器协议 (+5)", "state": "modified", "repos": ["data-plane-api"], "delta": "+5 / -0", "summary": "在 model_router.proto 透出路由元数据引用，串联路由选择与模型转发。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "data-plane-api", "path": "envoy/extensions/http/ai_filters/model_router/v3/model_router.proto", "added": 5, "deleted": 0, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/envoyproxy/data-plane-api/commit/9750c5b1627a763523a14ba953f02936c51fe22c#diff-de12c98b26f0ad5afeaaa03d4f5d309fc5f248c5c34d14ef5b1073554813d429"}]}}, "prds": {"AC-1": {"label": "新增 AI 路由元数据 Proto", "status": "pass", "requirement": "定义统一的 AI 路由与配额元数据 v3 Protobuf 契约", "actual": "新增 envoy/data/ai/v3/routing.proto (86 行)", "verify": "buf lint PASS"}, "AC-2": {"label": "RouteSelector & ModelRouter 接入", "status": "pass", "requirement": "两个 HTTP AI Filter 扩展协议接入新路由元数据", "actual": "route_selector.proto 与 model_router.proto 已同步扩展", "verify": "API check PASS"}}, "repos": {"data-plane-api": 0}, "revision": {"version": "v1", "rework_id": "9750c5b", "label": "v1 · 9750c5b", "head_ref": "9750c5b16", "prev_ref": "", "summary": "新增 envoy/data/ai/v3/routing.proto 并接入 route_selector 与 model_router 协议", "history": []}, "coverage": {"has_diff_summary": true, "total": 3, "covered": 3, "ok": true, "uncovered": [], "muted_groups": []}};
-    const PHASES = DATA.phases;
+    const DATA = {"lang": "en", "i18n": {"zh": {"html_lang": "zh-CN", "default_title": "架构级 Diff 演变图", "btn_hold_before": "👁 按住看改前", "btn_hold_before_title": "按住瞬间对照改动前结构", "btn_pause": "⏸ 暂停", "btn_play": "▶ 播放", "btn_lang_switch": "🌐 EN", "btn_lang_title": "切换为英文界面 / Switch to English", "gallery_label": "← 画廊", "gallery_title": "返回 18 语言交互式示例画廊", "prd_mapping": "PRD 映射：", "prd_all": "全貌", "rework_label": "返修：", "rework_all": "全量累计", "rework_current": " · 当前", "repo_label": "仓库：", "repo_all": "全仓", "legend_rem_ddl": "移除/DDL", "legend_mod_risk": "改既有/风险", "legend_add": "新增", "legend_untouched": "未动", "zoom_out_title": "缩小", "zoom_reset_title": "100% 原始清晰尺寸", "zoom_in_title": "放大", "zoom_fit": "适配", "zoom_fit_title": "适配屏幕宽度", "layer_label": "图层层级：", "l0_name": "泳道", "l0_title": "切换 L0 架构泳道底带与层级标尺", "l1_name": "普通边", "l1_title": "切换 L1 常规依赖边（大图去噪）", "l2_name": "风险边", "l2_title": "切换 L2 琥珀风险边", "l3_name": "锚定节点", "l3_title": "切换 L3 未动/护栏锚定节点", "l5_name": "边标签", "l5_title": "切换 L5 连线文字标签", "btn_clear_focus": "✕ 退出聚焦", "btn_clear_focus_title": "清除节点邻域或泳道层聚焦", "insp_default_title": "总览 · 零代码结构导览", "insp_default_desc": "点击图上任意节点看 1 句业务影响与 Diff 直跳链接；按住「看改前」或空格键可随时对照基线。", "cov_ok_fmt": "文件覆盖 {covered}/{total} ✓", "cov_err_fmt": "⚠ 漏覆盖 {uncovered}/{total} 文件", "cov_muted": "未传入 diff 索引（跳过覆盖校验）", "meta_files_fmt": "{total} 文件 · +{ins} / -{dels} 行", "pill_ddl_new": "+ 新建 DDL", "pill_ddl_mod": "DDL 变更", "pill_rem": "− 移除", "pill_add": "+ 新增", "pill_mod": "改造", "cov_drawer_uncovered": "⚠ 以下 git diff 文件未映射到任何节点或静音桶（请审查是否遗漏）：", "cov_drawer_ok_prefix": "✓ 确定性校验通过：git diff 全部 ", "cov_drawer_ok_suffix": " 个改动文件均已归属到图上节点或静音样板桶，无遗漏。", "cov_drawer_muted": "静音样板桶 · ", "focus_lane_title": "泳道层聚焦 · ", "focus_lane_tag_a": "本层 ", "focus_lane_tag_b": " 个节点 · 关联 ", "focus_lane_tag_c": " 个模块", "focus_lane_desc": "已高亮该架构层的全部模块及其直接上下游连线；再次点击该层标头或点击空白处恢复全貌。", "repo_filter_title": "仓库筛选 · ", "repo_filter_tag_a": "涉及 ", "repo_filter_tag_b": " 个模块节点", "repo_filter_desc_a": "高亮显示归属于仓库 ", "repo_filter_desc_b": " 的全部改动模块；点击「全仓」恢复全貌。", "rw_title": "返修版本 · ", "rw_tag_fallback": "返修记录", "prd_pass": "🟢 已对齐", "prd_warn": "🟡 需留意", "prd_gap": "🔴 缺口", "prd_item_title": "PRD 条目 · ", "prd_req_prefix": "要求：", "prd_actual_sep": "  →  实现：", "contract_prefix": "表契约 · ", "latest_rework_dot": "●本轮"}, "en": {"html_lang": "en", "default_title": "Architecture Diff Diagram", "btn_hold_before": "👁 Hold Before", "btn_hold_before_title": "Hold to compare baseline architecture before changes", "btn_pause": "⏸ Pause", "btn_play": "▶ Play", "btn_lang_switch": "🌐 中文", "btn_lang_title": "Switch to Chinese / 切换为中文界面", "gallery_label": "← Gallery", "gallery_title": "Back to 18-Language Interactive Demo Gallery", "prd_mapping": "PRD Mapping:", "prd_all": "All", "rework_label": "Revisions:", "rework_all": "All Rounds", "rework_current": " · Current", "repo_label": "Repos:", "repo_all": "All Repos", "legend_rem_ddl": "Removed / DDL", "legend_mod_risk": "Modified / Risk", "legend_add": "Added", "legend_untouched": "Unchanged", "zoom_out_title": "Zoom out", "zoom_reset_title": "Reset to 100% crisp scale", "zoom_in_title": "Zoom in", "zoom_fit": "Fit", "zoom_fit_title": "Fit to viewport width", "layer_label": "SVG Layers:", "l0_name": "Bands", "l0_title": "Toggle L0 architecture swimlane bands & layer headers", "l1_name": "Base Edges", "l1_title": "Toggle L1 standard dependency edges (declutter large graphs)", "l2_name": "Risk Edges", "l2_title": "Toggle L2 elevated amber risk edges", "l3_name": "Anchors", "l3_title": "Toggle L3 unchanged & guard anchor nodes", "l5_name": "Labels", "l5_title": "Toggle L5 edge text annotations", "btn_clear_focus": "✕ Clear Focus", "btn_clear_focus_title": "Clear node neighborhood or swimlane spotlight", "insp_default_title": "Overview · Architecture Diff Guide", "insp_default_desc": "Click any node to inspect business impact & direct code diff anchors; hold 'Hold Before' or press Space to compare baseline.", "cov_ok_fmt": "Coverage {covered}/{total} ✓", "cov_err_fmt": "⚠ Uncovered {uncovered}/{total} files", "cov_muted": "No diff summary (coverage check skipped)", "meta_files_fmt": "{total} files · +{ins} / -{dels} lines", "pill_ddl_new": "+ New DDL", "pill_ddl_mod": "DDL Change", "pill_rem": "− Removed", "pill_add": "+ Added", "pill_mod": "Modified", "cov_drawer_uncovered": "⚠ Unmapped git diff files (not assigned to any node or muted bucket):", "cov_drawer_ok_prefix": "✓ Deterministic reconciliation passed: all ", "cov_drawer_ok_suffix": " changed git diff files are accounted for with zero omissions.", "cov_drawer_muted": "Muted Boilerplate · ", "focus_lane_title": "Layer Spotlight · ", "focus_lane_tag_a": "", "focus_lane_tag_b": " nodes in layer · ", "focus_lane_tag_c": " connected modules", "focus_lane_desc": "Highlighting all modules in this layer and their direct upstream/downstream edges. Click the header again or canvas whitespace to reset.", "repo_filter_title": "Repo Filter · ", "repo_filter_tag_a": "", "repo_filter_tag_b": " module nodes", "repo_filter_desc_a": "Highlighting all changed modules belonging to repository ", "repo_filter_desc_b": ". Click 'All Repos' to restore full view.", "rw_title": "Revision · ", "rw_tag_fallback": "Revision", "prd_pass": "🟢 Pass", "prd_warn": "🟡 Warn", "prd_gap": "🔴 Gap", "prd_item_title": "PRD Item · ", "prd_req_prefix": "Requirement: ", "prd_actual_sep": "  →  Implemented: ", "contract_prefix": "Contract · ", "latest_rework_dot": "●Latest"}}, "phases": [{"id": "before", "label": "Before", "dot": "var(--muted)", "title": "Before · Baseline Architecture", "sub": "Existing baseline architecture (untouched anchor modules stay steady throughout)", "dur": 1900}, {"id": "diff-mod", "label": "Modified", "dot": "var(--amber)", "title": "Diff · Modified Modules & Schema", "sub": "Amber dashed highlights modified existing modules; red marks DDL schema changes", "dur": 2200}, {"id": "diff-add", "label": "Added", "dot": "var(--green)", "title": "Diff · Added Modules & Flows", "sub": "Green cards and animated flowing edges mark newly introduced components", "dur": 2500}, {"id": "after", "label": "After", "dot": "var(--primary)", "title": "After · Final Steady State", "sub": "Amber risk edges and DDL markers remain visible; click any node for impact & direct diff links", "dur": 3200}], "phases_i18n": {"zh": [{"id": "before", "label": "改前", "dot": "var(--muted)", "title": "Before · 改动前结构", "sub": "基线既有结构（未触碰模块全程静止锚定）", "dur": 1900}, {"id": "diff-mod", "label": "改既有", "dot": "var(--amber)", "title": "Diff · 改动既有模块 / 表结构", "sub": "琥珀虚线为既有业务改动，红框为表结构 DDL 变更", "dur": 2200}, {"id": "diff-add", "label": "新增", "dot": "var(--green)", "title": "Diff · 新增模块与连线", "sub": "绿框与流动连线为本次新增实现", "dur": 2500}, {"id": "after", "label": "改后", "dot": "var(--primary)", "title": "After · 最终稳态", "sub": "仅保留琥珀风险边与 DDL 标记；点击节点看 1 句影响与 Diff 直跳", "dur": 3200}], "en": [{"id": "before", "label": "Before", "dot": "var(--muted)", "title": "Before · Baseline Architecture", "sub": "Existing baseline architecture (untouched anchor modules stay steady throughout)", "dur": 1900}, {"id": "diff-mod", "label": "Modified", "dot": "var(--amber)", "title": "Diff · Modified Modules & Schema", "sub": "Amber dashed highlights modified existing modules; red marks DDL schema changes", "dur": 2200}, {"id": "diff-add", "label": "Added", "dot": "var(--green)", "title": "Diff · Added Modules & Flows", "sub": "Green cards and animated flowing edges mark newly introduced components", "dur": 2500}, {"id": "after", "label": "After", "dot": "var(--primary)", "title": "After · Final Steady State", "sub": "Amber risk edges and DDL markers remain visible; click any node for impact & direct diff links", "dur": 3200}]}, "nodes": {"routing_proto": {"name": "data/ai/v3/routing.proto", "role": "New AI Routing Metadata (+86)", "state": "added", "repos": ["data-plane-api"], "delta": "+86 / -0", "summary": "Defines standardized Protobuf v3 messages for AI routing metadata and quota signals.", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "data-plane-api", "path": "envoy/data/ai/v3/routing.proto", "added": 86, "deleted": 0, "git_status": "A", "category": "added", "in_latest_rework": false, "gitlab_url": "https://github.com/envoyproxy/data-plane-api/commit/9750c5b1627a763523a14ba953f02936c51fe22c#diff-083228546b02e1ca85666bdcef43b34aba7225d77f195f537b26dad0f6789752"}]}, "selector_proto": {"name": "route_selector/v3/route_selector.proto", "role": "Quota-Aware Selector (+12/-1)", "state": "modified", "repos": ["data-plane-api"], "delta": "+12 / -1", "summary": "Extends route_selector.proto with quota- and metadata-aware route selection fields.", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "data-plane-api", "path": "envoy/extensions/http/ai_filters/route_selector/v3/route_selector.proto", "added": 12, "deleted": 1, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/envoyproxy/data-plane-api/commit/9750c5b1627a763523a14ba953f02936c51fe22c#diff-2b0c9f3a47a9ed4e37eedb06bf7390801710194ca19af13945e8764db4498edf"}]}, "router_proto": {"name": "model_router/v3/model_router.proto", "role": "AI Model Router API (+5)", "state": "modified", "repos": ["data-plane-api"], "delta": "+5 / -0", "summary": "Exposes routing metadata references in model_router.proto, linking selection to model forwarding.", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "data-plane-api", "path": "envoy/extensions/http/ai_filters/model_router/v3/model_router.proto", "added": 5, "deleted": 0, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/envoyproxy/data-plane-api/commit/9750c5b1627a763523a14ba953f02936c51fe22c#diff-de12c98b26f0ad5afeaaa03d4f5d309fc5f248c5c34d14ef5b1073554813d429"}]}}, "prds": {"AC-1": {"label": "New AI routing metadata proto", "status": "pass", "requirement": "Define unified v3 Protobuf contract for AI routing and quota metadata", "actual": "Added envoy/data/ai/v3/routing.proto (86 lines)", "verify": "buf lint PASS"}, "AC-2": {"label": "Wire RouteSelector & ModelRouter", "status": "pass", "requirement": "Connect both HTTP AI filter extension contracts to the new metadata", "actual": "Extended route_selector.proto and model_router.proto", "verify": "API check PASS"}}, "repos": {"data-plane-api": 0}, "revision": {"version": "v1", "rework_id": "9750c5b", "label": "v1 · 9750c5b", "head_ref": "9750c5b16", "prev_ref": "", "summary": "Introduce envoy/data/ai/v3/routing.proto and wire into route_selector and model_router contracts", "history": []}, "coverage": {"has_diff_summary": true, "total": 3, "covered": 3, "ok": true, "uncovered": [], "muted_groups": []}};
+    let curLang = DATA.lang || 'zh';
+    let PHASES = (DATA.phases_i18n && DATA.phases_i18n[curLang]) || DATA.phases;
+    function T(k) { return (DATA.i18n && DATA.i18n[curLang] && DATA.i18n[curLang][k]) || k; }
     const svg = document.getElementById('archSvg');
     const svgScroll = document.querySelector('.svg-scroll');
     const BASE_W = 1312;
@@ -1006,7 +1021,7 @@
     document.getElementById('btnZoomFit').addEventListener('click', () => {
       svg.style.width = '';
       svg.classList.add('fit-mode');
-      document.getElementById('btnZoomReset').textContent = '适配';
+      document.getElementById('btnZoomReset').textContent = T('zoom_fit');
     });
     svgScroll.addEventListener('dblclick', (e) => {
       if (e.target.closest('.arch-node')) return;
@@ -1015,7 +1030,7 @@
       } else {
         svg.style.width = '';
         svg.classList.add('fit-mode');
-        document.getElementById('btnZoomReset').textContent = '适配';
+        document.getElementById('btnZoomReset').textContent = T('zoom_fit');
       }
     });
 
@@ -1070,12 +1085,44 @@
 
     function setPlaying(val) {
       playing = val;
-      document.getElementById('btnPlay').textContent = playing ? '⏸ 暂停' : '▶ 播放';
+      document.getElementById('btnPlay').textContent = playing ? T('btn_pause') : T('btn_play');
       if (playing) scheduleNext();
       else clearTimeout(timer);
     }
 
     document.getElementById('btnPlay').addEventListener('click', () => setPlaying(!playing));
+
+    // In-place UI chrome language switcher (when no paired alt-lang HTML link is configured)
+    const btnLang = document.getElementById('btnLang');
+    function applyUiLang(nextLang) {
+      curLang = nextLang === 'en' ? 'en' : 'zh';
+      document.documentElement.setAttribute('lang', T('html_lang'));
+      document.documentElement.setAttribute('data-lang', curLang);
+      PHASES = (DATA.phases_i18n && DATA.phases_i18n[curLang]) || DATA.phases;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key && DATA.i18n[curLang][key]) el.textContent = T(key);
+      });
+      document.querySelectorAll('.phase-btn').forEach((btn, i) => {
+        if (PHASES[i]) btn.textContent = PHASES[i].label;
+      });
+      document.getElementById('btnPlay').textContent = playing ? T('btn_pause') : T('btn_play');
+      if (btnLang) btnLang.textContent = T('btn_lang_switch');
+      if (svg.classList.contains('fit-mode')) {
+        document.getElementById('btnZoomReset').textContent = T('zoom_fit');
+      }
+      const btnCovEl = document.getElementById('btnCoverage');
+      if (btnCovEl && DATA.coverage && DATA.coverage.has_diff_summary) {
+        const cov = DATA.coverage;
+        btnCovEl.textContent = cov.ok
+          ? T('cov_ok_fmt').replace('{covered}', cov.covered).replace('{total}', cov.total)
+          : T('cov_err_fmt').replace('{uncovered}', cov.uncovered.length).replace('{total}', cov.total);
+      }
+      applyPhase(phaseIdx);
+    }
+    if (btnLang) {
+      btnLang.addEventListener('click', () => applyUiLang(curLang === 'zh' ? 'en' : 'zh'));
+    }
 
     // Hold-to-Compare Before button
     const holdBtn = document.getElementById('btnHoldBefore');
@@ -1133,18 +1180,18 @@
         const blocks = [];
         if (cov.uncovered && cov.uncovered.length > 0) {
           blocks.push(
-            '<div style="color:var(--red);font-weight:600">⚠ 以下 git diff 文件未映射到任何节点或静音桶（请审查是否遗漏）：</div>' +
+            '<div style="color:var(--red);font-weight:600">' + escHtml(T('cov_drawer_uncovered')) + '</div>' +
             '<div class="cov-list">' + cov.uncovered.map(f =>
               escHtml((f.repo ? f.repo + ':' : '') + f.path + ' (+' + f.added + '/-' + f.deleted + ')')
             ).join('<br>') + '</div>'
           );
         } else {
-          blocks.push('<div style="color:var(--green);font-weight:600">✓ 确定性校验通过：git diff 全部 ' + cov.total + ' 个改动文件均已归属到图上节点或静音样板桶，无遗漏。</div>');
+          blocks.push('<div style="color:var(--green);font-weight:600">' + escHtml(T('cov_drawer_ok_prefix')) + cov.total + escHtml(T('cov_drawer_ok_suffix')) + '</div>');
         }
         if (cov.muted_groups && cov.muted_groups.length > 0) {
           cov.muted_groups.forEach(g => {
             blocks.push(
-              '<div><strong>静音样板桶 · ' + escHtml(g.group) + '</strong></div>' +
+              '<div><strong>' + escHtml(T('cov_drawer_muted')) + escHtml(g.group) + '</strong></div>' +
               '<div class="cov-list">' + g.files.map(f => escHtml(f.path)).join(' · ') + '</div>'
             );
           });
@@ -1238,10 +1285,10 @@
       });
       svg.setAttribute('data-focus-active', 'true');
       if (btnClearFocus) btnClearFocus.classList.add('show');
-      document.getElementById('inspTitle').textContent = '泳道层聚焦 · ' + labelText;
-      document.getElementById('inspTag').textContent = '本层 ' + layerNodes.size + ' 个节点 · 关联 ' + relatedNodes.size + ' 个模块';
+      document.getElementById('inspTitle').textContent = T('focus_lane_title') + labelText;
+      document.getElementById('inspTag').textContent = T('focus_lane_tag_a') + layerNodes.size + T('focus_lane_tag_b') + relatedNodes.size + T('focus_lane_tag_c');
       document.getElementById('inspRight').textContent = '';
-      document.getElementById('inspDesc').textContent = '已高亮该架构层的全部模块及其直接上下游连线；再次点击该层标头或点击空白处恢复全貌。';
+      document.getElementById('inspDesc').textContent = T('focus_lane_desc');
       document.getElementById('inspContract').classList.remove('show');
       document.getElementById('inspSchema').innerHTML = '';
       document.getElementById('inspFiles').innerHTML = '';
@@ -1297,10 +1344,10 @@
         svg.querySelectorAll('.arch-edge, .edge-label').forEach(el => {
           el.classList.remove('prd-match');
         });
-        document.getElementById('inspTitle').textContent = '仓库筛选 · ' + targetRepo;
-        document.getElementById('inspTag').textContent = '涉及 ' + matchedCount + ' 个模块节点';
+        document.getElementById('inspTitle').textContent = T('repo_filter_title') + targetRepo;
+        document.getElementById('inspTag').textContent = T('repo_filter_tag_a') + matchedCount + T('repo_filter_tag_b');
         document.getElementById('inspRight').textContent = '';
-        document.getElementById('inspDesc').textContent = '高亮显示归属于仓库 ' + targetRepo + ' 的全部改动模块；点击「全仓」恢复全貌。';
+        document.getElementById('inspDesc').textContent = T('repo_filter_desc_a') + targetRepo + T('repo_filter_desc_b');
         document.getElementById('inspContract').classList.remove('show');
         document.getElementById('inspSchema').innerHTML = '';
         document.getElementById('inspFiles').innerHTML = '';
@@ -1333,9 +1380,9 @@
           el.classList.remove('prd-match');
         });
         document.getElementById('inspTitle').textContent =
-          '返修版本 · ' + h.version + (h.rework_id ? ' (' + h.rework_id + ')' : '');
-        document.getElementById('inspTag').textContent = h.sha ? 'commit ' + h.sha : '返修记录';
-        document.getElementById('inspRight').textContent = '涉及 ' + targetNodes.size + ' 个模块节点';
+          T('rw_title') + h.version + (h.rework_id ? ' (' + h.rework_id + ')' : '');
+        document.getElementById('inspTag').textContent = h.sha ? 'commit ' + h.sha : T('rw_tag_fallback');
+        document.getElementById('inspRight').textContent = T('repo_filter_tag_a') + targetNodes.size + T('repo_filter_tag_b');
         document.getElementById('inspDesc').textContent = h.summary || '';
         document.getElementById('inspContract').classList.remove('show');
         document.getElementById('inspSchema').innerHTML = '';
@@ -1368,12 +1415,12 @@
         svg.setAttribute('data-prd-active', matchedNodes > 0 ? 'true' : 'false');
         const info = DATA.prds[prd];
         if (info) {
-          const stLabel = info.status === 'pass' ? '🟢 已对齐' : info.status === 'warn' ? '🟡 需留意' : '🔴 缺口';
-          document.getElementById('inspTitle').textContent = 'PRD 条目 · ' + info.label;
+          const stLabel = info.status === 'pass' ? T('prd_pass') : info.status === 'warn' ? T('prd_warn') : T('prd_gap');
+          document.getElementById('inspTitle').textContent = T('prd_item_title') + info.label;
           document.getElementById('inspTag').textContent = stLabel;
           document.getElementById('inspRight').textContent = info.verify || '';
           document.getElementById('inspDesc').textContent =
-            '要求：' + info.requirement + '  →  实现：' + info.actual;
+            T('prd_req_prefix') + info.requirement + T('prd_actual_sep') + info.actual;
           document.getElementById('inspContract').classList.remove('show');
           document.getElementById('inspSchema').innerHTML = '';
           document.getElementById('inspFiles').innerHTML = '';
@@ -1399,7 +1446,7 @@
         document.getElementById('inspDesc').textContent = info.summary || '';
         const contractEl = document.getElementById('inspContract');
         if (info.contract) {
-          contractEl.textContent = '表契约 · ' + info.contract;
+          contractEl.textContent = T('contract_prefix') + info.contract;
           contractEl.classList.add('show');
         } else {
           contractEl.classList.remove('show');
@@ -1421,7 +1468,7 @@
             const rIdx = (DATA.repos && f.repo && DATA.repos[f.repo] !== undefined) ? DATA.repos[f.repo] : 0;
             const repoTag = f.repo ? '<span class="frepo" style="color:var(--repo-' + rIdx + ')">' + escHtml(f.repo) + '</span>' : '';
             const stat = f.added !== null ? '<span class="fstat">+' + f.added + '/-' + f.deleted + '</span>' : '';
-            const rwDot = f.in_latest_rework ? '<span style="color:var(--amber)">●本轮</span>' : '';
+            const rwDot = f.in_latest_rework ? '<span style="color:var(--amber)">' + escHtml(T('latest_rework_dot')) + '</span>' : '';
             if (f.gitlab_url) {
               return '<a class="file-chip" href="' + escHtml(f.gitlab_url) + '" target="_blank" rel="noopener">' +
                      repoTag + rwDot + escHtml(shortName) + stat + ' ↗</a>';

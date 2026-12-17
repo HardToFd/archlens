@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="en" data-theme="dark" data-lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>[v1 · f191c11] 改为从 GitHub Releases 拉取打包的 TypeScript Tarball</title>
+  <title>[v1 · f191c11] Fetch bundled TypeScript tarball from GitHub Releases</title>
   <style>
     * { box-sizing: border-box; }
 
@@ -127,8 +127,19 @@
       background: var(--surface);
       color: var(--text);
       font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
     }
     .btn:hover { border-color: var(--primary); }
+    .lang-btn {
+      border-color: var(--primary);
+      background: var(--primary-bg);
+      color: var(--primary);
+      font-weight: 600;
+    }
     .btn.holding {
       background: var(--amber-bg);
       border-color: var(--amber);
@@ -874,26 +885,28 @@
       <div>
         <div class="meta">
           <span class="rev-badge">v1 · f191c11 @ f191c11d3</span>
-          <span>TS-65977 · 7 文件 · +188 / -448 行</span>
-          <button id="btnCoverage" type="button" class="cov-badge cov-ok">文件覆盖 7/7 ✓</button>
+          <span>TS-65977 · 7 files · +188 / -448 lines</span>
+          <button id="btnCoverage" type="button" class="cov-badge cov-ok">Coverage 7/7 ✓</button>
         </div>
-        <h1>改为从 GitHub Releases 拉取打包的 TypeScript Tarball</h1>
+        <h1>Fetch bundled TypeScript tarball from GitHub Releases</h1>
       </div>
       <div class="controls">
-        <button id="btnHoldBefore" type="button" class="btn" title="按住瞬间对照改动前结构">👁 按住看改前</button>
-        <button id="btnPlay" type="button" class="btn">⏸ 暂停</button>
-        <div class="seg"><button type="button" data-set-phase="before" class="phase-btn active">改前</button><button type="button" data-set-phase="diff-mod" class="phase-btn">改既有</button><button type="button" data-set-phase="diff-add" class="phase-btn">新增</button><button type="button" data-set-phase="after" class="phase-btn">改后</button></div>
+        <a class="btn nav-link" href="../index.html" title="Back to 18-Language Interactive Demo Gallery">← Gallery</a>
+        <button id="btnHoldBefore" type="button" class="btn" title="Hold to compare baseline architecture before changes" data-i18n="btn_hold_before">👁 Hold Before</button>
+        <button id="btnPlay" type="button" class="btn">⏸ Pause</button>
+        <div class="seg"><button type="button" data-set-phase="before" class="phase-btn active">Before</button><button type="button" data-set-phase="diff-mod" class="phase-btn">Modified</button><button type="button" data-set-phase="diff-add" class="phase-btn">Added</button><button type="button" data-set-phase="after" class="phase-btn">After</button></div>
+        <a id="btnLangLink" class="btn nav-link lang-btn" href="typescript-ts.zh.html" title="Switch to Chinese / 切换为中文界面">🌐 中文</a>
         <button id="btnTheme" type="button" class="btn">☀️</button>
       </div>
     </header>
 
     <section id="covDrawer" class="cov-drawer"></section>
 
-    <div class="pills"><span class="filter-group"><span class="pills-label">仓库：</span><span class="repo-pill static" style="border-color:var(--repo-0);color:var(--repo-0)"><i class="pdot" style="background:var(--repo-0)"></i>TypeScript @f191c11</span></span></div>
+    <div class="pills"><span class="filter-group"><span class="pills-label" data-i18n="repo_label">Repos:</span><span class="repo-pill static" style="border-color:var(--repo-0);color:var(--repo-0)"><i class="pdot" style="background:var(--repo-0)"></i>TypeScript @f191c11</span></span></div>
 
     <div class="pills">
-      <span class="pills-label">PRD 映射：</span>
-      <button type="button" data-prd="all" class="pill active">全貌</button><button type="button" data-prd="AC-1" class="pill"><i class="pdot" style="background:var(--green)"></i>GitHub Releases 拉取机制</button><button type="button" data-prd="AC-2" class="pill"><i class="pdot" style="background:var(--green)"></i>流水线与 AST 同步</button>
+      <span class="pills-label" data-i18n="prd_mapping">PRD Mapping:</span>
+      <button type="button" data-prd="all" data-i18n="prd_all" class="pill active">All</button><button type="button" data-prd="AC-1" class="pill"><i class="pdot" style="background:var(--green)"></i>GitHub Releases tarball fetch</button><button type="button" data-prd="AC-2" class="pill"><i class="pdot" style="background:var(--green)"></i>CI pipeline &amp; AST sync</button>
     </div>
 
     <section class="stage-box">
@@ -904,29 +917,29 @@
           <span id="phaseSub" style="color: var(--muted)"></span>
         </div>
         <div class="legend">
-          <span><i class="dot" style="background: var(--red)"></i>移除/DDL</span>
-          <span><i class="dot" style="background: var(--amber)"></i>改既有/风险</span>
-          <span><i class="dot" style="background: var(--green)"></i>新增</span>
-          <span><i class="dot" style="background: var(--muted)"></i>未动</span>
+          <span><i class="dot" style="background: var(--red)"></i><em style="font-style:normal" data-i18n="legend_rem_ddl">Removed / DDL</em></span>
+          <span><i class="dot" style="background: var(--amber)"></i><em style="font-style:normal" data-i18n="legend_mod_risk">Modified / Risk</em></span>
+          <span><i class="dot" style="background: var(--green)"></i><em style="font-style:normal" data-i18n="legend_add">Added</em></span>
+          <span><i class="dot" style="background: var(--muted)"></i><em style="font-style:normal" data-i18n="legend_untouched">Unchanged</em></span>
           <span class="zoom-bar">
-            <button id="btnZoomOut" type="button" title="缩小">−</button>
-            <button id="btnZoomReset" type="button" title="100% 原始清晰尺寸">100%</button>
-            <button id="btnZoomIn" type="button" title="放大">+</button>
-            <button id="btnZoomFit" type="button" title="适配屏幕宽度">适配</button>
+            <button id="btnZoomOut" type="button" title="Zoom out">−</button>
+            <button id="btnZoomReset" type="button" title="Reset to 100% crisp scale">100%</button>
+            <button id="btnZoomIn" type="button" title="Zoom in">+</button>
+            <button id="btnZoomFit" type="button" title="Fit to viewport width" data-i18n="zoom_fit">Fit</button>
           </span>
         </div>
       </div>
 
       <div class="layer-bar">
         <div class="layer-bar-left">
-          <span class="pills-label">图层层级：</span>
-          <button type="button" class="layer-toggle active" data-layer-toggle="bands" title="切换 L0 架构泳道底带与层级标尺"><span class="ztag">L0</span>泳道</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="edges-base" title="切换 L1 常规依赖边（大图去噪）"><span class="ztag">L1</span>普通边</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="edges-risk" title="切换 L2 琥珀风险边"><span class="ztag">L2</span>风险边</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="nodes-anchor" title="切换 L3 未动/护栏锚定节点"><span class="ztag">L3</span>锚定节点</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="annotations" title="切换 L5 连线文字标签"><span class="ztag">L5</span>边标签</button>
+          <span class="pills-label" data-i18n="layer_label">SVG Layers:</span>
+          <button type="button" class="layer-toggle active" data-layer-toggle="bands" title="Toggle L0 architecture swimlane bands &amp; layer headers"><span class="ztag">L0</span><span data-i18n="l0_name">Bands</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="edges-base" title="Toggle L1 standard dependency edges (declutter large graphs)"><span class="ztag">L1</span><span data-i18n="l1_name">Base Edges</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="edges-risk" title="Toggle L2 elevated amber risk edges"><span class="ztag">L2</span><span data-i18n="l2_name">Risk Edges</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="nodes-anchor" title="Toggle L3 unchanged &amp; guard anchor nodes"><span class="ztag">L3</span><span data-i18n="l3_name">Anchors</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="annotations" title="Toggle L5 edge text annotations"><span class="ztag">L5</span><span data-i18n="l5_name">Labels</span></button>
         </div>
-        <button id="btnClearFocus" type="button" class="layer-focus-btn" title="清除节点邻域或泳道层聚焦">✕ 退出聚焦</button>
+        <button id="btnClearFocus" type="button" class="layer-focus-btn" title="Clear node neighborhood or swimlane spotlight" data-i18n="btn_clear_focus">✕ Clear Focus</button>
       </div>
 
       <div class="svg-scroll">
@@ -948,12 +961,12 @@
               <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--red)" />
             </marker>
           </defs>
-          <g id="layer-bands" data-layer="bands"><g class="lane-group" data-band-layer="0"><rect class="swimlane-band" x="16.0" y="8" width="327.7" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="0"><rect x="28.0" y="14" width="303.7" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="179.8" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">0. 发布清单与配置</text></g></g><g class="lane-group" data-band-layer="1"><rect class="swimlane-band band-alt" x="491.7" y="8" width="327.7" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="1"><rect x="503.7" y="14" width="303.7" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="655.5" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">1. Hereby 构建编排</text></g></g><line x1="417.7" y1="50" x2="417.7" y2="404.0" stroke="var(--border-soft)" stroke-width="1" stroke-dasharray="3 5" /><g class="lane-group" data-band-layer="2"><rect class="swimlane-band" x="967.4" y="8" width="327.7" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="2"><rect x="979.4" y="14" width="303.7" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="1131.2" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">2. AST 工具与 CI 流水线</text></g></g><line x1="893.4" y1="50" x2="893.4" y2="404.0" stroke="var(--border-soft)" stroke-width="1" stroke-dasharray="3 5" /></g>
+          <g id="layer-bands" data-layer="bands"><g class="lane-group" data-band-layer="0"><rect class="swimlane-band" x="16.0" y="8" width="327.7" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="0"><rect x="28.0" y="14" width="303.7" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="179.8" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">0. Release Manifest &amp; Deps</text></g></g><g class="lane-group" data-band-layer="1"><rect class="swimlane-band band-alt" x="491.7" y="8" width="327.7" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="1"><rect x="503.7" y="14" width="303.7" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="655.5" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">1. Hereby Build Orchestrator</text></g></g><line x1="417.7" y1="50" x2="417.7" y2="404.0" stroke="var(--border-soft)" stroke-width="1" stroke-dasharray="3 5" /><g class="lane-group" data-band-layer="2"><rect class="swimlane-band" x="967.4" y="8" width="327.7" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="2"><rect x="979.4" y="14" width="303.7" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="1131.2" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">2. AST Tools &amp; CI Pipeline</text></g></g><line x1="893.4" y1="50" x2="893.4" y2="404.0" stroke="var(--border-soft)" stroke-width="1" stroke-dasharray="3 5" /></g>
           <g id="layer-edges-base" data-layer="edges-base"><path data-from="ext_pkg" data-to="hereby" data-prds="AC-1" class="arch-edge edge-mod" d="M 331.7 298.0 L 439.3 298.0 Q 449.3 298.0 449.3 288.0 L 449.3 254.9 Q 449.3 244.9 459.3 244.9 L 499.7 244.9" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrMuted)" /><path data-from="hereby" data-to="ci_pipe" data-prds="AC-2" class="arch-edge edge-mod" d="M 807.4 244.9 L 837.7 244.9 Q 847.7 244.9 847.7 254.9 L 847.7 288.0 Q 847.7 298.0 857.7 298.0 L 975.4 298.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrMuted)" /><path data-from="hereby" data-to="ast_gen" data-prds="AC-2" class="arch-edge edge-mod" d="M 807.4 207.1 L 915.0 207.1 Q 925.0 207.1 925.0 197.1 L 925.0 164.0 Q 925.0 154.0 935.0 154.0 L 975.4 154.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrMuted)" /></g>
           <g id="layer-edges-risk" data-layer="edges-risk"><path data-from="manifest" data-to="hereby" data-prds="AC-1" class="arch-edge only-after edge-add risk-edge edge-flowing" d="M 331.7 154.0 L 362.0 154.0 Q 372.0 154.0 372.0 164.0 L 372.0 197.1 Q 372.0 207.1 382.0 207.1 L 499.7 207.1" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrAmber)" /></g>
           <g id="layer-nodes-anchor" data-layer="nodes-anchor"></g>
-          <g id="layer-nodes-active" data-layer="nodes-active"><g data-node="manifest" data-layer="0" data-prds="AC-1" data-repos="TypeScript" class="arch-node only-after node-add"><title>bundled-typescript.json — 新增发布清单 [TypeScript]</title><rect class="card-bg" x="28.0" y="111.0" width="303.7" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="44.0" y="139.0" fill="var(--muted)" font-size="12.5">新增发布清单</text><text x="44.0" y="167.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">bundled-typescript.json</text><g class="repo-tag"><rect x="40.0" y="102.0" width="90.2" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="48.5" cy="111.0" r="3" fill="var(--repo-0)" /><text x="55.5" y="114.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">TypeScript</text></g><g class="arch-pill pill-add" style="opacity:0"><rect x="139.8" y="187.0" width="80" height="20" rx="10" fill="var(--green)" /><text x="179.8" y="201.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">+ Added</text></g></g><g data-node="ext_pkg" data-layer="0" data-prds="AC-1" data-repos="TypeScript" class="arch-node node-mod"><title>vscode-typescript/package.json — 扩展包依赖声明 [TypeScript]</title><rect class="card-bg" x="28.0" y="255.0" width="303.7" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="44.0" y="283.0" fill="var(--muted)" font-size="12.5">扩展包依赖声明</text><text x="44.0" y="311.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">vscode-typescript/package.json</text><g class="repo-tag"><rect x="40.0" y="246.0" width="90.2" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="48.5" cy="255.0" r="3" fill="var(--repo-0)" /><text x="55.5" y="258.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">TypeScript</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="137.8" y="331.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="179.8" y="345.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="hereby" data-layer="1" data-prds="AC-1,AC-2" data-repos="TypeScript" class="arch-node node-mod"><title>Herebyfile.mjs — 核心构建任务 (+172/-68) [TypeScript]</title><rect class="card-bg" x="503.7" y="183.0" width="303.7" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="519.7" y="211.0" fill="var(--muted)" font-size="12.5">核心构建任务 (+172/-68)</text><text x="519.7" y="239.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">Herebyfile.mjs</text><g class="repo-tag"><rect x="515.7" y="174.0" width="90.2" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="524.2" cy="183.0" r="3" fill="var(--repo-0)" /><text x="531.2" y="186.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">TypeScript</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="613.5" y="259.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="655.5" y="273.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="ast_gen" data-layer="2" data-prds="AC-2" data-repos="TypeScript" class="arch-node node-mod"><title>generate-ts-ast.ts &amp; factory — AST 代码生成器 [TypeScript]</title><rect class="card-bg" x="979.4" y="111.0" width="303.7" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="995.4" y="139.0" fill="var(--muted)" font-size="12.5">AST 代码生成器</text><text x="995.4" y="167.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">generate-ts-ast.ts &amp; factory</text><g class="repo-tag"><rect x="991.4" y="102.0" width="90.2" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="999.9" cy="111.0" r="3" fill="var(--repo-0)" /><text x="1006.9" y="114.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">TypeScript</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="1089.2" y="187.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="1131.2" y="201.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="ci_pipe" data-layer="2" data-prds="AC-2" data-repos="TypeScript" class="arch-node node-mod"><title>vscode-typescript-build.yml — CI 构建流水线 [TypeScript]</title><rect class="card-bg" x="979.4" y="255.0" width="303.7" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="995.4" y="283.0" fill="var(--muted)" font-size="12.5">CI 构建流水线</text><text x="995.4" y="311.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">vscode-typescript-build.yml</text><g class="repo-tag"><rect x="991.4" y="246.0" width="90.2" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="999.9" cy="255.0" r="3" fill="var(--repo-0)" /><text x="1006.9" y="258.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">TypeScript</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="1089.2" y="331.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="1131.2" y="345.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g></g>
-          <g id="layer-annotations" data-layer="annotations"><g data-from="manifest" data-to="hereby" data-prds="AC-1" class="edge-label only-after pill-risk"><rect x="358.7" y="179.1" width="137.0" height="24" rx="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.1" /><text x="427.2" y="195.6" text-anchor="middle" fill="var(--amber)" font-size="12.5" font-weight="500">驱动 Release 下载</text></g><g data-from="ext_pkg" data-to="hereby" data-prds="AC-1" class="edge-label"><rect x="353.5" y="270.0" width="74.0" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1" /><text x="390.5" y="286.5" text-anchor="middle" fill="var(--muted)" font-size="12.5" font-weight="500">去旧依赖</text></g><g data-from="hereby" data-to="ci_pipe" data-prds="AC-2" class="edge-label"><rect x="868.1" y="270.0" width="87.0" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1" /><text x="911.6" y="286.5" text-anchor="middle" fill="var(--muted)" font-size="12.5" font-weight="500">流水线调用</text></g></g>
+          <g id="layer-nodes-active" data-layer="nodes-active"><g data-node="manifest" data-layer="0" data-prds="AC-1" data-repos="TypeScript" class="arch-node only-after node-add"><title>bundled-typescript.json — New Release Manifest [TypeScript]</title><rect class="card-bg" x="28.0" y="111.0" width="303.7" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="44.0" y="139.0" fill="var(--muted)" font-size="12.5">New Release Manifest</text><text x="44.0" y="167.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">bundled-typescript.json</text><g class="repo-tag"><rect x="40.0" y="102.0" width="90.2" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="48.5" cy="111.0" r="3" fill="var(--repo-0)" /><text x="55.5" y="114.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">TypeScript</text></g><g class="arch-pill pill-add" style="opacity:0"><rect x="139.8" y="187.0" width="80" height="20" rx="10" fill="var(--green)" /><text x="179.8" y="201.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">+ Added</text></g></g><g data-node="ext_pkg" data-layer="0" data-prds="AC-1" data-repos="TypeScript" class="arch-node node-mod"><title>vscode-typescript/package.json — Extension Package Manifest [TypeScript]</title><rect class="card-bg" x="28.0" y="255.0" width="303.7" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="44.0" y="283.0" fill="var(--muted)" font-size="12.5">Extension Package Manifest</text><text x="44.0" y="311.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">vscode-typescript/package.json</text><g class="repo-tag"><rect x="40.0" y="246.0" width="90.2" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="48.5" cy="255.0" r="3" fill="var(--repo-0)" /><text x="55.5" y="258.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">TypeScript</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="137.8" y="331.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="179.8" y="345.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="hereby" data-layer="1" data-prds="AC-1,AC-2" data-repos="TypeScript" class="arch-node node-mod"><title>Herebyfile.mjs — Core Build Task (+172/-68) [TypeScript]</title><rect class="card-bg" x="503.7" y="183.0" width="303.7" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="519.7" y="211.0" fill="var(--muted)" font-size="12.5">Core Build Task (+172/-68)</text><text x="519.7" y="239.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">Herebyfile.mjs</text><g class="repo-tag"><rect x="515.7" y="174.0" width="90.2" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="524.2" cy="183.0" r="3" fill="var(--repo-0)" /><text x="531.2" y="186.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">TypeScript</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="613.5" y="259.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="655.5" y="273.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="ast_gen" data-layer="2" data-prds="AC-2" data-repos="TypeScript" class="arch-node node-mod"><title>generate-ts-ast.ts &amp; factory — AST Code Generator [TypeScript]</title><rect class="card-bg" x="979.4" y="111.0" width="303.7" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="995.4" y="139.0" fill="var(--muted)" font-size="12.5">AST Code Generator</text><text x="995.4" y="167.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">generate-ts-ast.ts &amp; factory</text><g class="repo-tag"><rect x="991.4" y="102.0" width="90.2" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="999.9" cy="111.0" r="3" fill="var(--repo-0)" /><text x="1006.9" y="114.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">TypeScript</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="1089.2" y="187.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="1131.2" y="201.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="ci_pipe" data-layer="2" data-prds="AC-2" data-repos="TypeScript" class="arch-node node-mod"><title>vscode-typescript-build.yml — CI Build Pipeline [TypeScript]</title><rect class="card-bg" x="979.4" y="255.0" width="303.7" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="995.4" y="283.0" fill="var(--muted)" font-size="12.5">CI Build Pipeline</text><text x="995.4" y="311.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">vscode-typescript-build.yml</text><g class="repo-tag"><rect x="991.4" y="246.0" width="90.2" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="999.9" cy="255.0" r="3" fill="var(--repo-0)" /><text x="1006.9" y="258.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">TypeScript</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="1089.2" y="331.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="1131.2" y="345.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g></g>
+          <g id="layer-annotations" data-layer="annotations"><g data-from="manifest" data-to="hereby" data-prds="AC-1" class="edge-label only-after pill-risk"><rect x="340.7" y="179.1" width="155.0" height="24" rx="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.1" /><text x="418.2" y="195.6" text-anchor="middle" fill="var(--amber)" font-size="12.5" font-weight="500">Drive Release fetch</text></g><g data-from="ext_pkg" data-to="hereby" data-prds="AC-1" class="edge-label"><rect x="337.5" y="218.0" width="106.0" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1" /><text x="390.5" y="234.5" text-anchor="middle" fill="var(--muted)" font-size="12.5" font-weight="500">Drop old dep</text></g><g data-from="hereby" data-to="ci_pipe" data-prds="AC-2" class="edge-label"><rect x="830.4" y="270.0" width="141.0" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1" /><text x="900.9" y="286.5" text-anchor="middle" fill="var(--muted)" font-size="12.5" font-weight="500">Invoke build task</text></g></g>
         </svg>
       </div>
       <div class="timeline-track"><div id="timelineFill" class="timeline-fill"></div></div>
@@ -964,12 +977,12 @@
     <footer id="inspector" class="inspector">
       <div class="insp-head">
         <div class="insp-left">
-          <strong id="inspTitle">总览 · 零代码结构导览</strong>
+          <strong id="inspTitle" data-i18n="insp_default_title">Overview · Architecture Diff Guide</strong>
           <span id="inspTag" class="insp-tag">pipeline auto-layout</span>
         </div>
         <span id="inspRight" class="meta"></span>
       </div>
-      <p id="inspDesc" class="insp-desc">点击图上任意节点看 1 句业务影响与 GitLab Diff 直跳链接；按住「看改前」或空格键可随时对照基线。</p>
+      <p id="inspDesc" class="insp-desc">Click any node to inspect business impact &amp; direct code diff anchors; hold &#x27;Hold Before&#x27; or press Space to compare baseline.</p>
       <div id="inspContract" class="contract-line"></div>
       <div id="inspSchema" class="schema-chips"></div>
       <div id="inspFiles" class="file-chips"></div>
@@ -977,8 +990,10 @@
   </div>
 
   <script>
-    const DATA = {"phases": [{"id": "before", "label": "改前", "dot": "var(--muted)", "title": "Before · 改动前结构", "sub": "基线既有结构（未触碰模块全程静止锚定）", "dur": 1900}, {"id": "diff-mod", "label": "改既有", "dot": "var(--amber)", "title": "Diff · 改动既有模块 / 表结构", "sub": "琥珀虚线为既有业务改动，红框为表结构 DDL 变更", "dur": 2200}, {"id": "diff-add", "label": "新增", "dot": "var(--green)", "title": "Diff · 新增模块与连线", "sub": "绿框与流动连线为本次新增实现", "dur": 2500}, {"id": "after", "label": "改后", "dot": "var(--primary)", "title": "After · 最终稳态", "sub": "仅保留琥珀风险边与 DDL 标记；点击节点看 1 句影响与 GitLab 直跳", "dur": 3200}], "nodes": {"manifest": {"name": "bundled-typescript.json", "role": "新增发布清单", "state": "added", "repos": ["TypeScript"], "delta": "+13 / -0", "summary": "声明捆绑 TypeScript tarball 的版本与校验来源。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "TypeScript", "path": "packages/vscode-typescript/bundled-typescript.json", "added": 13, "deleted": 0, "git_status": "A", "category": "added", "in_latest_rework": false, "gitlab_url": "https://github.com/microsoft/TypeScript/commit/f191c11d34751f5e5a78d11a2e4a7fbc76265e51#diff-fa04d8c47c4cc4b7d3e0131d0665e626227f649ce9492e7e159016948bd73868"}]}, "ext_pkg": {"name": "vscode-typescript/package.json", "role": "扩展包依赖声明", "state": "modified", "repos": ["TypeScript"], "delta": "+0 / -1", "summary": "移除旧的 npm 直接依赖项，改为随清单拉取。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "TypeScript", "path": "packages/vscode-typescript/package.json", "added": 0, "deleted": 1, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/microsoft/TypeScript/commit/f191c11d34751f5e5a78d11a2e4a7fbc76265e51#diff-d4efd9eb6934743534838b959dba06cad059579ad0c876d8497f5fddb5c29f18"}]}, "hereby": {"name": "Herebyfile.mjs", "role": "核心构建任务 (+172/-68)", "state": "modified", "repos": ["TypeScript"], "delta": "+172 / -68", "summary": "实现从 GitHub Releases 下载、校验与解压 TypeScript tarball 的构建流程。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "TypeScript", "path": "Herebyfile.mjs", "added": 172, "deleted": 68, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/microsoft/TypeScript/commit/f191c11d34751f5e5a78d11a2e4a7fbc76265e51#diff-eed413db29d798eb226019a959d60e74a2fa5ca79a4e93d3ac28d289430abbd7"}]}, "ast_gen": {"name": "generate-ts-ast.ts & factory", "role": "AST 代码生成器", "state": "modified", "repos": ["TypeScript"], "delta": "+2 / -2", "summary": "同步更新 AST 工厂生成脚本与产出文件。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "TypeScript", "path": "tools/scripts/tsc/generate-ts-ast.ts", "added": 1, "deleted": 1, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/microsoft/TypeScript/commit/f191c11d34751f5e5a78d11a2e4a7fbc76265e51#diff-868b81f35de8256467a7cf948aa748ee84603e678d27cb3261b43b7d873433ea"}, {"repo": "TypeScript", "path": "packages/typescript/src/ast/factory.generated.ts", "added": 1, "deleted": 1, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/microsoft/TypeScript/commit/f191c11d34751f5e5a78d11a2e4a7fbc76265e51#diff-5201569a194c1eaeab153e1558348723e31e5b28c219b57d6a60a9822e65da6b"}]}, "ci_pipe": {"name": "vscode-typescript-build.yml", "role": "CI 构建流水线", "state": "modified", "repos": ["TypeScript"], "delta": "+1 / -0", "summary": "对接新的 tarball 拉取构建步骤。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "TypeScript", "path": "tools/pipelines/vscode-typescript-build.yml", "added": 1, "deleted": 0, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/microsoft/TypeScript/commit/f191c11d34751f5e5a78d11a2e4a7fbc76265e51#diff-ff7d81b6f8ba8bf4b175030607a9136e482ee36008128119b147532704fef987"}]}}, "prds": {"AC-1": {"label": "GitHub Releases 拉取机制", "status": "pass", "requirement": "通过清单从 GitHub Releases 拉取 TypeScript tarball", "actual": "新增 bundled-typescript.json 并改造 Herebyfile.mjs", "verify": "build PASS"}, "AC-2": {"label": "流水线与 AST 同步", "status": "pass", "requirement": "CI 流水线与 AST 生成步骤保持兼容", "actual": "pipeline YAML 与 generate-ts-ast.ts 已同步", "verify": "CI PASS"}}, "repos": {"TypeScript": 0}, "revision": {"version": "v1", "rework_id": "f191c11", "label": "v1 · f191c11", "head_ref": "f191c11d3", "prev_ref": "", "summary": "引入 bundled-typescript.json 清单并改写 Herebyfile.mjs 从 GitHub Releases 获取产物", "history": []}, "coverage": {"has_diff_summary": true, "total": 7, "covered": 7, "ok": true, "uncovered": [], "muted_groups": [{"group": "Lockfiles", "files": [{"repo": "TypeScript", "path": "package-lock.json", "added": 0, "deleted": 377, "gitlab_url": "https://github.com/microsoft/TypeScript/commit/f191c11d34751f5e5a78d11a2e4a7fbc76265e51#diff-053150b640a7ce75eff69d1a22cae7f0f94ad64ce9a855db544dda0929316519"}]}]}};
-    const PHASES = DATA.phases;
+    const DATA = {"lang": "en", "i18n": {"zh": {"html_lang": "zh-CN", "default_title": "架构级 Diff 演变图", "btn_hold_before": "👁 按住看改前", "btn_hold_before_title": "按住瞬间对照改动前结构", "btn_pause": "⏸ 暂停", "btn_play": "▶ 播放", "btn_lang_switch": "🌐 EN", "btn_lang_title": "切换为英文界面 / Switch to English", "gallery_label": "← 画廊", "gallery_title": "返回 18 语言交互式示例画廊", "prd_mapping": "PRD 映射：", "prd_all": "全貌", "rework_label": "返修：", "rework_all": "全量累计", "rework_current": " · 当前", "repo_label": "仓库：", "repo_all": "全仓", "legend_rem_ddl": "移除/DDL", "legend_mod_risk": "改既有/风险", "legend_add": "新增", "legend_untouched": "未动", "zoom_out_title": "缩小", "zoom_reset_title": "100% 原始清晰尺寸", "zoom_in_title": "放大", "zoom_fit": "适配", "zoom_fit_title": "适配屏幕宽度", "layer_label": "图层层级：", "l0_name": "泳道", "l0_title": "切换 L0 架构泳道底带与层级标尺", "l1_name": "普通边", "l1_title": "切换 L1 常规依赖边（大图去噪）", "l2_name": "风险边", "l2_title": "切换 L2 琥珀风险边", "l3_name": "锚定节点", "l3_title": "切换 L3 未动/护栏锚定节点", "l5_name": "边标签", "l5_title": "切换 L5 连线文字标签", "btn_clear_focus": "✕ 退出聚焦", "btn_clear_focus_title": "清除节点邻域或泳道层聚焦", "insp_default_title": "总览 · 零代码结构导览", "insp_default_desc": "点击图上任意节点看 1 句业务影响与 Diff 直跳链接；按住「看改前」或空格键可随时对照基线。", "cov_ok_fmt": "文件覆盖 {covered}/{total} ✓", "cov_err_fmt": "⚠ 漏覆盖 {uncovered}/{total} 文件", "cov_muted": "未传入 diff 索引（跳过覆盖校验）", "meta_files_fmt": "{total} 文件 · +{ins} / -{dels} 行", "pill_ddl_new": "+ 新建 DDL", "pill_ddl_mod": "DDL 变更", "pill_rem": "− 移除", "pill_add": "+ 新增", "pill_mod": "改造", "cov_drawer_uncovered": "⚠ 以下 git diff 文件未映射到任何节点或静音桶（请审查是否遗漏）：", "cov_drawer_ok_prefix": "✓ 确定性校验通过：git diff 全部 ", "cov_drawer_ok_suffix": " 个改动文件均已归属到图上节点或静音样板桶，无遗漏。", "cov_drawer_muted": "静音样板桶 · ", "focus_lane_title": "泳道层聚焦 · ", "focus_lane_tag_a": "本层 ", "focus_lane_tag_b": " 个节点 · 关联 ", "focus_lane_tag_c": " 个模块", "focus_lane_desc": "已高亮该架构层的全部模块及其直接上下游连线；再次点击该层标头或点击空白处恢复全貌。", "repo_filter_title": "仓库筛选 · ", "repo_filter_tag_a": "涉及 ", "repo_filter_tag_b": " 个模块节点", "repo_filter_desc_a": "高亮显示归属于仓库 ", "repo_filter_desc_b": " 的全部改动模块；点击「全仓」恢复全貌。", "rw_title": "返修版本 · ", "rw_tag_fallback": "返修记录", "prd_pass": "🟢 已对齐", "prd_warn": "🟡 需留意", "prd_gap": "🔴 缺口", "prd_item_title": "PRD 条目 · ", "prd_req_prefix": "要求：", "prd_actual_sep": "  →  实现：", "contract_prefix": "表契约 · ", "latest_rework_dot": "●本轮"}, "en": {"html_lang": "en", "default_title": "Architecture Diff Diagram", "btn_hold_before": "👁 Hold Before", "btn_hold_before_title": "Hold to compare baseline architecture before changes", "btn_pause": "⏸ Pause", "btn_play": "▶ Play", "btn_lang_switch": "🌐 中文", "btn_lang_title": "Switch to Chinese / 切换为中文界面", "gallery_label": "← Gallery", "gallery_title": "Back to 18-Language Interactive Demo Gallery", "prd_mapping": "PRD Mapping:", "prd_all": "All", "rework_label": "Revisions:", "rework_all": "All Rounds", "rework_current": " · Current", "repo_label": "Repos:", "repo_all": "All Repos", "legend_rem_ddl": "Removed / DDL", "legend_mod_risk": "Modified / Risk", "legend_add": "Added", "legend_untouched": "Unchanged", "zoom_out_title": "Zoom out", "zoom_reset_title": "Reset to 100% crisp scale", "zoom_in_title": "Zoom in", "zoom_fit": "Fit", "zoom_fit_title": "Fit to viewport width", "layer_label": "SVG Layers:", "l0_name": "Bands", "l0_title": "Toggle L0 architecture swimlane bands & layer headers", "l1_name": "Base Edges", "l1_title": "Toggle L1 standard dependency edges (declutter large graphs)", "l2_name": "Risk Edges", "l2_title": "Toggle L2 elevated amber risk edges", "l3_name": "Anchors", "l3_title": "Toggle L3 unchanged & guard anchor nodes", "l5_name": "Labels", "l5_title": "Toggle L5 edge text annotations", "btn_clear_focus": "✕ Clear Focus", "btn_clear_focus_title": "Clear node neighborhood or swimlane spotlight", "insp_default_title": "Overview · Architecture Diff Guide", "insp_default_desc": "Click any node to inspect business impact & direct code diff anchors; hold 'Hold Before' or press Space to compare baseline.", "cov_ok_fmt": "Coverage {covered}/{total} ✓", "cov_err_fmt": "⚠ Uncovered {uncovered}/{total} files", "cov_muted": "No diff summary (coverage check skipped)", "meta_files_fmt": "{total} files · +{ins} / -{dels} lines", "pill_ddl_new": "+ New DDL", "pill_ddl_mod": "DDL Change", "pill_rem": "− Removed", "pill_add": "+ Added", "pill_mod": "Modified", "cov_drawer_uncovered": "⚠ Unmapped git diff files (not assigned to any node or muted bucket):", "cov_drawer_ok_prefix": "✓ Deterministic reconciliation passed: all ", "cov_drawer_ok_suffix": " changed git diff files are accounted for with zero omissions.", "cov_drawer_muted": "Muted Boilerplate · ", "focus_lane_title": "Layer Spotlight · ", "focus_lane_tag_a": "", "focus_lane_tag_b": " nodes in layer · ", "focus_lane_tag_c": " connected modules", "focus_lane_desc": "Highlighting all modules in this layer and their direct upstream/downstream edges. Click the header again or canvas whitespace to reset.", "repo_filter_title": "Repo Filter · ", "repo_filter_tag_a": "", "repo_filter_tag_b": " module nodes", "repo_filter_desc_a": "Highlighting all changed modules belonging to repository ", "repo_filter_desc_b": ". Click 'All Repos' to restore full view.", "rw_title": "Revision · ", "rw_tag_fallback": "Revision", "prd_pass": "🟢 Pass", "prd_warn": "🟡 Warn", "prd_gap": "🔴 Gap", "prd_item_title": "PRD Item · ", "prd_req_prefix": "Requirement: ", "prd_actual_sep": "  →  Implemented: ", "contract_prefix": "Contract · ", "latest_rework_dot": "●Latest"}}, "phases": [{"id": "before", "label": "Before", "dot": "var(--muted)", "title": "Before · Baseline Architecture", "sub": "Existing baseline architecture (untouched anchor modules stay steady throughout)", "dur": 1900}, {"id": "diff-mod", "label": "Modified", "dot": "var(--amber)", "title": "Diff · Modified Modules & Schema", "sub": "Amber dashed highlights modified existing modules; red marks DDL schema changes", "dur": 2200}, {"id": "diff-add", "label": "Added", "dot": "var(--green)", "title": "Diff · Added Modules & Flows", "sub": "Green cards and animated flowing edges mark newly introduced components", "dur": 2500}, {"id": "after", "label": "After", "dot": "var(--primary)", "title": "After · Final Steady State", "sub": "Amber risk edges and DDL markers remain visible; click any node for impact & direct diff links", "dur": 3200}], "phases_i18n": {"zh": [{"id": "before", "label": "改前", "dot": "var(--muted)", "title": "Before · 改动前结构", "sub": "基线既有结构（未触碰模块全程静止锚定）", "dur": 1900}, {"id": "diff-mod", "label": "改既有", "dot": "var(--amber)", "title": "Diff · 改动既有模块 / 表结构", "sub": "琥珀虚线为既有业务改动，红框为表结构 DDL 变更", "dur": 2200}, {"id": "diff-add", "label": "新增", "dot": "var(--green)", "title": "Diff · 新增模块与连线", "sub": "绿框与流动连线为本次新增实现", "dur": 2500}, {"id": "after", "label": "改后", "dot": "var(--primary)", "title": "After · 最终稳态", "sub": "仅保留琥珀风险边与 DDL 标记；点击节点看 1 句影响与 Diff 直跳", "dur": 3200}], "en": [{"id": "before", "label": "Before", "dot": "var(--muted)", "title": "Before · Baseline Architecture", "sub": "Existing baseline architecture (untouched anchor modules stay steady throughout)", "dur": 1900}, {"id": "diff-mod", "label": "Modified", "dot": "var(--amber)", "title": "Diff · Modified Modules & Schema", "sub": "Amber dashed highlights modified existing modules; red marks DDL schema changes", "dur": 2200}, {"id": "diff-add", "label": "Added", "dot": "var(--green)", "title": "Diff · Added Modules & Flows", "sub": "Green cards and animated flowing edges mark newly introduced components", "dur": 2500}, {"id": "after", "label": "After", "dot": "var(--primary)", "title": "After · Final Steady State", "sub": "Amber risk edges and DDL markers remain visible; click any node for impact & direct diff links", "dur": 3200}]}, "nodes": {"manifest": {"name": "bundled-typescript.json", "role": "New Release Manifest", "state": "added", "repos": ["TypeScript"], "delta": "+13 / -0", "summary": "Declares bundled TypeScript tarball version and verification metadata.", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "TypeScript", "path": "packages/vscode-typescript/bundled-typescript.json", "added": 13, "deleted": 0, "git_status": "A", "category": "added", "in_latest_rework": false, "gitlab_url": "https://github.com/microsoft/TypeScript/commit/f191c11d34751f5e5a78d11a2e4a7fbc76265e51#diff-fa04d8c47c4cc4b7d3e0131d0665e626227f649ce9492e7e159016948bd73868"}]}, "ext_pkg": {"name": "vscode-typescript/package.json", "role": "Extension Package Manifest", "state": "modified", "repos": ["TypeScript"], "delta": "+0 / -1", "summary": "Removes legacy direct npm dependency in favor of manifest-driven tarball fetch.", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "TypeScript", "path": "packages/vscode-typescript/package.json", "added": 0, "deleted": 1, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/microsoft/TypeScript/commit/f191c11d34751f5e5a78d11a2e4a7fbc76265e51#diff-d4efd9eb6934743534838b959dba06cad059579ad0c876d8497f5fddb5c29f18"}]}, "hereby": {"name": "Herebyfile.mjs", "role": "Core Build Task (+172/-68)", "state": "modified", "repos": ["TypeScript"], "delta": "+172 / -68", "summary": "Implements download, checksum verification, and extraction of TypeScript tarballs from GitHub Releases.", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "TypeScript", "path": "Herebyfile.mjs", "added": 172, "deleted": 68, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/microsoft/TypeScript/commit/f191c11d34751f5e5a78d11a2e4a7fbc76265e51#diff-eed413db29d798eb226019a959d60e74a2fa5ca79a4e93d3ac28d289430abbd7"}]}, "ast_gen": {"name": "generate-ts-ast.ts & factory", "role": "AST Code Generator", "state": "modified", "repos": ["TypeScript"], "delta": "+2 / -2", "summary": "Updates AST factory generator script and generated factory output.", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "TypeScript", "path": "tools/scripts/tsc/generate-ts-ast.ts", "added": 1, "deleted": 1, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/microsoft/TypeScript/commit/f191c11d34751f5e5a78d11a2e4a7fbc76265e51#diff-868b81f35de8256467a7cf948aa748ee84603e678d27cb3261b43b7d873433ea"}, {"repo": "TypeScript", "path": "packages/typescript/src/ast/factory.generated.ts", "added": 1, "deleted": 1, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/microsoft/TypeScript/commit/f191c11d34751f5e5a78d11a2e4a7fbc76265e51#diff-5201569a194c1eaeab153e1558348723e31e5b28c219b57d6a60a9822e65da6b"}]}, "ci_pipe": {"name": "vscode-typescript-build.yml", "role": "CI Build Pipeline", "state": "modified", "repos": ["TypeScript"], "delta": "+1 / -0", "summary": "Connects vscode-typescript-build.yml pipeline steps to the new tarball fetch workflow.", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "TypeScript", "path": "tools/pipelines/vscode-typescript-build.yml", "added": 1, "deleted": 0, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/microsoft/TypeScript/commit/f191c11d34751f5e5a78d11a2e4a7fbc76265e51#diff-ff7d81b6f8ba8bf4b175030607a9136e482ee36008128119b147532704fef987"}]}}, "prds": {"AC-1": {"label": "GitHub Releases tarball fetch", "status": "pass", "requirement": "Download bundled TypeScript tarball from GitHub Releases via manifest", "actual": "Added bundled-typescript.json and updated Herebyfile.mjs", "verify": "build PASS"}, "AC-2": {"label": "CI pipeline & AST sync", "status": "pass", "requirement": "Keep CI pipeline and AST generation compatible with new build task", "actual": "Synced pipeline YAML and generate-ts-ast.ts", "verify": "CI PASS"}}, "repos": {"TypeScript": 0}, "revision": {"version": "v1", "rework_id": "f191c11", "label": "v1 · f191c11", "head_ref": "f191c11d3", "prev_ref": "", "summary": "Introduce bundled-typescript.json manifest and rewrite Herebyfile.mjs to download artifacts from GitHub Releases", "history": []}, "coverage": {"has_diff_summary": true, "total": 7, "covered": 7, "ok": true, "uncovered": [], "muted_groups": [{"group": "Lockfiles", "files": [{"repo": "TypeScript", "path": "package-lock.json", "added": 0, "deleted": 377, "gitlab_url": "https://github.com/microsoft/TypeScript/commit/f191c11d34751f5e5a78d11a2e4a7fbc76265e51#diff-053150b640a7ce75eff69d1a22cae7f0f94ad64ce9a855db544dda0929316519"}]}]}};
+    let curLang = DATA.lang || 'zh';
+    let PHASES = (DATA.phases_i18n && DATA.phases_i18n[curLang]) || DATA.phases;
+    function T(k) { return (DATA.i18n && DATA.i18n[curLang] && DATA.i18n[curLang][k]) || k; }
     const svg = document.getElementById('archSvg');
     const svgScroll = document.querySelector('.svg-scroll');
     const BASE_W = 1311;
@@ -1006,7 +1021,7 @@
     document.getElementById('btnZoomFit').addEventListener('click', () => {
       svg.style.width = '';
       svg.classList.add('fit-mode');
-      document.getElementById('btnZoomReset').textContent = '适配';
+      document.getElementById('btnZoomReset').textContent = T('zoom_fit');
     });
     svgScroll.addEventListener('dblclick', (e) => {
       if (e.target.closest('.arch-node')) return;
@@ -1015,7 +1030,7 @@
       } else {
         svg.style.width = '';
         svg.classList.add('fit-mode');
-        document.getElementById('btnZoomReset').textContent = '适配';
+        document.getElementById('btnZoomReset').textContent = T('zoom_fit');
       }
     });
 
@@ -1070,12 +1085,44 @@
 
     function setPlaying(val) {
       playing = val;
-      document.getElementById('btnPlay').textContent = playing ? '⏸ 暂停' : '▶ 播放';
+      document.getElementById('btnPlay').textContent = playing ? T('btn_pause') : T('btn_play');
       if (playing) scheduleNext();
       else clearTimeout(timer);
     }
 
     document.getElementById('btnPlay').addEventListener('click', () => setPlaying(!playing));
+
+    // In-place UI chrome language switcher (when no paired alt-lang HTML link is configured)
+    const btnLang = document.getElementById('btnLang');
+    function applyUiLang(nextLang) {
+      curLang = nextLang === 'en' ? 'en' : 'zh';
+      document.documentElement.setAttribute('lang', T('html_lang'));
+      document.documentElement.setAttribute('data-lang', curLang);
+      PHASES = (DATA.phases_i18n && DATA.phases_i18n[curLang]) || DATA.phases;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key && DATA.i18n[curLang][key]) el.textContent = T(key);
+      });
+      document.querySelectorAll('.phase-btn').forEach((btn, i) => {
+        if (PHASES[i]) btn.textContent = PHASES[i].label;
+      });
+      document.getElementById('btnPlay').textContent = playing ? T('btn_pause') : T('btn_play');
+      if (btnLang) btnLang.textContent = T('btn_lang_switch');
+      if (svg.classList.contains('fit-mode')) {
+        document.getElementById('btnZoomReset').textContent = T('zoom_fit');
+      }
+      const btnCovEl = document.getElementById('btnCoverage');
+      if (btnCovEl && DATA.coverage && DATA.coverage.has_diff_summary) {
+        const cov = DATA.coverage;
+        btnCovEl.textContent = cov.ok
+          ? T('cov_ok_fmt').replace('{covered}', cov.covered).replace('{total}', cov.total)
+          : T('cov_err_fmt').replace('{uncovered}', cov.uncovered.length).replace('{total}', cov.total);
+      }
+      applyPhase(phaseIdx);
+    }
+    if (btnLang) {
+      btnLang.addEventListener('click', () => applyUiLang(curLang === 'zh' ? 'en' : 'zh'));
+    }
 
     // Hold-to-Compare Before button
     const holdBtn = document.getElementById('btnHoldBefore');
@@ -1133,18 +1180,18 @@
         const blocks = [];
         if (cov.uncovered && cov.uncovered.length > 0) {
           blocks.push(
-            '<div style="color:var(--red);font-weight:600">⚠ 以下 git diff 文件未映射到任何节点或静音桶（请审查是否遗漏）：</div>' +
+            '<div style="color:var(--red);font-weight:600">' + escHtml(T('cov_drawer_uncovered')) + '</div>' +
             '<div class="cov-list">' + cov.uncovered.map(f =>
               escHtml((f.repo ? f.repo + ':' : '') + f.path + ' (+' + f.added + '/-' + f.deleted + ')')
             ).join('<br>') + '</div>'
           );
         } else {
-          blocks.push('<div style="color:var(--green);font-weight:600">✓ 确定性校验通过：git diff 全部 ' + cov.total + ' 个改动文件均已归属到图上节点或静音样板桶，无遗漏。</div>');
+          blocks.push('<div style="color:var(--green);font-weight:600">' + escHtml(T('cov_drawer_ok_prefix')) + cov.total + escHtml(T('cov_drawer_ok_suffix')) + '</div>');
         }
         if (cov.muted_groups && cov.muted_groups.length > 0) {
           cov.muted_groups.forEach(g => {
             blocks.push(
-              '<div><strong>静音样板桶 · ' + escHtml(g.group) + '</strong></div>' +
+              '<div><strong>' + escHtml(T('cov_drawer_muted')) + escHtml(g.group) + '</strong></div>' +
               '<div class="cov-list">' + g.files.map(f => escHtml(f.path)).join(' · ') + '</div>'
             );
           });
@@ -1238,10 +1285,10 @@
       });
       svg.setAttribute('data-focus-active', 'true');
       if (btnClearFocus) btnClearFocus.classList.add('show');
-      document.getElementById('inspTitle').textContent = '泳道层聚焦 · ' + labelText;
-      document.getElementById('inspTag').textContent = '本层 ' + layerNodes.size + ' 个节点 · 关联 ' + relatedNodes.size + ' 个模块';
+      document.getElementById('inspTitle').textContent = T('focus_lane_title') + labelText;
+      document.getElementById('inspTag').textContent = T('focus_lane_tag_a') + layerNodes.size + T('focus_lane_tag_b') + relatedNodes.size + T('focus_lane_tag_c');
       document.getElementById('inspRight').textContent = '';
-      document.getElementById('inspDesc').textContent = '已高亮该架构层的全部模块及其直接上下游连线；再次点击该层标头或点击空白处恢复全貌。';
+      document.getElementById('inspDesc').textContent = T('focus_lane_desc');
       document.getElementById('inspContract').classList.remove('show');
       document.getElementById('inspSchema').innerHTML = '';
       document.getElementById('inspFiles').innerHTML = '';
@@ -1297,10 +1344,10 @@
         svg.querySelectorAll('.arch-edge, .edge-label').forEach(el => {
           el.classList.remove('prd-match');
         });
-        document.getElementById('inspTitle').textContent = '仓库筛选 · ' + targetRepo;
-        document.getElementById('inspTag').textContent = '涉及 ' + matchedCount + ' 个模块节点';
+        document.getElementById('inspTitle').textContent = T('repo_filter_title') + targetRepo;
+        document.getElementById('inspTag').textContent = T('repo_filter_tag_a') + matchedCount + T('repo_filter_tag_b');
         document.getElementById('inspRight').textContent = '';
-        document.getElementById('inspDesc').textContent = '高亮显示归属于仓库 ' + targetRepo + ' 的全部改动模块；点击「全仓」恢复全貌。';
+        document.getElementById('inspDesc').textContent = T('repo_filter_desc_a') + targetRepo + T('repo_filter_desc_b');
         document.getElementById('inspContract').classList.remove('show');
         document.getElementById('inspSchema').innerHTML = '';
         document.getElementById('inspFiles').innerHTML = '';
@@ -1333,9 +1380,9 @@
           el.classList.remove('prd-match');
         });
         document.getElementById('inspTitle').textContent =
-          '返修版本 · ' + h.version + (h.rework_id ? ' (' + h.rework_id + ')' : '');
-        document.getElementById('inspTag').textContent = h.sha ? 'commit ' + h.sha : '返修记录';
-        document.getElementById('inspRight').textContent = '涉及 ' + targetNodes.size + ' 个模块节点';
+          T('rw_title') + h.version + (h.rework_id ? ' (' + h.rework_id + ')' : '');
+        document.getElementById('inspTag').textContent = h.sha ? 'commit ' + h.sha : T('rw_tag_fallback');
+        document.getElementById('inspRight').textContent = T('repo_filter_tag_a') + targetNodes.size + T('repo_filter_tag_b');
         document.getElementById('inspDesc').textContent = h.summary || '';
         document.getElementById('inspContract').classList.remove('show');
         document.getElementById('inspSchema').innerHTML = '';
@@ -1368,12 +1415,12 @@
         svg.setAttribute('data-prd-active', matchedNodes > 0 ? 'true' : 'false');
         const info = DATA.prds[prd];
         if (info) {
-          const stLabel = info.status === 'pass' ? '🟢 已对齐' : info.status === 'warn' ? '🟡 需留意' : '🔴 缺口';
-          document.getElementById('inspTitle').textContent = 'PRD 条目 · ' + info.label;
+          const stLabel = info.status === 'pass' ? T('prd_pass') : info.status === 'warn' ? T('prd_warn') : T('prd_gap');
+          document.getElementById('inspTitle').textContent = T('prd_item_title') + info.label;
           document.getElementById('inspTag').textContent = stLabel;
           document.getElementById('inspRight').textContent = info.verify || '';
           document.getElementById('inspDesc').textContent =
-            '要求：' + info.requirement + '  →  实现：' + info.actual;
+            T('prd_req_prefix') + info.requirement + T('prd_actual_sep') + info.actual;
           document.getElementById('inspContract').classList.remove('show');
           document.getElementById('inspSchema').innerHTML = '';
           document.getElementById('inspFiles').innerHTML = '';
@@ -1399,7 +1446,7 @@
         document.getElementById('inspDesc').textContent = info.summary || '';
         const contractEl = document.getElementById('inspContract');
         if (info.contract) {
-          contractEl.textContent = '表契约 · ' + info.contract;
+          contractEl.textContent = T('contract_prefix') + info.contract;
           contractEl.classList.add('show');
         } else {
           contractEl.classList.remove('show');
@@ -1421,7 +1468,7 @@
             const rIdx = (DATA.repos && f.repo && DATA.repos[f.repo] !== undefined) ? DATA.repos[f.repo] : 0;
             const repoTag = f.repo ? '<span class="frepo" style="color:var(--repo-' + rIdx + ')">' + escHtml(f.repo) + '</span>' : '';
             const stat = f.added !== null ? '<span class="fstat">+' + f.added + '/-' + f.deleted + '</span>' : '';
-            const rwDot = f.in_latest_rework ? '<span style="color:var(--amber)">●本轮</span>' : '';
+            const rwDot = f.in_latest_rework ? '<span style="color:var(--amber)">' + escHtml(T('latest_rework_dot')) + '</span>' : '';
             if (f.gitlab_url) {
               return '<a class="file-chip" href="' + escHtml(f.gitlab_url) + '" target="_blank" rel="noopener">' +
                      repoTag + rwDot + escHtml(shortName) + stat + ' ↗</a>';

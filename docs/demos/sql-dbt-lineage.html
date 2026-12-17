@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="en" data-theme="dark" data-lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>[v1 · 8285cfc] 修复跨数据库时间维表 (metricflow_time_spine) 并锁定 dbt 最低版本</title>
+  <title>[v1 · 8285cfc] Fix cross-database metricflow_time_spine SQL and pin minimum dbt version</title>
   <style>
     * { box-sizing: border-box; }
 
@@ -127,8 +127,19 @@
       background: var(--surface);
       color: var(--text);
       font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
     }
     .btn:hover { border-color: var(--primary); }
+    .lang-btn {
+      border-color: var(--primary);
+      background: var(--primary-bg);
+      color: var(--primary);
+      font-weight: 600;
+    }
     .btn.holding {
       background: var(--amber-bg);
       border-color: var(--amber);
@@ -874,26 +885,28 @@
       <div>
         <div class="meta">
           <span class="rev-badge">v1 · 8285cfc @ 8285cfc09</span>
-          <span>DBT-TIMESPINE · 4 文件 · +10 / -18 行 · dbt-labs/jaffle-shop 8285cfc · 4 文件 · SQL 数仓血缘与 dbt 工程配置</span>
-          <button id="btnCoverage" type="button" class="cov-badge cov-ok">文件覆盖 4/4 ✓</button>
+          <span>DBT-TIMESPINE · 4 files · +10 / -18 lines · dbt-labs/jaffle-shop 8285cfc · 4 files · SQL Warehouse Lineage &amp; dbt Project Config</span>
+          <button id="btnCoverage" type="button" class="cov-badge cov-ok">Coverage 4/4 ✓</button>
         </div>
-        <h1>修复跨数据库时间维表 (metricflow_time_spine) 并锁定 dbt 最低版本</h1>
+        <h1>Fix cross-database metricflow_time_spine SQL and pin minimum dbt version</h1>
       </div>
       <div class="controls">
-        <button id="btnHoldBefore" type="button" class="btn" title="按住瞬间对照改动前结构">👁 按住看改前</button>
-        <button id="btnPlay" type="button" class="btn">⏸ 暂停</button>
-        <div class="seg"><button type="button" data-set-phase="before" class="phase-btn active">旧模型</button><button type="button" data-set-phase="diff-ddl" class="phase-btn">1.表与DDL变更</button><button type="button" data-set-phase="diff-impact" class="phase-btn">2.口径与血缘波及</button><button type="button" data-set-phase="after" class="phase-btn">新稳态</button></div>
+        <a class="btn nav-link" href="../index.html" title="Back to 18-Language Interactive Demo Gallery">← Gallery</a>
+        <button id="btnHoldBefore" type="button" class="btn" title="Hold to compare baseline architecture before changes" data-i18n="btn_hold_before">👁 Hold Before</button>
+        <button id="btnPlay" type="button" class="btn">⏸ Pause</button>
+        <div class="seg"><button type="button" data-set-phase="before" class="phase-btn active">Baseline</button><button type="button" data-set-phase="diff-ddl" class="phase-btn">1. Schema / DDL</button><button type="button" data-set-phase="diff-impact" class="phase-btn">2. Lineage Impact</button><button type="button" data-set-phase="after" class="phase-btn">After</button></div>
+        <a id="btnLangLink" class="btn nav-link lang-btn" href="sql-dbt-lineage.zh.html" title="Switch to Chinese / 切换为中文界面">🌐 中文</a>
         <button id="btnTheme" type="button" class="btn">☀️</button>
       </div>
     </header>
 
     <section id="covDrawer" class="cov-drawer"></section>
 
-    <div class="pills"><span class="filter-group"><span class="pills-label">仓库：</span><span class="repo-pill static" style="border-color:var(--repo-0);color:var(--repo-0)"><i class="pdot" style="background:var(--repo-0)"></i>jaffle-shop @8285cfc</span></span></div>
+    <div class="pills"><span class="filter-group"><span class="pills-label" data-i18n="repo_label">Repos:</span><span class="repo-pill static" style="border-color:var(--repo-0);color:var(--repo-0)"><i class="pdot" style="background:var(--repo-0)"></i>jaffle-shop @8285cfc</span></span></div>
 
     <div class="pills">
-      <span class="pills-label">PRD 映射：</span>
-      <button type="button" data-prd="all" class="pill active">全貌</button><button type="button" data-prd="AC-1" class="pill"><i class="pdot" style="background:var(--green)"></i>跨数据库时间维表兼容</button><button type="button" data-prd="AC-2" class="pill"><i class="pdot" style="background:var(--green)"></i>工程依赖与锁文件收敛</button>
+      <span class="pills-label" data-i18n="prd_mapping">PRD Mapping:</span>
+      <button type="button" data-prd="all" data-i18n="prd_all" class="pill active">All</button><button type="button" data-prd="AC-1" class="pill"><i class="pdot" style="background:var(--green)"></i>Cross-database time spine SQL</button><button type="button" data-prd="AC-2" class="pill"><i class="pdot" style="background:var(--green)"></i>Pin dbt version &amp; lockfile</button>
     </div>
 
     <section class="stage-box">
@@ -904,29 +917,29 @@
           <span id="phaseSub" style="color: var(--muted)"></span>
         </div>
         <div class="legend">
-          <span><i class="dot" style="background: var(--red)"></i>移除/DDL</span>
-          <span><i class="dot" style="background: var(--amber)"></i>改既有/风险</span>
-          <span><i class="dot" style="background: var(--green)"></i>新增</span>
-          <span><i class="dot" style="background: var(--muted)"></i>未动</span>
+          <span><i class="dot" style="background: var(--red)"></i><em style="font-style:normal" data-i18n="legend_rem_ddl">Removed / DDL</em></span>
+          <span><i class="dot" style="background: var(--amber)"></i><em style="font-style:normal" data-i18n="legend_mod_risk">Modified / Risk</em></span>
+          <span><i class="dot" style="background: var(--green)"></i><em style="font-style:normal" data-i18n="legend_add">Added</em></span>
+          <span><i class="dot" style="background: var(--muted)"></i><em style="font-style:normal" data-i18n="legend_untouched">Unchanged</em></span>
           <span class="zoom-bar">
-            <button id="btnZoomOut" type="button" title="缩小">−</button>
-            <button id="btnZoomReset" type="button" title="100% 原始清晰尺寸">100%</button>
-            <button id="btnZoomIn" type="button" title="放大">+</button>
-            <button id="btnZoomFit" type="button" title="适配屏幕宽度">适配</button>
+            <button id="btnZoomOut" type="button" title="Zoom out">−</button>
+            <button id="btnZoomReset" type="button" title="Reset to 100% crisp scale">100%</button>
+            <button id="btnZoomIn" type="button" title="Zoom in">+</button>
+            <button id="btnZoomFit" type="button" title="Fit to viewport width" data-i18n="zoom_fit">Fit</button>
           </span>
         </div>
       </div>
 
       <div class="layer-bar">
         <div class="layer-bar-left">
-          <span class="pills-label">图层层级：</span>
-          <button type="button" class="layer-toggle active" data-layer-toggle="bands" title="切换 L0 架构泳道底带与层级标尺"><span class="ztag">L0</span>泳道</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="edges-base" title="切换 L1 常规依赖边（大图去噪）"><span class="ztag">L1</span>普通边</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="edges-risk" title="切换 L2 琥珀风险边"><span class="ztag">L2</span>风险边</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="nodes-anchor" title="切换 L3 未动/护栏锚定节点"><span class="ztag">L3</span>锚定节点</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="annotations" title="切换 L5 连线文字标签"><span class="ztag">L5</span>边标签</button>
+          <span class="pills-label" data-i18n="layer_label">SVG Layers:</span>
+          <button type="button" class="layer-toggle active" data-layer-toggle="bands" title="Toggle L0 architecture swimlane bands &amp; layer headers"><span class="ztag">L0</span><span data-i18n="l0_name">Bands</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="edges-base" title="Toggle L1 standard dependency edges (declutter large graphs)"><span class="ztag">L1</span><span data-i18n="l1_name">Base Edges</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="edges-risk" title="Toggle L2 elevated amber risk edges"><span class="ztag">L2</span><span data-i18n="l2_name">Risk Edges</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="nodes-anchor" title="Toggle L3 unchanged &amp; guard anchor nodes"><span class="ztag">L3</span><span data-i18n="l3_name">Anchors</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="annotations" title="Toggle L5 edge text annotations"><span class="ztag">L5</span><span data-i18n="l5_name">Labels</span></button>
         </div>
-        <button id="btnClearFocus" type="button" class="layer-focus-btn" title="清除节点邻域或泳道层聚焦">✕ 退出聚焦</button>
+        <button id="btnClearFocus" type="button" class="layer-focus-btn" title="Clear node neighborhood or swimlane spotlight" data-i18n="btn_clear_focus">✕ Clear Focus</button>
       </div>
 
       <div class="svg-scroll">
@@ -948,28 +961,28 @@
               <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--red)" />
             </marker>
           </defs>
-          <g id="layer-bands" data-layer="bands"><g class="lane-group" data-band-layer="0"><rect class="swimlane-band" x="16.0" y="8" width="327.7" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="0"><rect x="28.0" y="14" width="303.7" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="179.8" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">0. 工程版本与包依赖</text></g></g><g class="lane-group" data-band-layer="1"><rect class="swimlane-band band-alt" x="491.7" y="8" width="327.7" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="1"><rect x="503.7" y="14" width="303.7" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="655.5" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">1. Marts 时间维表 (SQL DDL)</text></g></g><line x1="417.7" y1="50" x2="417.7" y2="404.0" stroke="var(--border-soft)" stroke-width="1" stroke-dasharray="3 5" /><g class="lane-group" data-band-layer="2"><rect class="swimlane-band" x="967.4" y="8" width="327.7" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="2"><rect x="979.4" y="14" width="303.7" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="1131.2" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">2. 下游 MetricFlow 指标消费</text></g></g><line x1="893.4" y1="50" x2="893.4" y2="404.0" stroke="var(--border-soft)" stroke-width="1" stroke-dasharray="3 5" /></g>
-          <g id="layer-edges-base" data-layer="edges-base"><path data-from="dbt_cfg" data-to="time_spine" data-prds="" class="arch-edge edge-mod" d="M 331.7 226.0 L 499.7 226.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrMuted)" /></g>
+          <g id="layer-bands" data-layer="bands"><g class="lane-group" data-band-layer="0"><rect class="swimlane-band" x="16.0" y="8" width="327.7" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="0"><rect x="28.0" y="14" width="303.7" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="179.8" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">0. Project Version &amp; Deps</text></g></g><g class="lane-group" data-band-layer="1"><rect class="swimlane-band band-alt" x="491.7" y="8" width="327.7" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="1"><rect x="503.7" y="14" width="303.7" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="655.5" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">1. Marts Time Spine (SQL DDL)</text></g></g><line x1="417.7" y1="50" x2="417.7" y2="404.0" stroke="var(--border-soft)" stroke-width="1" stroke-dasharray="3 5" /><g class="lane-group" data-band-layer="2"><rect class="swimlane-band" x="967.4" y="8" width="327.7" height="402.0" rx="14" /><g class="lane-header" data-band-trigger="2"><rect x="979.4" y="14" width="303.7" height="28" rx="7" fill="var(--surface)" stroke="var(--border)" /><text x="1131.2" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">2. Downstream MetricFlow</text></g></g><line x1="893.4" y1="50" x2="893.4" y2="404.0" stroke="var(--border-soft)" stroke-width="1" stroke-dasharray="3 5" /></g>
+          <g id="layer-edges-base" data-layer="edges-base"><path data-from="dbt_cfg" data-to="time_spine" data-prds="AC-1,AC-2" class="arch-edge edge-mod" d="M 331.7 226.0 L 499.7 226.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrMuted)" /></g>
           <g id="layer-edges-risk" data-layer="edges-risk"><path data-from="time_spine" data-to="metrics_guard" data-prds="AC-1" class="arch-edge edge-mod risk-edge edge-flowing" d="M 807.4 226.0 L 975.4 226.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrAmber)" /></g>
-          <g id="layer-nodes-anchor" data-layer="nodes-anchor"><g data-node="metrics_guard" data-layer="2" data-prds="AC-1" data-repos="jaffle-shop" class="arch-node node-guard" style="opacity:0.62"><title>Semantic Layer / MetricFlow — 下游语义指标层 · 零改动护栏 [jaffle-shop]</title><rect class="card-bg" x="979.4" y="183.0" width="303.7" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 4" /><text x="995.4" y="211.0" fill="var(--muted)" font-size="12.5">下游语义指标层 · 零改动护栏</text><text x="995.4" y="239.0" fill="var(--muted)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">Semantic Layer / MetricFlow</text><g class="repo-tag"><rect x="991.4" y="174.0" width="97.0" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="999.9" cy="183.0" r="3" fill="var(--repo-0)" /><text x="1006.9" y="186.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">jaffle-shop</text></g></g></g>
-          <g id="layer-nodes-active" data-layer="nodes-active"><g data-node="dbt_cfg" data-layer="0" data-prds="AC-2" data-repos="jaffle-shop" class="arch-node node-mod"><title>dbt_project.yml &amp; packages.yml — dbt 工程版本约束 [jaffle-shop]</title><rect class="card-bg" x="28.0" y="183.0" width="303.7" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="44.0" y="211.0" fill="var(--muted)" font-size="12.5">dbt 工程版本约束</text><text x="44.0" y="239.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">dbt_project.yml &amp; packages.yml</text><g class="repo-tag"><rect x="40.0" y="174.0" width="97.0" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="48.5" cy="183.0" r="3" fill="var(--repo-0)" /><text x="55.5" y="186.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">jaffle-shop</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="137.8" y="259.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="179.8" y="273.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="time_spine" data-layer="1" data-prds="AC-1" data-repos="jaffle-shop" class="arch-node node-ddl"><title>metricflow_time_spine.sql — Marts · 日粒度时间维表 [jaffle-shop]</title><rect class="card-bg" x="503.7" y="183.0" width="303.7" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="519.7" y="211.0" fill="var(--muted)" font-size="12.5">Marts · 日粒度时间维表</text><text x="519.7" y="239.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">metricflow_time_spine.sql</text><g class="repo-tag"><rect x="515.7" y="174.0" width="97.0" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="524.2" cy="183.0" r="3" fill="var(--repo-0)" /><text x="531.2" y="186.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">jaffle-shop</text></g><g class="arch-pill pill-ddl" style="opacity:0"><rect x="607.5" y="259.0" width="96" height="20" rx="10" fill="var(--red)" /><text x="655.5" y="273.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">DDL 变更</text></g></g></g>
-          <g id="layer-annotations" data-layer="annotations"><g data-from="dbt_cfg" data-to="time_spine" data-prds="" class="edge-label"><rect x="361.2" y="198.0" width="109.0" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1" /><text x="415.7" y="214.5" text-anchor="middle" fill="var(--muted)" font-size="12.5" font-weight="500">锁定 dbt 版本</text></g><g data-from="time_spine" data-to="metrics_guard" data-prds="AC-1" class="edge-label pill-risk"><rect x="816.4" y="198.0" width="150.0" height="24" rx="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.1" /><text x="891.4" y="214.5" text-anchor="middle" fill="var(--amber)" font-size="12.5" font-weight="500">校验跨方言 date_day</text></g></g>
+          <g id="layer-nodes-anchor" data-layer="nodes-anchor"><g data-node="metrics_guard" data-layer="2" data-prds="AC-1" data-repos="jaffle-shop" class="arch-node node-guard" style="opacity:0.62"><title>Semantic Layer / MetricFlow — Semantic Layer · Untouched Guard [jaffle-shop]</title><rect class="card-bg" x="979.4" y="183.0" width="303.7" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 4" /><text x="995.4" y="211.0" fill="var(--muted)" font-size="12.5">Semantic Layer · Untouched Guard</text><text x="995.4" y="239.0" fill="var(--muted)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">Semantic Layer / MetricFlow</text><g class="repo-tag"><rect x="991.4" y="174.0" width="97.0" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="999.9" cy="183.0" r="3" fill="var(--repo-0)" /><text x="1006.9" y="186.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">jaffle-shop</text></g></g></g>
+          <g id="layer-nodes-active" data-layer="nodes-active"><g data-node="dbt_cfg" data-layer="0" data-prds="AC-2" data-repos="jaffle-shop" class="arch-node node-mod"><title>dbt_project.yml &amp; packages.yml — dbt Project Version Pin [jaffle-shop]</title><rect class="card-bg" x="28.0" y="183.0" width="303.7" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="44.0" y="211.0" fill="var(--muted)" font-size="12.5">dbt Project Version Pin</text><text x="44.0" y="239.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">dbt_project.yml &amp; packages.yml</text><g class="repo-tag"><rect x="40.0" y="174.0" width="97.0" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="48.5" cy="183.0" r="3" fill="var(--repo-0)" /><text x="55.5" y="186.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">jaffle-shop</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="137.8" y="259.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="179.8" y="273.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="time_spine" data-layer="1" data-prds="AC-1" data-repos="jaffle-shop" class="arch-node node-ddl"><title>metricflow_time_spine.sql — Marts · Daily Time Spine Table [jaffle-shop]</title><rect class="card-bg" x="503.7" y="183.0" width="303.7" height="86.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="519.7" y="211.0" fill="var(--muted)" font-size="12.5">Marts · Daily Time Spine Table</text><text x="519.7" y="239.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">metricflow_time_spine.sql</text><g class="repo-tag"><rect x="515.7" y="174.0" width="97.0" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="524.2" cy="183.0" r="3" fill="var(--repo-0)" /><text x="531.2" y="186.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">jaffle-shop</text></g><g class="arch-pill pill-ddl" style="opacity:0"><rect x="607.5" y="259.0" width="96" height="20" rx="10" fill="var(--red)" /><text x="655.5" y="273.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">DDL Change</text></g></g></g>
+          <g id="layer-annotations" data-layer="annotations"><g data-from="dbt_cfg" data-to="time_spine" data-prds="AC-1,AC-2" class="edge-label"><rect x="352.2" y="198.0" width="127.0" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1" /><text x="415.7" y="214.5" text-anchor="middle" fill="var(--muted)" font-size="12.5" font-weight="500">Pin dbt version</text></g><g data-from="time_spine" data-to="metrics_guard" data-prds="AC-1" class="edge-label pill-risk"><rect x="810.4" y="146.0" width="162.0" height="24" rx="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.1" /><text x="891.4" y="162.5" text-anchor="middle" fill="var(--amber)" font-size="12.5" font-weight="500">Verify date_day type</text></g></g>
         </svg>
       </div>
       <div class="timeline-track"><div id="timelineFill" class="timeline-fill"></div></div>
     </section>
 
-    <section class="alert-bar"><div class="alert-item"><span class="alert-tag">DDL</span><span>升级 dbt 版本后需全量刷新 metricflow_time_spine 表确认跨方言日期类型一致</span></div></section>
+    <section class="alert-bar"><div class="alert-item"><span class="alert-tag">DDL</span><span>Run a full refresh on metricflow_time_spine after upgrading dbt to verify consistent date_day column types across dialects.</span></div></section>
 
     <footer id="inspector" class="inspector">
       <div class="insp-head">
         <div class="insp-left">
-          <strong id="inspTitle">总览 · 零代码结构导览</strong>
+          <strong id="inspTitle" data-i18n="insp_default_title">Overview · Architecture Diff Guide</strong>
           <span id="inspTag" class="insp-tag">pipeline auto-layout</span>
         </div>
         <span id="inspRight" class="meta"></span>
       </div>
-      <p id="inspDesc" class="insp-desc">点击图上任意节点看 1 句业务影响与 GitLab Diff 直跳链接；按住「看改前」或空格键可随时对照基线。</p>
+      <p id="inspDesc" class="insp-desc">Click any node to inspect business impact &amp; direct code diff anchors; hold &#x27;Hold Before&#x27; or press Space to compare baseline.</p>
       <div id="inspContract" class="contract-line"></div>
       <div id="inspSchema" class="schema-chips"></div>
       <div id="inspFiles" class="file-chips"></div>
@@ -977,8 +990,10 @@
   </div>
 
   <script>
-    const DATA = {"phases": [{"id": "before", "label": "旧模型", "dot": "var(--muted)", "title": "Before · 变更前数仓分层模型", "sub": "基线 ODS / DWD / DWS / VIEW 分层结构与既有报表依赖", "dur": 1900}, {"id": "diff-ddl", "label": "1.表与DDL变更", "dot": "var(--red)", "title": "Stage 1 · 表结构 / 字段增删与 DDL 变更", "sub": "红框标示加列/删列 DDL 变更，绿框为新增分层表，点击卡片看字段 Delta 胶囊", "dur": 2600}, {"id": "diff-impact", "label": "2.口径与血缘波及", "dot": "var(--amber)", "title": "Stage 2 · 下游口径变化与高危血缘边", "sub": "琥珀标示口径/聚合语义变化与防膨胀风险边，灰虚线为红线隔离的未动表", "dur": 2700}, {"id": "after", "label": "新稳态", "dot": "var(--primary)", "title": "After · 变更后数仓稳态", "sub": "收敛到只需人工复核的高危 SQL 边与上线回刷红灯步骤；点击节点看表契约与字段 Diff", "dur": 3300}], "nodes": {"dbt_cfg": {"name": "dbt_project.yml & packages.yml", "role": "dbt 工程版本约束", "state": "modified", "repos": ["jaffle-shop"], "delta": "+1 / -6", "summary": "锁定最低 dbt 版本要求并精简 packages.yml 外部依赖。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "jaffle-shop", "path": "dbt_project.yml", "added": 1, "deleted": 4, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/dbt-labs/jaffle-shop/commit/8285cfc0972acb823495a61552a8ae356ac9bbe7#diff-27386df54b2629c1191d8342d3725ed8678413cfa13b5556f59d69d33fae5425"}, {"repo": "jaffle-shop", "path": "packages.yml", "added": 0, "deleted": 2, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/dbt-labs/jaffle-shop/commit/8285cfc0972acb823495a61552a8ae356ac9bbe7#diff-b2042df30ac2c74620f988cec849e6c771c51adae1cc53e08186302a507b363e"}]}, "time_spine": {"name": "metricflow_time_spine.sql", "role": "Marts · 日粒度时间维表", "state": "ddl", "repos": ["jaffle-shop"], "delta": "+2 / -2", "summary": "修复 metricflow_time_spine.sql 跨数据库（DuckDB/Postgres/Snowflake）日期 spine 兼容逻辑。", "line_hint": "", "contract": "UNIQUE(date_day) · 跨方言日粒度连续维表", "schema_delta": [{"op": "~", "col": "date_day", "note": "跨数据库日期生成兼容修复"}], "in_latest_rework": false, "files": [{"repo": "jaffle-shop", "path": "models/marts/metricflow_time_spine.sql", "added": 2, "deleted": 2, "git_status": "M", "category": "ddl", "in_latest_rework": false, "gitlab_url": "https://github.com/dbt-labs/jaffle-shop/commit/8285cfc0972acb823495a61552a8ae356ac9bbe7#diff-de955aa4fe7a99523a64abb4c7ebb64fa16e95ba6a42e3d786b53abf8d1ced42"}]}, "metrics_guard": {"name": "Semantic Layer / MetricFlow", "role": "下游语义指标层 · 零改动护栏", "state": "guard", "repos": ["jaffle-shop"], "delta": "", "summary": "所有按日聚合指标透明依赖 metricflow_time_spine，下游指标定义无需修改。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": []}}, "prds": {"AC-1": {"label": "跨数据库时间维表兼容", "status": "pass", "requirement": "修复 metricflow_time_spine.sql 跨数据库方言兼容问题", "actual": "metricflow_time_spine.sql 已修复 date_day 生成表达", "verify": "dbt build PASS"}, "AC-2": {"label": "工程依赖与锁文件收敛", "status": "pass", "requirement": "锁定最低 dbt 版本并同步 package-lock.yml", "actual": "dbt_project.yml / packages.yml / package-lock.yml 已同步", "verify": "dbt deps PASS"}}, "repos": {"jaffle-shop": 0}, "revision": {"version": "v1", "rework_id": "8285cfc", "label": "v1 · 8285cfc", "head_ref": "8285cfc09", "prev_ref": "", "summary": "修复 metricflow_time_spine.sql 跨数仓方言日期生成逻辑并锁定最低 dbt 版本", "history": []}, "coverage": {"has_diff_summary": true, "total": 4, "covered": 4, "ok": true, "uncovered": [], "muted_groups": [{"group": "dbt Lockfile", "files": [{"repo": "jaffle-shop", "path": "package-lock.yml", "added": 7, "deleted": 10, "gitlab_url": "https://github.com/dbt-labs/jaffle-shop/commit/8285cfc0972acb823495a61552a8ae356ac9bbe7#diff-cd850859772396e10fef56b817bdedb3a6676355aac709b5fe4612e503d65887"}]}]}};
-    const PHASES = DATA.phases;
+    const DATA = {"lang": "en", "i18n": {"zh": {"html_lang": "zh-CN", "default_title": "架构级 Diff 演变图", "btn_hold_before": "👁 按住看改前", "btn_hold_before_title": "按住瞬间对照改动前结构", "btn_pause": "⏸ 暂停", "btn_play": "▶ 播放", "btn_lang_switch": "🌐 EN", "btn_lang_title": "切换为英文界面 / Switch to English", "gallery_label": "← 画廊", "gallery_title": "返回 18 语言交互式示例画廊", "prd_mapping": "PRD 映射：", "prd_all": "全貌", "rework_label": "返修：", "rework_all": "全量累计", "rework_current": " · 当前", "repo_label": "仓库：", "repo_all": "全仓", "legend_rem_ddl": "移除/DDL", "legend_mod_risk": "改既有/风险", "legend_add": "新增", "legend_untouched": "未动", "zoom_out_title": "缩小", "zoom_reset_title": "100% 原始清晰尺寸", "zoom_in_title": "放大", "zoom_fit": "适配", "zoom_fit_title": "适配屏幕宽度", "layer_label": "图层层级：", "l0_name": "泳道", "l0_title": "切换 L0 架构泳道底带与层级标尺", "l1_name": "普通边", "l1_title": "切换 L1 常规依赖边（大图去噪）", "l2_name": "风险边", "l2_title": "切换 L2 琥珀风险边", "l3_name": "锚定节点", "l3_title": "切换 L3 未动/护栏锚定节点", "l5_name": "边标签", "l5_title": "切换 L5 连线文字标签", "btn_clear_focus": "✕ 退出聚焦", "btn_clear_focus_title": "清除节点邻域或泳道层聚焦", "insp_default_title": "总览 · 零代码结构导览", "insp_default_desc": "点击图上任意节点看 1 句业务影响与 Diff 直跳链接；按住「看改前」或空格键可随时对照基线。", "cov_ok_fmt": "文件覆盖 {covered}/{total} ✓", "cov_err_fmt": "⚠ 漏覆盖 {uncovered}/{total} 文件", "cov_muted": "未传入 diff 索引（跳过覆盖校验）", "meta_files_fmt": "{total} 文件 · +{ins} / -{dels} 行", "pill_ddl_new": "+ 新建 DDL", "pill_ddl_mod": "DDL 变更", "pill_rem": "− 移除", "pill_add": "+ 新增", "pill_mod": "改造", "cov_drawer_uncovered": "⚠ 以下 git diff 文件未映射到任何节点或静音桶（请审查是否遗漏）：", "cov_drawer_ok_prefix": "✓ 确定性校验通过：git diff 全部 ", "cov_drawer_ok_suffix": " 个改动文件均已归属到图上节点或静音样板桶，无遗漏。", "cov_drawer_muted": "静音样板桶 · ", "focus_lane_title": "泳道层聚焦 · ", "focus_lane_tag_a": "本层 ", "focus_lane_tag_b": " 个节点 · 关联 ", "focus_lane_tag_c": " 个模块", "focus_lane_desc": "已高亮该架构层的全部模块及其直接上下游连线；再次点击该层标头或点击空白处恢复全貌。", "repo_filter_title": "仓库筛选 · ", "repo_filter_tag_a": "涉及 ", "repo_filter_tag_b": " 个模块节点", "repo_filter_desc_a": "高亮显示归属于仓库 ", "repo_filter_desc_b": " 的全部改动模块；点击「全仓」恢复全貌。", "rw_title": "返修版本 · ", "rw_tag_fallback": "返修记录", "prd_pass": "🟢 已对齐", "prd_warn": "🟡 需留意", "prd_gap": "🔴 缺口", "prd_item_title": "PRD 条目 · ", "prd_req_prefix": "要求：", "prd_actual_sep": "  →  实现：", "contract_prefix": "表契约 · ", "latest_rework_dot": "●本轮"}, "en": {"html_lang": "en", "default_title": "Architecture Diff Diagram", "btn_hold_before": "👁 Hold Before", "btn_hold_before_title": "Hold to compare baseline architecture before changes", "btn_pause": "⏸ Pause", "btn_play": "▶ Play", "btn_lang_switch": "🌐 中文", "btn_lang_title": "Switch to Chinese / 切换为中文界面", "gallery_label": "← Gallery", "gallery_title": "Back to 18-Language Interactive Demo Gallery", "prd_mapping": "PRD Mapping:", "prd_all": "All", "rework_label": "Revisions:", "rework_all": "All Rounds", "rework_current": " · Current", "repo_label": "Repos:", "repo_all": "All Repos", "legend_rem_ddl": "Removed / DDL", "legend_mod_risk": "Modified / Risk", "legend_add": "Added", "legend_untouched": "Unchanged", "zoom_out_title": "Zoom out", "zoom_reset_title": "Reset to 100% crisp scale", "zoom_in_title": "Zoom in", "zoom_fit": "Fit", "zoom_fit_title": "Fit to viewport width", "layer_label": "SVG Layers:", "l0_name": "Bands", "l0_title": "Toggle L0 architecture swimlane bands & layer headers", "l1_name": "Base Edges", "l1_title": "Toggle L1 standard dependency edges (declutter large graphs)", "l2_name": "Risk Edges", "l2_title": "Toggle L2 elevated amber risk edges", "l3_name": "Anchors", "l3_title": "Toggle L3 unchanged & guard anchor nodes", "l5_name": "Labels", "l5_title": "Toggle L5 edge text annotations", "btn_clear_focus": "✕ Clear Focus", "btn_clear_focus_title": "Clear node neighborhood or swimlane spotlight", "insp_default_title": "Overview · Architecture Diff Guide", "insp_default_desc": "Click any node to inspect business impact & direct code diff anchors; hold 'Hold Before' or press Space to compare baseline.", "cov_ok_fmt": "Coverage {covered}/{total} ✓", "cov_err_fmt": "⚠ Uncovered {uncovered}/{total} files", "cov_muted": "No diff summary (coverage check skipped)", "meta_files_fmt": "{total} files · +{ins} / -{dels} lines", "pill_ddl_new": "+ New DDL", "pill_ddl_mod": "DDL Change", "pill_rem": "− Removed", "pill_add": "+ Added", "pill_mod": "Modified", "cov_drawer_uncovered": "⚠ Unmapped git diff files (not assigned to any node or muted bucket):", "cov_drawer_ok_prefix": "✓ Deterministic reconciliation passed: all ", "cov_drawer_ok_suffix": " changed git diff files are accounted for with zero omissions.", "cov_drawer_muted": "Muted Boilerplate · ", "focus_lane_title": "Layer Spotlight · ", "focus_lane_tag_a": "", "focus_lane_tag_b": " nodes in layer · ", "focus_lane_tag_c": " connected modules", "focus_lane_desc": "Highlighting all modules in this layer and their direct upstream/downstream edges. Click the header again or canvas whitespace to reset.", "repo_filter_title": "Repo Filter · ", "repo_filter_tag_a": "", "repo_filter_tag_b": " module nodes", "repo_filter_desc_a": "Highlighting all changed modules belonging to repository ", "repo_filter_desc_b": ". Click 'All Repos' to restore full view.", "rw_title": "Revision · ", "rw_tag_fallback": "Revision", "prd_pass": "🟢 Pass", "prd_warn": "🟡 Warn", "prd_gap": "🔴 Gap", "prd_item_title": "PRD Item · ", "prd_req_prefix": "Requirement: ", "prd_actual_sep": "  →  Implemented: ", "contract_prefix": "Contract · ", "latest_rework_dot": "●Latest"}}, "phases": [{"id": "before", "label": "Baseline", "dot": "var(--muted)", "title": "Before · Baseline Warehouse Layers", "sub": "Baseline ODS / DWD / DWS / VIEW lineage and existing downstream dependencies", "dur": 1900}, {"id": "diff-ddl", "label": "1. Schema / DDL", "dot": "var(--red)", "title": "Stage 1 · Table & Column Schema DDL", "sub": "Red marks DDL column additions/removals; green marks new tables — click cards for schema delta chips", "dur": 2600}, {"id": "diff-impact", "label": "2. Lineage Impact", "dot": "var(--amber)", "title": "Stage 2 · Metric Semantics & Risk Lineage", "sub": "Amber highlights metric/aggregation changes & fanout risk edges; dashed gray marks untouched guard tables", "dur": 2700}, {"id": "after", "label": "After", "dot": "var(--primary)", "title": "After · Post-Change Steady State", "sub": "Converges to high-risk SQL edges and backfill checklists; click nodes for table contracts & column diffs", "dur": 3300}], "phases_i18n": {"zh": [{"id": "before", "label": "旧模型", "dot": "var(--muted)", "title": "Before · 变更前数仓分层模型", "sub": "基线 ODS / DWD / DWS / VIEW 分层结构与既有报表依赖", "dur": 1900}, {"id": "diff-ddl", "label": "1.表与DDL变更", "dot": "var(--red)", "title": "Stage 1 · 表结构 / 字段增删与 DDL 变更", "sub": "红框标示加列/删列 DDL 变更，绿框为新增分层表，点击卡片看字段 Delta 胶囊", "dur": 2600}, {"id": "diff-impact", "label": "2.口径与血缘波及", "dot": "var(--amber)", "title": "Stage 2 · 下游口径变化与高危血缘边", "sub": "琥珀标示口径/聚合语义变化与防膨胀风险边，灰虚线为红线隔离的未动表", "dur": 2700}, {"id": "after", "label": "新稳态", "dot": "var(--primary)", "title": "After · 变更后数仓稳态", "sub": "收敛到只需人工复核的高危 SQL 边与上线回刷红灯步骤；点击节点看表契约与字段 Diff", "dur": 3300}], "en": [{"id": "before", "label": "Baseline", "dot": "var(--muted)", "title": "Before · Baseline Warehouse Layers", "sub": "Baseline ODS / DWD / DWS / VIEW lineage and existing downstream dependencies", "dur": 1900}, {"id": "diff-ddl", "label": "1. Schema / DDL", "dot": "var(--red)", "title": "Stage 1 · Table & Column Schema DDL", "sub": "Red marks DDL column additions/removals; green marks new tables — click cards for schema delta chips", "dur": 2600}, {"id": "diff-impact", "label": "2. Lineage Impact", "dot": "var(--amber)", "title": "Stage 2 · Metric Semantics & Risk Lineage", "sub": "Amber highlights metric/aggregation changes & fanout risk edges; dashed gray marks untouched guard tables", "dur": 2700}, {"id": "after", "label": "After", "dot": "var(--primary)", "title": "After · Post-Change Steady State", "sub": "Converges to high-risk SQL edges and backfill checklists; click nodes for table contracts & column diffs", "dur": 3300}]}, "nodes": {"dbt_cfg": {"name": "dbt_project.yml & packages.yml", "role": "dbt Project Version Pin", "state": "modified", "repos": ["jaffle-shop"], "delta": "+1 / -6", "summary": "Pins minimum dbt version in dbt_project.yml and trims external packages.yml dependencies.", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "jaffle-shop", "path": "dbt_project.yml", "added": 1, "deleted": 4, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/dbt-labs/jaffle-shop/commit/8285cfc0972acb823495a61552a8ae356ac9bbe7#diff-27386df54b2629c1191d8342d3725ed8678413cfa13b5556f59d69d33fae5425"}, {"repo": "jaffle-shop", "path": "packages.yml", "added": 0, "deleted": 2, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/dbt-labs/jaffle-shop/commit/8285cfc0972acb823495a61552a8ae356ac9bbe7#diff-b2042df30ac2c74620f988cec849e6c771c51adae1cc53e08186302a507b363e"}]}, "time_spine": {"name": "metricflow_time_spine.sql", "role": "Marts · Daily Time Spine Table", "state": "ddl", "repos": ["jaffle-shop"], "delta": "+2 / -2", "summary": "Fixes cross-database (DuckDB/Postgres/Snowflake) date spine generation in metricflow_time_spine.sql.", "line_hint": "", "contract": "UNIQUE(date_day) · Cross-dialect contiguous daily spine", "schema_delta": [{"op": "~", "col": "date_day", "note": "Cross-warehouse date generation fix"}], "in_latest_rework": false, "files": [{"repo": "jaffle-shop", "path": "models/marts/metricflow_time_spine.sql", "added": 2, "deleted": 2, "git_status": "M", "category": "ddl", "in_latest_rework": false, "gitlab_url": "https://github.com/dbt-labs/jaffle-shop/commit/8285cfc0972acb823495a61552a8ae356ac9bbe7#diff-de955aa4fe7a99523a64abb4c7ebb64fa16e95ba6a42e3d786b53abf8d1ced42"}]}, "metrics_guard": {"name": "Semantic Layer / MetricFlow", "role": "Semantic Layer · Untouched Guard", "state": "guard", "repos": ["jaffle-shop"], "delta": "", "summary": "Downstream daily metrics transparently consume metricflow_time_spine with zero metric definition edits.", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": []}}, "prds": {"AC-1": {"label": "Cross-database time spine SQL", "status": "pass", "requirement": "Fix cross-dialect compatibility in metricflow_time_spine.sql", "actual": "Updated date_day generation expression in metricflow_time_spine.sql", "verify": "dbt build PASS"}, "AC-2": {"label": "Pin dbt version & lockfile", "status": "pass", "requirement": "Lock minimum dbt version and sync package-lock.yml", "actual": "Synced dbt_project.yml, packages.yml, and package-lock.yml", "verify": "dbt deps PASS"}}, "repos": {"jaffle-shop": 0}, "revision": {"version": "v1", "rework_id": "8285cfc", "label": "v1 · 8285cfc", "head_ref": "8285cfc09", "prev_ref": "", "summary": "Fix cross-warehouse date spine SQL in metricflow_time_spine.sql and require minimum dbt version", "history": []}, "coverage": {"has_diff_summary": true, "total": 4, "covered": 4, "ok": true, "uncovered": [], "muted_groups": [{"group": "dbt Lockfile", "files": [{"repo": "jaffle-shop", "path": "package-lock.yml", "added": 7, "deleted": 10, "gitlab_url": "https://github.com/dbt-labs/jaffle-shop/commit/8285cfc0972acb823495a61552a8ae356ac9bbe7#diff-cd850859772396e10fef56b817bdedb3a6676355aac709b5fe4612e503d65887"}]}]}};
+    let curLang = DATA.lang || 'zh';
+    let PHASES = (DATA.phases_i18n && DATA.phases_i18n[curLang]) || DATA.phases;
+    function T(k) { return (DATA.i18n && DATA.i18n[curLang] && DATA.i18n[curLang][k]) || k; }
     const svg = document.getElementById('archSvg');
     const svgScroll = document.querySelector('.svg-scroll');
     const BASE_W = 1311;
@@ -1006,7 +1021,7 @@
     document.getElementById('btnZoomFit').addEventListener('click', () => {
       svg.style.width = '';
       svg.classList.add('fit-mode');
-      document.getElementById('btnZoomReset').textContent = '适配';
+      document.getElementById('btnZoomReset').textContent = T('zoom_fit');
     });
     svgScroll.addEventListener('dblclick', (e) => {
       if (e.target.closest('.arch-node')) return;
@@ -1015,7 +1030,7 @@
       } else {
         svg.style.width = '';
         svg.classList.add('fit-mode');
-        document.getElementById('btnZoomReset').textContent = '适配';
+        document.getElementById('btnZoomReset').textContent = T('zoom_fit');
       }
     });
 
@@ -1070,12 +1085,44 @@
 
     function setPlaying(val) {
       playing = val;
-      document.getElementById('btnPlay').textContent = playing ? '⏸ 暂停' : '▶ 播放';
+      document.getElementById('btnPlay').textContent = playing ? T('btn_pause') : T('btn_play');
       if (playing) scheduleNext();
       else clearTimeout(timer);
     }
 
     document.getElementById('btnPlay').addEventListener('click', () => setPlaying(!playing));
+
+    // In-place UI chrome language switcher (when no paired alt-lang HTML link is configured)
+    const btnLang = document.getElementById('btnLang');
+    function applyUiLang(nextLang) {
+      curLang = nextLang === 'en' ? 'en' : 'zh';
+      document.documentElement.setAttribute('lang', T('html_lang'));
+      document.documentElement.setAttribute('data-lang', curLang);
+      PHASES = (DATA.phases_i18n && DATA.phases_i18n[curLang]) || DATA.phases;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key && DATA.i18n[curLang][key]) el.textContent = T(key);
+      });
+      document.querySelectorAll('.phase-btn').forEach((btn, i) => {
+        if (PHASES[i]) btn.textContent = PHASES[i].label;
+      });
+      document.getElementById('btnPlay').textContent = playing ? T('btn_pause') : T('btn_play');
+      if (btnLang) btnLang.textContent = T('btn_lang_switch');
+      if (svg.classList.contains('fit-mode')) {
+        document.getElementById('btnZoomReset').textContent = T('zoom_fit');
+      }
+      const btnCovEl = document.getElementById('btnCoverage');
+      if (btnCovEl && DATA.coverage && DATA.coverage.has_diff_summary) {
+        const cov = DATA.coverage;
+        btnCovEl.textContent = cov.ok
+          ? T('cov_ok_fmt').replace('{covered}', cov.covered).replace('{total}', cov.total)
+          : T('cov_err_fmt').replace('{uncovered}', cov.uncovered.length).replace('{total}', cov.total);
+      }
+      applyPhase(phaseIdx);
+    }
+    if (btnLang) {
+      btnLang.addEventListener('click', () => applyUiLang(curLang === 'zh' ? 'en' : 'zh'));
+    }
 
     // Hold-to-Compare Before button
     const holdBtn = document.getElementById('btnHoldBefore');
@@ -1133,18 +1180,18 @@
         const blocks = [];
         if (cov.uncovered && cov.uncovered.length > 0) {
           blocks.push(
-            '<div style="color:var(--red);font-weight:600">⚠ 以下 git diff 文件未映射到任何节点或静音桶（请审查是否遗漏）：</div>' +
+            '<div style="color:var(--red);font-weight:600">' + escHtml(T('cov_drawer_uncovered')) + '</div>' +
             '<div class="cov-list">' + cov.uncovered.map(f =>
               escHtml((f.repo ? f.repo + ':' : '') + f.path + ' (+' + f.added + '/-' + f.deleted + ')')
             ).join('<br>') + '</div>'
           );
         } else {
-          blocks.push('<div style="color:var(--green);font-weight:600">✓ 确定性校验通过：git diff 全部 ' + cov.total + ' 个改动文件均已归属到图上节点或静音样板桶，无遗漏。</div>');
+          blocks.push('<div style="color:var(--green);font-weight:600">' + escHtml(T('cov_drawer_ok_prefix')) + cov.total + escHtml(T('cov_drawer_ok_suffix')) + '</div>');
         }
         if (cov.muted_groups && cov.muted_groups.length > 0) {
           cov.muted_groups.forEach(g => {
             blocks.push(
-              '<div><strong>静音样板桶 · ' + escHtml(g.group) + '</strong></div>' +
+              '<div><strong>' + escHtml(T('cov_drawer_muted')) + escHtml(g.group) + '</strong></div>' +
               '<div class="cov-list">' + g.files.map(f => escHtml(f.path)).join(' · ') + '</div>'
             );
           });
@@ -1238,10 +1285,10 @@
       });
       svg.setAttribute('data-focus-active', 'true');
       if (btnClearFocus) btnClearFocus.classList.add('show');
-      document.getElementById('inspTitle').textContent = '泳道层聚焦 · ' + labelText;
-      document.getElementById('inspTag').textContent = '本层 ' + layerNodes.size + ' 个节点 · 关联 ' + relatedNodes.size + ' 个模块';
+      document.getElementById('inspTitle').textContent = T('focus_lane_title') + labelText;
+      document.getElementById('inspTag').textContent = T('focus_lane_tag_a') + layerNodes.size + T('focus_lane_tag_b') + relatedNodes.size + T('focus_lane_tag_c');
       document.getElementById('inspRight').textContent = '';
-      document.getElementById('inspDesc').textContent = '已高亮该架构层的全部模块及其直接上下游连线；再次点击该层标头或点击空白处恢复全貌。';
+      document.getElementById('inspDesc').textContent = T('focus_lane_desc');
       document.getElementById('inspContract').classList.remove('show');
       document.getElementById('inspSchema').innerHTML = '';
       document.getElementById('inspFiles').innerHTML = '';
@@ -1297,10 +1344,10 @@
         svg.querySelectorAll('.arch-edge, .edge-label').forEach(el => {
           el.classList.remove('prd-match');
         });
-        document.getElementById('inspTitle').textContent = '仓库筛选 · ' + targetRepo;
-        document.getElementById('inspTag').textContent = '涉及 ' + matchedCount + ' 个模块节点';
+        document.getElementById('inspTitle').textContent = T('repo_filter_title') + targetRepo;
+        document.getElementById('inspTag').textContent = T('repo_filter_tag_a') + matchedCount + T('repo_filter_tag_b');
         document.getElementById('inspRight').textContent = '';
-        document.getElementById('inspDesc').textContent = '高亮显示归属于仓库 ' + targetRepo + ' 的全部改动模块；点击「全仓」恢复全貌。';
+        document.getElementById('inspDesc').textContent = T('repo_filter_desc_a') + targetRepo + T('repo_filter_desc_b');
         document.getElementById('inspContract').classList.remove('show');
         document.getElementById('inspSchema').innerHTML = '';
         document.getElementById('inspFiles').innerHTML = '';
@@ -1333,9 +1380,9 @@
           el.classList.remove('prd-match');
         });
         document.getElementById('inspTitle').textContent =
-          '返修版本 · ' + h.version + (h.rework_id ? ' (' + h.rework_id + ')' : '');
-        document.getElementById('inspTag').textContent = h.sha ? 'commit ' + h.sha : '返修记录';
-        document.getElementById('inspRight').textContent = '涉及 ' + targetNodes.size + ' 个模块节点';
+          T('rw_title') + h.version + (h.rework_id ? ' (' + h.rework_id + ')' : '');
+        document.getElementById('inspTag').textContent = h.sha ? 'commit ' + h.sha : T('rw_tag_fallback');
+        document.getElementById('inspRight').textContent = T('repo_filter_tag_a') + targetNodes.size + T('repo_filter_tag_b');
         document.getElementById('inspDesc').textContent = h.summary || '';
         document.getElementById('inspContract').classList.remove('show');
         document.getElementById('inspSchema').innerHTML = '';
@@ -1368,12 +1415,12 @@
         svg.setAttribute('data-prd-active', matchedNodes > 0 ? 'true' : 'false');
         const info = DATA.prds[prd];
         if (info) {
-          const stLabel = info.status === 'pass' ? '🟢 已对齐' : info.status === 'warn' ? '🟡 需留意' : '🔴 缺口';
-          document.getElementById('inspTitle').textContent = 'PRD 条目 · ' + info.label;
+          const stLabel = info.status === 'pass' ? T('prd_pass') : info.status === 'warn' ? T('prd_warn') : T('prd_gap');
+          document.getElementById('inspTitle').textContent = T('prd_item_title') + info.label;
           document.getElementById('inspTag').textContent = stLabel;
           document.getElementById('inspRight').textContent = info.verify || '';
           document.getElementById('inspDesc').textContent =
-            '要求：' + info.requirement + '  →  实现：' + info.actual;
+            T('prd_req_prefix') + info.requirement + T('prd_actual_sep') + info.actual;
           document.getElementById('inspContract').classList.remove('show');
           document.getElementById('inspSchema').innerHTML = '';
           document.getElementById('inspFiles').innerHTML = '';
@@ -1399,7 +1446,7 @@
         document.getElementById('inspDesc').textContent = info.summary || '';
         const contractEl = document.getElementById('inspContract');
         if (info.contract) {
-          contractEl.textContent = '表契约 · ' + info.contract;
+          contractEl.textContent = T('contract_prefix') + info.contract;
           contractEl.classList.add('show');
         } else {
           contractEl.classList.remove('show');
@@ -1421,7 +1468,7 @@
             const rIdx = (DATA.repos && f.repo && DATA.repos[f.repo] !== undefined) ? DATA.repos[f.repo] : 0;
             const repoTag = f.repo ? '<span class="frepo" style="color:var(--repo-' + rIdx + ')">' + escHtml(f.repo) + '</span>' : '';
             const stat = f.added !== null ? '<span class="fstat">+' + f.added + '/-' + f.deleted + '</span>' : '';
-            const rwDot = f.in_latest_rework ? '<span style="color:var(--amber)">●本轮</span>' : '';
+            const rwDot = f.in_latest_rework ? '<span style="color:var(--amber)">' + escHtml(T('latest_rework_dot')) + '</span>' : '';
             if (f.gitlab_url) {
               return '<a class="file-chip" href="' + escHtml(f.gitlab_url) + '" target="_blank" rel="noopener">' +
                      repoTag + rwDot + escHtml(shortName) + stat + ' ↗</a>';

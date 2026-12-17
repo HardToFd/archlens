@@ -735,6 +735,52 @@ class PrdArchDiffOssTests(unittest.TestCase):
             ):
                 self.assertIn(expected, pairs, f"Missing polyglot hint: {expected} in {pairs}")
 
+    def test_bilingual_i18n_en_zh_and_paired_lang_links(self) -> None:
+        spec_en = {
+            "prd_id": "PR-101",
+            "title": "Add token bucket rate limiter",
+            "layout": "layered",
+            "nodes": [
+                {"id": "api", "layer": 0, "name": "OrderHandler", "role": "HTTP Entry", "state": "modified", "files": ["app:api.go"]},
+                {"id": "lim", "layer": 1, "name": "RateLimiter", "role": "Token Bucket", "state": "added", "files": ["app:limiter.go"]},
+            ],
+            "edges": [{"from": "api", "to": "lim", "state": "added", "risk": True, "label": "Enforce quota"}],
+            "prd_items": [{"id": "AC-1", "label": "Quota check", "status": "pass", "requirement": "Limit QPS", "actual": "Added bucket", "verify": "go test PASS"}],
+        }
+        diff_summary = {
+            "totals": {"repos": 1, "files": 2, "insertions": 45, "deletions": 3},
+            "repos": [
+                {
+                    "name": "app",
+                    "host": "github",
+                    "files": [
+                        {"repo": "app", "path": "api.go", "added": 15, "deleted": 3, "category": "modified"},
+                        {"repo": "app", "path": "limiter.go", "added": 30, "deleted": 0, "category": "added"},
+                    ],
+                }
+            ],
+        }
+        cov = renderer.reconcile_coverage(spec_en, diff_summary, {})
+        self.assertEqual(renderer.detect_lang(spec_en, "auto"), "en")
+
+        html_en = renderer.render_html(spec_en, cov, lang="auto", alt_lang_href="demo.zh.html", gallery_href="../index.html")
+        self.assertIn('<html lang="en" data-theme="dark" data-lang="en">', html_en)
+        self.assertIn("Coverage 2/2 ✓", html_en)
+        self.assertIn("👁 Hold Before", html_en)
+        self.assertIn("SVG Layers:", html_en)
+        self.assertIn('href="demo.zh.html"', html_en)
+        self.assertIn('href="../index.html"', html_en)
+
+        md_en = renderer.render_mr_handoff_markdown(spec_en, cov, lang="en")
+        self.assertIn("## Architecture Review Handoff", md_en)
+        self.assertIn("### Focus Review Points on GitHub", md_en)
+        self.assertIn("### PRD Verification Status", md_en)
+
+        html_zh = renderer.render_html(spec_en, cov, lang="zh")
+        self.assertIn('<html lang="zh-CN" data-theme="dark" data-lang="zh">', html_zh)
+        self.assertIn("文件覆盖 2/2 ✓", html_zh)
+        self.assertIn('id="btnLang"', html_zh)
+
 
 if __name__ == "__main__":
     unittest.main()

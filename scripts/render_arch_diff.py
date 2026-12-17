@@ -26,6 +26,180 @@ def esc(text: str) -> str:
     return html.escape(str(text), quote=True)
 
 
+I18N: dict[str, dict[str, str]] = {
+    "zh": {
+        "html_lang": "zh-CN",
+        "default_title": "架构级 Diff 演变图",
+        "btn_hold_before": "👁 按住看改前",
+        "btn_hold_before_title": "按住瞬间对照改动前结构",
+        "btn_pause": "⏸ 暂停",
+        "btn_play": "▶ 播放",
+        "btn_lang_switch": "🌐 EN",
+        "btn_lang_title": "切换为英文界面 / Switch to English",
+        "gallery_label": "← 画廊",
+        "gallery_title": "返回 18 语言交互式示例画廊",
+        "prd_mapping": "PRD 映射：",
+        "prd_all": "全貌",
+        "rework_label": "返修：",
+        "rework_all": "全量累计",
+        "rework_current": " · 当前",
+        "repo_label": "仓库：",
+        "repo_all": "全仓",
+        "legend_rem_ddl": "移除/DDL",
+        "legend_mod_risk": "改既有/风险",
+        "legend_add": "新增",
+        "legend_untouched": "未动",
+        "zoom_out_title": "缩小",
+        "zoom_reset_title": "100% 原始清晰尺寸",
+        "zoom_in_title": "放大",
+        "zoom_fit": "适配",
+        "zoom_fit_title": "适配屏幕宽度",
+        "layer_label": "图层层级：",
+        "l0_name": "泳道",
+        "l0_title": "切换 L0 架构泳道底带与层级标尺",
+        "l1_name": "普通边",
+        "l1_title": "切换 L1 常规依赖边（大图去噪）",
+        "l2_name": "风险边",
+        "l2_title": "切换 L2 琥珀风险边",
+        "l3_name": "锚定节点",
+        "l3_title": "切换 L3 未动/护栏锚定节点",
+        "l5_name": "边标签",
+        "l5_title": "切换 L5 连线文字标签",
+        "btn_clear_focus": "✕ 退出聚焦",
+        "btn_clear_focus_title": "清除节点邻域或泳道层聚焦",
+        "insp_default_title": "总览 · 零代码结构导览",
+        "insp_default_desc": "点击图上任意节点看 1 句业务影响与 Diff 直跳链接；按住「看改前」或空格键可随时对照基线。",
+        "cov_ok_fmt": "文件覆盖 {covered}/{total} ✓",
+        "cov_err_fmt": "⚠ 漏覆盖 {uncovered}/{total} 文件",
+        "cov_muted": "未传入 diff 索引（跳过覆盖校验）",
+        "meta_files_fmt": "{total} 文件 · +{ins} / -{dels} 行",
+        "pill_ddl_new": "+ 新建 DDL",
+        "pill_ddl_mod": "DDL 变更",
+        "pill_rem": "− 移除",
+        "pill_add": "+ 新增",
+        "pill_mod": "改造",
+        "cov_drawer_uncovered": "⚠ 以下 git diff 文件未映射到任何节点或静音桶（请审查是否遗漏）：",
+        "cov_drawer_ok_prefix": "✓ 确定性校验通过：git diff 全部 ",
+        "cov_drawer_ok_suffix": " 个改动文件均已归属到图上节点或静音样板桶，无遗漏。",
+        "cov_drawer_muted": "静音样板桶 · ",
+        "focus_lane_title": "泳道层聚焦 · ",
+        "focus_lane_tag_a": "本层 ",
+        "focus_lane_tag_b": " 个节点 · 关联 ",
+        "focus_lane_tag_c": " 个模块",
+        "focus_lane_desc": "已高亮该架构层的全部模块及其直接上下游连线；再次点击该层标头或点击空白处恢复全貌。",
+        "repo_filter_title": "仓库筛选 · ",
+        "repo_filter_tag_a": "涉及 ",
+        "repo_filter_tag_b": " 个模块节点",
+        "repo_filter_desc_a": "高亮显示归属于仓库 ",
+        "repo_filter_desc_b": " 的全部改动模块；点击「全仓」恢复全貌。",
+        "rw_title": "返修版本 · ",
+        "rw_tag_fallback": "返修记录",
+        "prd_pass": "🟢 已对齐",
+        "prd_warn": "🟡 需留意",
+        "prd_gap": "🔴 缺口",
+        "prd_item_title": "PRD 条目 · ",
+        "prd_req_prefix": "要求：",
+        "prd_actual_sep": "  →  实现：",
+        "contract_prefix": "表契约 · ",
+        "latest_rework_dot": "●本轮",
+    },
+    "en": {
+        "html_lang": "en",
+        "default_title": "Architecture Diff Diagram",
+        "btn_hold_before": "👁 Hold Before",
+        "btn_hold_before_title": "Hold to compare baseline architecture before changes",
+        "btn_pause": "⏸ Pause",
+        "btn_play": "▶ Play",
+        "btn_lang_switch": "🌐 中文",
+        "btn_lang_title": "Switch to Chinese / 切换为中文界面",
+        "gallery_label": "← Gallery",
+        "gallery_title": "Back to 18-Language Interactive Demo Gallery",
+        "prd_mapping": "PRD Mapping:",
+        "prd_all": "All",
+        "rework_label": "Revisions:",
+        "rework_all": "All Rounds",
+        "rework_current": " · Current",
+        "repo_label": "Repos:",
+        "repo_all": "All Repos",
+        "legend_rem_ddl": "Removed / DDL",
+        "legend_mod_risk": "Modified / Risk",
+        "legend_add": "Added",
+        "legend_untouched": "Unchanged",
+        "zoom_out_title": "Zoom out",
+        "zoom_reset_title": "Reset to 100% crisp scale",
+        "zoom_in_title": "Zoom in",
+        "zoom_fit": "Fit",
+        "zoom_fit_title": "Fit to viewport width",
+        "layer_label": "SVG Layers:",
+        "l0_name": "Bands",
+        "l0_title": "Toggle L0 architecture swimlane bands & layer headers",
+        "l1_name": "Base Edges",
+        "l1_title": "Toggle L1 standard dependency edges (declutter large graphs)",
+        "l2_name": "Risk Edges",
+        "l2_title": "Toggle L2 elevated amber risk edges",
+        "l3_name": "Anchors",
+        "l3_title": "Toggle L3 unchanged & guard anchor nodes",
+        "l5_name": "Labels",
+        "l5_title": "Toggle L5 edge text annotations",
+        "btn_clear_focus": "✕ Clear Focus",
+        "btn_clear_focus_title": "Clear node neighborhood or swimlane spotlight",
+        "insp_default_title": "Overview · Architecture Diff Guide",
+        "insp_default_desc": "Click any node to inspect business impact & direct code diff anchors; hold 'Hold Before' or press Space to compare baseline.",
+        "cov_ok_fmt": "Coverage {covered}/{total} ✓",
+        "cov_err_fmt": "⚠ Uncovered {uncovered}/{total} files",
+        "cov_muted": "No diff summary (coverage check skipped)",
+        "meta_files_fmt": "{total} files · +{ins} / -{dels} lines",
+        "pill_ddl_new": "+ New DDL",
+        "pill_ddl_mod": "DDL Change",
+        "pill_rem": "− Removed",
+        "pill_add": "+ Added",
+        "pill_mod": "Modified",
+        "cov_drawer_uncovered": "⚠ Unmapped git diff files (not assigned to any node or muted bucket):",
+        "cov_drawer_ok_prefix": "✓ Deterministic reconciliation passed: all ",
+        "cov_drawer_ok_suffix": " changed git diff files are accounted for with zero omissions.",
+        "cov_drawer_muted": "Muted Boilerplate · ",
+        "focus_lane_title": "Layer Spotlight · ",
+        "focus_lane_tag_a": "",
+        "focus_lane_tag_b": " nodes in layer · ",
+        "focus_lane_tag_c": " connected modules",
+        "focus_lane_desc": "Highlighting all modules in this layer and their direct upstream/downstream edges. Click the header again or canvas whitespace to reset.",
+        "repo_filter_title": "Repo Filter · ",
+        "repo_filter_tag_a": "",
+        "repo_filter_tag_b": " module nodes",
+        "repo_filter_desc_a": "Highlighting all changed modules belonging to repository ",
+        "repo_filter_desc_b": ". Click 'All Repos' to restore full view.",
+        "rw_title": "Revision · ",
+        "rw_tag_fallback": "Revision",
+        "prd_pass": "🟢 Pass",
+        "prd_warn": "🟡 Warn",
+        "prd_gap": "🔴 Gap",
+        "prd_item_title": "PRD Item · ",
+        "prd_req_prefix": "Requirement: ",
+        "prd_actual_sep": "  →  Implemented: ",
+        "contract_prefix": "Contract · ",
+        "latest_rework_dot": "●Latest",
+    },
+}
+
+
+def detect_lang(spec: dict[str, Any], cli_lang: str = "auto") -> str:
+    norm = (cli_lang or "auto").strip().lower()
+    if norm in ("zh", "zh-cn", "cn"):
+        return "zh"
+    if norm in ("en", "en-us"):
+        return "en"
+    spec_lang = str(spec.get("lang") or "").strip().lower()
+    if spec_lang in ("zh", "zh-cn", "cn"):
+        return "zh"
+    if spec_lang in ("en", "en-us"):
+        return "en"
+    sample = json.dumps(spec, ensure_ascii=False)
+    for ch in sample:
+        if "\u4e00" <= ch <= "\u9fff":
+            return "zh"
+    return "en"
+
+
 def gitlab_diff_anchor(filepath: str) -> str:
     return hashlib.sha1(filepath.encode("utf-8")).hexdigest()
 
@@ -1012,10 +1186,11 @@ def build_edge_geometry(
     return geoms, extra_bottom_h
 
 
-def build_phases(spec: dict[str, Any]) -> list[dict[str, Any]]:
+def build_phases(spec: dict[str, Any], lang: str = "zh") -> list[dict[str, Any]]:
     nodes = spec.get("nodes", [])
     edges = spec.get("edges", [])
     anim_mode = spec.get("animation_mode", "standard")
+    is_en = lang == "en"
     has_removed = any(n.get("state") == "removed" for n in nodes) or any(
         e.get("state") == "removed" for e in edges
     )
@@ -1030,10 +1205,15 @@ def build_phases(spec: dict[str, Any]) -> list[dict[str, Any]]:
         phases: list[dict[str, Any]] = [
             {
                 "id": "before",
-                "label": "旧链路",
+                "label": "Legacy" if is_en else "旧链路",
                 "dot": "var(--muted)",
-                "title": "Before · 迁移前旧链路",
-                "sub": spec.get("before_caption", "迁移前既有数据同步与下游读链路"),
+                "title": "Before · Legacy Pipeline" if is_en else "Before · 迁移前旧链路",
+                "sub": spec.get(
+                    "before_caption",
+                    "Existing data ingestion and downstream read path prior to migration"
+                    if is_en
+                    else "迁移前既有数据同步与下游读链路",
+                ),
                 "dur": 1900,
             }
         ]
@@ -1041,10 +1221,15 @@ def build_phases(spec: dict[str, Any]) -> list[dict[str, Any]]:
             phases.append(
                 {
                     "id": "diff-add",
-                    "label": "1.双写并轨",
+                    "label": "1. Dual-Write" if is_en else "1.双写并轨",
                     "dot": "var(--green)",
-                    "title": "Stage 1 · 新链并轨与双写对账",
-                    "sub": spec.get("added_caption", "绿框新链路与新表上线并轨，此时新旧链路共存便于数据对账"),
+                    "title": "Stage 1 · Dual-Write & Reconciliation" if is_en else "Stage 1 · 新链并轨与双写对账",
+                    "sub": spec.get(
+                        "added_caption",
+                        "Green new path runs side-by-side with legacy path for reconciliation"
+                        if is_en
+                        else "绿框新链路与新表上线并轨，此时新旧链路共存便于数据对账",
+                    ),
                     "dur": 2600,
                 }
             )
@@ -1052,20 +1237,30 @@ def build_phases(spec: dict[str, Any]) -> list[dict[str, Any]]:
             phases.append(
                 {
                     "id": "diff-cutover",
-                    "label": "2.切读下线",
+                    "label": "2. Cutover" if is_en else "2.切读下线",
                     "dot": "var(--red)",
-                    "title": "Stage 2 · 下游切读 & 旧链路下线",
-                    "sub": spec.get("cutover_caption", "琥珀标示下游切读与 DDL 生效，红虚线标示被替代旧任务下线"),
+                    "title": "Stage 2 · Read Cutover & Legacy Sunset" if is_en else "Stage 2 · 下游切读 & 旧链路下线",
+                    "sub": spec.get(
+                        "cutover_caption",
+                        "Amber marks downstream cutover & DDL activation; red dashed marks sunset jobs"
+                        if is_en
+                        else "琥珀标示下游切读与 DDL 生效，红虚线标示被替代旧任务下线",
+                    ),
                     "dur": 2600,
                 }
             )
         phases.append(
             {
                 "id": "after",
-                "label": "稳态",
+                "label": "Settled" if is_en else "稳态",
                 "dot": "var(--primary)",
-                "title": "After · 迁移后新稳态",
-                "sub": spec.get("after_caption", "旧任务已退场，仅保留琥珀关注边与上线切流红灯步骤"),
+                "title": "After · Post-Migration Steady State" if is_en else "After · 迁移后新稳态",
+                "sub": spec.get(
+                    "after_caption",
+                    "Legacy path retired; amber risk edges & pre-deploy steps remain highlighted"
+                    if is_en
+                    else "旧任务已退场，仅保留琥珀关注边与上线切流红灯步骤",
+                ),
                 "dur": 3300,
             }
         )
@@ -1075,10 +1270,15 @@ def build_phases(spec: dict[str, Any]) -> list[dict[str, Any]]:
         phases = [
             {
                 "id": "before",
-                "label": "旧模型",
+                "label": "Baseline" if is_en else "旧模型",
                 "dot": "var(--muted)",
-                "title": "Before · 变更前数仓分层模型",
-                "sub": spec.get("before_caption", "基线 ODS / DWD / DWS / VIEW 分层结构与既有报表依赖"),
+                "title": "Before · Baseline Warehouse Layers" if is_en else "Before · 变更前数仓分层模型",
+                "sub": spec.get(
+                    "before_caption",
+                    "Baseline ODS / DWD / DWS / VIEW lineage and existing downstream dependencies"
+                    if is_en
+                    else "基线 ODS / DWD / DWS / VIEW 分层结构与既有报表依赖",
+                ),
                 "dur": 1900,
             }
         ]
@@ -1086,10 +1286,15 @@ def build_phases(spec: dict[str, Any]) -> list[dict[str, Any]]:
             phases.append(
                 {
                     "id": "diff-ddl",
-                    "label": "1.表与DDL变更",
+                    "label": "1. Schema / DDL" if is_en else "1.表与DDL变更",
                     "dot": "var(--red)",
-                    "title": "Stage 1 · 表结构 / 字段增删与 DDL 变更",
-                    "sub": spec.get("ddl_caption", "红框标示加列/删列 DDL 变更，绿框为新增分层表，点击卡片看字段 Delta 胶囊"),
+                    "title": "Stage 1 · Table & Column Schema DDL" if is_en else "Stage 1 · 表结构 / 字段增删与 DDL 变更",
+                    "sub": spec.get(
+                        "ddl_caption",
+                        "Red marks DDL column additions/removals; green marks new tables — click cards for schema delta chips"
+                        if is_en
+                        else "红框标示加列/删列 DDL 变更，绿框为新增分层表，点击卡片看字段 Delta 胶囊",
+                    ),
                     "dur": 2600,
                 }
             )
@@ -1097,20 +1302,30 @@ def build_phases(spec: dict[str, Any]) -> list[dict[str, Any]]:
             phases.append(
                 {
                     "id": "diff-impact",
-                    "label": "2.口径与血缘波及",
+                    "label": "2. Lineage Impact" if is_en else "2.口径与血缘波及",
                     "dot": "var(--amber)",
-                    "title": "Stage 2 · 下游口径变化与高危血缘边",
-                    "sub": spec.get("impact_caption", "琥珀标示口径/聚合语义变化与防膨胀风险边，灰虚线为红线隔离的未动表"),
+                    "title": "Stage 2 · Metric Semantics & Risk Lineage" if is_en else "Stage 2 · 下游口径变化与高危血缘边",
+                    "sub": spec.get(
+                        "impact_caption",
+                        "Amber highlights metric/aggregation changes & fanout risk edges; dashed gray marks untouched guard tables"
+                        if is_en
+                        else "琥珀标示口径/聚合语义变化与防膨胀风险边，灰虚线为红线隔离的未动表",
+                    ),
                     "dur": 2700,
                 }
             )
         phases.append(
             {
                 "id": "after",
-                "label": "新稳态",
+                "label": "After" if is_en else "新稳态",
                 "dot": "var(--primary)",
-                "title": "After · 变更后数仓稳态",
-                "sub": spec.get("after_caption", "收敛到只需人工复核的高危 SQL 边与上线回刷红灯步骤；点击节点看表契约与字段 Diff"),
+                "title": "After · Post-Change Steady State" if is_en else "After · 变更后数仓稳态",
+                "sub": spec.get(
+                    "after_caption",
+                    "Converges to high-risk SQL edges and backfill checklists; click nodes for table contracts & column diffs"
+                    if is_en
+                    else "收敛到只需人工复核的高危 SQL 边与上线回刷红灯步骤；点击节点看表契约与字段 Diff",
+                ),
                 "dur": 3300,
             }
         )
@@ -1119,10 +1334,15 @@ def build_phases(spec: dict[str, Any]) -> list[dict[str, Any]]:
     phases = [
         {
             "id": "before",
-            "label": "改前",
+            "label": "Before" if is_en else "改前",
             "dot": "var(--muted)",
-            "title": "Before · 改动前结构",
-            "sub": spec.get("before_caption", "基线既有结构（未触碰模块全程静止锚定）"),
+            "title": "Before · Baseline Architecture" if is_en else "Before · 改动前结构",
+            "sub": spec.get(
+                "before_caption",
+                "Existing baseline architecture (untouched anchor modules stay steady throughout)"
+                if is_en
+                else "基线既有结构（未触碰模块全程静止锚定）",
+            ),
             "dur": 1900,
         }
     ]
@@ -1130,10 +1350,15 @@ def build_phases(spec: dict[str, Any]) -> list[dict[str, Any]]:
         phases.append(
             {
                 "id": "diff-rem",
-                "label": "移除/替换",
+                "label": "Removed" if is_en else "移除/替换",
                 "dot": "var(--red)",
-                "title": "Diff · 移除旧结构与旧连线",
-                "sub": spec.get("removed_caption", "红虚线标示本次被删除、下线或替换的旧节点与依赖"),
+                "title": "Diff · Removed Modules & Edges" if is_en else "Diff · 移除旧结构与旧连线",
+                "sub": spec.get(
+                    "removed_caption",
+                    "Red dashed highlights deleted, retired, or replaced components and dependencies"
+                    if is_en
+                    else "红虚线标示本次被删除、下线或替换的旧节点与依赖",
+                ),
                 "dur": 2100,
             }
         )
@@ -1141,10 +1366,15 @@ def build_phases(spec: dict[str, Any]) -> list[dict[str, Any]]:
         phases.append(
             {
                 "id": "diff-mod",
-                "label": "改既有",
+                "label": "Modified" if is_en else "改既有",
                 "dot": "var(--amber)",
-                "title": "Diff · 改动既有模块 / 表结构",
-                "sub": spec.get("modified_caption", "琥珀虚线为既有业务改动，红框为表结构 DDL 变更"),
+                "title": "Diff · Modified Modules & Schema" if is_en else "Diff · 改动既有模块 / 表结构",
+                "sub": spec.get(
+                    "modified_caption",
+                    "Amber dashed highlights modified existing modules; red marks DDL schema changes"
+                    if is_en
+                    else "琥珀虚线为既有业务改动，红框为表结构 DDL 变更",
+                ),
                 "dur": 2200,
             }
         )
@@ -1152,20 +1382,30 @@ def build_phases(spec: dict[str, Any]) -> list[dict[str, Any]]:
         phases.append(
             {
                 "id": "diff-add",
-                "label": "新增",
+                "label": "Added" if is_en else "新增",
                 "dot": "var(--green)",
-                "title": "Diff · 新增模块与连线",
-                "sub": spec.get("added_caption", "绿框与流动连线为本次新增实现"),
+                "title": "Diff · Added Modules & Flows" if is_en else "Diff · 新增模块与连线",
+                "sub": spec.get(
+                    "added_caption",
+                    "Green cards and animated flowing edges mark newly introduced components"
+                    if is_en
+                    else "绿框与流动连线为本次新增实现",
+                ),
                 "dur": 2500,
             }
         )
     phases.append(
         {
             "id": "after",
-            "label": "改后",
+            "label": "After" if is_en else "改后",
             "dot": "var(--primary)",
-            "title": "After · 最终稳态",
-            "sub": spec.get("after_caption", "仅保留琥珀风险边与 DDL 标记；点击节点看 1 句影响与 GitLab 直跳"),
+            "title": "After · Final Steady State" if is_en else "After · 最终稳态",
+            "sub": spec.get(
+                "after_caption",
+                "Amber risk edges and DDL markers remain visible; click any node for impact & direct diff links"
+                if is_en
+                else "仅保留琥珀风险边与 DDL 标记；点击节点看 1 句影响与 Diff 直跳",
+            ),
             "dur": 3200,
         }
     )
@@ -1209,14 +1449,23 @@ def render_html(
     spec: dict[str, Any],
     coverage: dict[str, Any],
     revision: dict[str, Any] | None = None,
+    lang: str = "auto",
+    alt_lang_href: str = "",
+    gallery_href: str = "",
 ) -> str:
+    eff_lang = detect_lang(spec, lang)
+    tr = I18N[eff_lang]
     rev = revision or resolve_revision(spec, coverage)
     anim_mode = spec.get("animation_mode", "standard")
     boxes, canvas_w, canvas_h, layout_mode = compute_layout(spec)
     edge_geoms, extra_bottom_h = build_edge_geometry(spec.get("edges", []), boxes, layout_mode)
     if extra_bottom_h > 0:
         canvas_h = max(canvas_h, max((b["y"] + b["h"] for b in boxes.values()), default=360.0) + extra_bottom_h + 16.0)
-    phases = build_phases(spec)
+    phases = build_phases(spec, lang=eff_lang)
+    phases_i18n = {
+        "zh": build_phases(spec, lang="zh"),
+        "en": build_phases(spec, lang="en"),
+    }
     latest_history_nodes = set(rev["history"][-1].get("nodes", [])) if len(rev["history"]) >= 2 else set()
 
     # L0 Swimlane bands & layer headers (both `pipeline` columns and `layered` horizontal bands)
@@ -1463,33 +1712,33 @@ def render_html(
             pill_html = (
                 f'<g class="arch-pill pill-rem" style="opacity:0">'
                 f'<rect x="{x + w / 2 - 44:.1f}" y="{y + h - 10:.1f}" width="88" height="20" rx="10" fill="var(--red)" />'
-                f'<text x="{x + w / 2:.1f}" y="{y + h + 4:.1f}" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">− Removed</text></g>'
+                f'<text x="{x + w / 2:.1f}" y="{y + h + 4:.1f}" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">{esc(tr["pill_rem"])}</text></g>'
             )
         elif st == "added":
             classes.extend(["only-after", "node-add"])
             pill_html = (
                 f'<g class="arch-pill pill-add" style="opacity:0">'
                 f'<rect x="{x + w / 2 - 40:.1f}" y="{y + h - 10:.1f}" width="80" height="20" rx="10" fill="var(--green)" />'
-                f'<text x="{x + w / 2:.1f}" y="{y + h + 4:.1f}" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">+ Added</text></g>'
+                f'<text x="{x + w / 2:.1f}" y="{y + h + 4:.1f}" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">{esc(tr["pill_add"])}</text></g>'
             )
         elif st == "modified":
             classes.append("node-mod")
             pill_html = (
                 f'<g class="arch-pill pill-mod" style="opacity:0">'
                 f'<rect x="{x + w / 2 - 42:.1f}" y="{y + h - 10:.1f}" width="84" height="20" rx="10" fill="var(--amber)" />'
-                f'<text x="{x + w / 2:.1f}" y="{y + h + 4:.1f}" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g>'
+                f'<text x="{x + w / 2:.1f}" y="{y + h + 4:.1f}" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">{esc(tr["pill_mod"])}</text></g>'
             )
         elif st == "ddl":
             if nid in new_ddl_nodes:
                 classes.extend(["only-after", "node-ddl"])
-                pill_text = "+ 新建 DDL"
+                pill_text = tr["pill_ddl_new"]
             else:
                 classes.append("node-ddl")
-                pill_text = "DDL 变更"
+                pill_text = tr["pill_ddl_mod"]
             pill_html = (
                 f'<g class="arch-pill pill-ddl" style="opacity:0">'
                 f'<rect x="{x + w / 2 - 48:.1f}" y="{y + h - 10:.1f}" width="96" height="20" rx="10" fill="var(--red)" />'
-                f'<text x="{x + w / 2:.1f}" y="{y + h + 4:.1f}" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">{pill_text}</text></g>'
+                f'<text x="{x + w / 2:.1f}" y="{y + h + 4:.1f}" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">{esc(pill_text)}</text></g>'
             )
         elif st == "guard":
             classes.append("node-guard")
@@ -1584,7 +1833,7 @@ def render_html(
         }
 
     # Build PRD pills & info map
-    prd_pills_html = ['<button type="button" data-prd="all" class="pill active">全貌</button>']
+    prd_pills_html = [f'<button type="button" data-prd="all" data-i18n="prd_all" class="pill active">{esc(tr["prd_all"])}</button>']
     prd_info_map: dict[str, Any] = {}
     for item in spec.get("prd_items", []):
         pid = item["id"]
@@ -1607,13 +1856,13 @@ def render_html(
         cov_ok = coverage["ok"]
         cov_cls = "cov-ok" if cov_ok else "cov-err"
         cov_label = (
-            f'文件覆盖 {coverage["covered_files"]}/{coverage["total_files"]} ✓'
+            tr["cov_ok_fmt"].format(covered=coverage["covered_files"], total=coverage["total_files"])
             if cov_ok
-            else f'⚠ 漏覆盖 {len(coverage["uncovered"])}/{coverage["total_files"]} 文件'
+            else tr["cov_err_fmt"].format(uncovered=len(coverage["uncovered"]), total=coverage["total_files"])
         )
-        cov_badge_html = f'<button id="btnCoverage" type="button" class="cov-badge {cov_cls}">{cov_label}</button>'
+        cov_badge_html = f'<button id="btnCoverage" type="button" class="cov-badge {cov_cls}">{esc(cov_label)}</button>'
     else:
-        cov_badge_html = '<span class="cov-badge cov-muted">未传入 diff 索引（跳过覆盖校验）</span>'
+        cov_badge_html = f'<span class="cov-badge cov-muted" data-i18n="cov_muted">{esc(tr["cov_muted"])}</span>'
 
     # Pre-deploy alerts HTML
     alerts = spec.get("pre_deploy_alerts") or []
@@ -1636,17 +1885,25 @@ def render_html(
     stats_meta_parts = [spec.get("prd_id", "PRD")]
     if coverage["has_diff_summary"]:
         stats_meta_parts.append(
-            f'{coverage["total_files"]} 文件 · +{coverage["insertions"]} / -{coverage["deletions"]} 行'
+            tr["meta_files_fmt"].format(
+                total=coverage["total_files"],
+                ins=coverage["insertions"],
+                dels=coverage["deletions"],
+            )
         )
     raw_sub = (spec.get("subtitle") or "").strip()
-    if raw_sub and not (coverage["has_diff_summary"] and "文件" in raw_sub and ("+" in raw_sub or "行" in raw_sub)):
+    if raw_sub and not (
+        coverage["has_diff_summary"]
+        and ("文件" in raw_sub or "files" in raw_sub.lower())
+        and ("+" in raw_sub or "行" in raw_sub or "lines" in raw_sub.lower())
+    ):
         stats_meta_parts.append(raw_sub)
     meta_line = " · ".join(stats_meta_parts)
 
     default_insp_desc = (
         spec.get("default_hint")
         or spec.get("default_inspector_desc")
-        or "点击图上任意节点看 1 句业务影响与 GitLab Diff 直跳链接；按住「看改前」或空格键可随时对照基线。"
+        or tr["insp_default_desc"]
     )
 
     # Version badge + optional rework history switcher
@@ -1655,22 +1912,22 @@ def render_html(
 
     top_filters_chunks: list[str] = []
     if len(rev["history"]) >= 2:
-        rw_btns = ['<button type="button" data-rw="all" class="rw-pill active">全量累计</button>']
+        rw_btns = [f'<button type="button" data-rw="all" data-i18n="rework_all" class="rw-pill active">{esc(tr["rework_all"])}</button>']
         for idx_h, h in enumerate(rev["history"]):
             h_ver = str(h.get("version", f"v{idx_h + 1}"))
             h_rid = str(h.get("rework_id", "")).strip()
             h_lbl = f"{h_ver} ({h_rid})" if h_rid else h_ver
             if idx_h == len(rev["history"]) - 1:
-                h_lbl += " · 当前"
+                h_lbl += tr["rework_current"]
             rw_btns.append(f'<button type="button" data-rw="{idx_h}" class="rw-pill">{esc(h_lbl)}</button>')
         top_filters_chunks.append(
-            '<span class="filter-group"><span class="pills-label">返修：</span>' + "".join(rw_btns) + "</span>"
+            f'<span class="filter-group"><span class="pills-label" data-i18n="rework_label">{esc(tr["rework_label"])}</span>' + "".join(rw_btns) + "</span>"
         )
 
     if all_repos:
         r_btns: list[str] = []
         if len(all_repos) >= 2:
-            r_btns.append('<button type="button" data-repo="all" class="repo-pill active">全仓</button>')
+            r_btns.append(f'<button type="button" data-repo="all" data-i18n="repo_all" class="repo-pill active">{esc(tr["repo_all"])}</button>')
         for r_name in all_repos:
             c_var = f"var(--repo-{repo_color_idx[r_name]})"
             r_node_cnt = sum(1 for rs in node_repos_map.values() if r_name in rs)
@@ -1687,7 +1944,7 @@ def render_html(
                     f'<i class="pdot" style="background:{c_var}"></i>{esc(r_name)}{esc(r_suffix)}</span>'
                 )
         top_filters_chunks.append(
-            '<span class="filter-group"><span class="pills-label">仓库：</span>' + "".join(r_btns) + "</span>"
+            f'<span class="filter-group"><span class="pills-label" data-i18n="repo_label">{esc(tr["repo_label"])}</span>' + "".join(r_btns) + "</span>"
         )
 
     meta_filters_html = ""
@@ -1698,9 +1955,30 @@ def render_html(
             + "</div>"
         )
 
+    eff_alt_href = (alt_lang_href or str(spec.get("alt_lang_href") or "")).strip()
+    eff_gallery_href = (gallery_href or str(spec.get("gallery_href") or "")).strip()
+    gallery_btn_html = (
+        f'<a class="btn nav-link" href="{esc(eff_gallery_href)}" title="{esc(tr["gallery_title"])}">{esc(tr["gallery_label"])}</a>'
+        if eff_gallery_href
+        else ""
+    )
+    if eff_alt_href:
+        lang_btn_html = (
+            f'<a id="btnLangLink" class="btn nav-link lang-btn" href="{esc(eff_alt_href)}" '
+            f'title="{esc(tr["btn_lang_title"])}">{esc(tr["btn_lang_switch"])}</a>'
+        )
+    else:
+        lang_btn_html = (
+            f'<button id="btnLang" type="button" class="btn lang-btn" '
+            f'title="{esc(tr["btn_lang_title"])}">{esc(tr["btn_lang_switch"])}</button>'
+        )
+
     payload_js = json.dumps(
         {
+            "lang": eff_lang,
+            "i18n": I18N,
             "phases": phases,
+            "phases_i18n": phases_i18n,
             "nodes": node_info_map,
             "prds": prd_info_map,
             "repos": repo_color_idx,
@@ -1718,11 +1996,11 @@ def render_html(
     ).replace("</script>", "<\\/script>")
 
     return f"""<!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="{esc(tr["html_lang"])}" data-theme="dark" data-lang="{esc(eff_lang)}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>[{esc(rev["label"])}] {esc(spec.get("title", spec.get("prd_id", "架构 Diff 演变图")))}</title>
+  <title>[{esc(rev["label"])}] {esc(spec.get("title", spec.get("prd_id", tr["default_title"])))}</title>
   <style>
     * {{ box-sizing: border-box; }}
 
@@ -1846,8 +2124,19 @@ def render_html(
       background: var(--surface);
       color: var(--text);
       font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
     }}
     .btn:hover {{ border-color: var(--primary); }}
+    .lang-btn {{
+      border-color: var(--primary);
+      background: var(--primary-bg);
+      color: var(--primary);
+      font-weight: 600;
+    }}
     .btn.holding {{
       background: var(--amber-bg);
       border-color: var(--amber);
@@ -2596,12 +2885,14 @@ def render_html(
           <span>{esc(meta_line)}</span>
           {cov_badge_html}
         </div>
-        <h1>{esc(spec.get("title", "架构级 Diff 演变图"))}</h1>
+        <h1>{esc(spec.get("title", tr["default_title"]))}</h1>
       </div>
       <div class="controls">
-        <button id="btnHoldBefore" type="button" class="btn" title="按住瞬间对照改动前结构">👁 按住看改前</button>
-        <button id="btnPlay" type="button" class="btn">⏸ 暂停</button>
+        {gallery_btn_html}
+        <button id="btnHoldBefore" type="button" class="btn" title="{esc(tr["btn_hold_before_title"])}" data-i18n="btn_hold_before">{esc(tr["btn_hold_before"])}</button>
+        <button id="btnPlay" type="button" class="btn">{esc(tr["btn_pause"])}</button>
         <div class="seg">{phase_btns_html}</div>
+        {lang_btn_html}
         <button id="btnTheme" type="button" class="btn">☀️</button>
       </div>
     </header>
@@ -2611,7 +2902,7 @@ def render_html(
     {meta_filters_html}
 
     <div class="pills">
-      <span class="pills-label">PRD 映射：</span>
+      <span class="pills-label" data-i18n="prd_mapping">{esc(tr["prd_mapping"])}</span>
       {"".join(prd_pills_html)}
     </div>
 
@@ -2623,29 +2914,29 @@ def render_html(
           <span id="phaseSub" style="color: var(--muted)"></span>
         </div>
         <div class="legend">
-          <span><i class="dot" style="background: var(--red)"></i>移除/DDL</span>
-          <span><i class="dot" style="background: var(--amber)"></i>改既有/风险</span>
-          <span><i class="dot" style="background: var(--green)"></i>新增</span>
-          <span><i class="dot" style="background: var(--muted)"></i>未动</span>
+          <span><i class="dot" style="background: var(--red)"></i><em style="font-style:normal" data-i18n="legend_rem_ddl">{esc(tr["legend_rem_ddl"])}</em></span>
+          <span><i class="dot" style="background: var(--amber)"></i><em style="font-style:normal" data-i18n="legend_mod_risk">{esc(tr["legend_mod_risk"])}</em></span>
+          <span><i class="dot" style="background: var(--green)"></i><em style="font-style:normal" data-i18n="legend_add">{esc(tr["legend_add"])}</em></span>
+          <span><i class="dot" style="background: var(--muted)"></i><em style="font-style:normal" data-i18n="legend_untouched">{esc(tr["legend_untouched"])}</em></span>
           <span class="zoom-bar">
-            <button id="btnZoomOut" type="button" title="缩小">−</button>
-            <button id="btnZoomReset" type="button" title="100% 原始清晰尺寸">100%</button>
-            <button id="btnZoomIn" type="button" title="放大">+</button>
-            <button id="btnZoomFit" type="button" title="适配屏幕宽度">适配</button>
+            <button id="btnZoomOut" type="button" title="{esc(tr["zoom_out_title"])}">−</button>
+            <button id="btnZoomReset" type="button" title="{esc(tr["zoom_reset_title"])}">100%</button>
+            <button id="btnZoomIn" type="button" title="{esc(tr["zoom_in_title"])}">+</button>
+            <button id="btnZoomFit" type="button" title="{esc(tr["zoom_fit_title"])}" data-i18n="zoom_fit">{esc(tr["zoom_fit"])}</button>
           </span>
         </div>
       </div>
 
       <div class="layer-bar">
         <div class="layer-bar-left">
-          <span class="pills-label">图层层级：</span>
-          <button type="button" class="layer-toggle active" data-layer-toggle="bands" title="切换 L0 架构泳道底带与层级标尺"><span class="ztag">L0</span>泳道</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="edges-base" title="切换 L1 常规依赖边（大图去噪）"><span class="ztag">L1</span>普通边</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="edges-risk" title="切换 L2 琥珀风险边"><span class="ztag">L2</span>风险边</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="nodes-anchor" title="切换 L3 未动/护栏锚定节点"><span class="ztag">L3</span>锚定节点</button>
-          <button type="button" class="layer-toggle active" data-layer-toggle="annotations" title="切换 L5 连线文字标签"><span class="ztag">L5</span>边标签</button>
+          <span class="pills-label" data-i18n="layer_label">{esc(tr["layer_label"])}</span>
+          <button type="button" class="layer-toggle active" data-layer-toggle="bands" title="{esc(tr["l0_title"])}"><span class="ztag">L0</span><span data-i18n="l0_name">{esc(tr["l0_name"])}</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="edges-base" title="{esc(tr["l1_title"])}"><span class="ztag">L1</span><span data-i18n="l1_name">{esc(tr["l1_name"])}</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="edges-risk" title="{esc(tr["l2_title"])}"><span class="ztag">L2</span><span data-i18n="l2_name">{esc(tr["l2_name"])}</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="nodes-anchor" title="{esc(tr["l3_title"])}"><span class="ztag">L3</span><span data-i18n="l3_name">{esc(tr["l3_name"])}</span></button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="annotations" title="{esc(tr["l5_title"])}"><span class="ztag">L5</span><span data-i18n="l5_name">{esc(tr["l5_name"])}</span></button>
         </div>
-        <button id="btnClearFocus" type="button" class="layer-focus-btn" title="清除节点邻域或泳道层聚焦">✕ 退出聚焦</button>
+        <button id="btnClearFocus" type="button" class="layer-focus-btn" title="{esc(tr["btn_clear_focus_title"])}" data-i18n="btn_clear_focus">{esc(tr["btn_clear_focus"])}</button>
       </div>
 
       <div class="svg-scroll">
@@ -2683,7 +2974,7 @@ def render_html(
     <footer id="inspector" class="inspector">
       <div class="insp-head">
         <div class="insp-left">
-          <strong id="inspTitle">总览 · 零代码结构导览</strong>
+          <strong id="inspTitle" data-i18n="insp_default_title">{esc(tr["insp_default_title"])}</strong>
           <span id="inspTag" class="insp-tag">{esc(layout_mode)} auto-layout</span>
         </div>
         <span id="inspRight" class="meta"></span>
@@ -2697,7 +2988,9 @@ def render_html(
 
   <script>
     const DATA = {payload_js};
-    const PHASES = DATA.phases;
+    let curLang = DATA.lang || 'zh';
+    let PHASES = (DATA.phases_i18n && DATA.phases_i18n[curLang]) || DATA.phases;
+    function T(k) {{ return (DATA.i18n && DATA.i18n[curLang] && DATA.i18n[curLang][k]) || k; }}
     const svg = document.getElementById('archSvg');
     const svgScroll = document.querySelector('.svg-scroll');
     const BASE_W = {canvas_w:.0f};
@@ -2725,7 +3018,7 @@ def render_html(
     document.getElementById('btnZoomFit').addEventListener('click', () => {{
       svg.style.width = '';
       svg.classList.add('fit-mode');
-      document.getElementById('btnZoomReset').textContent = '适配';
+      document.getElementById('btnZoomReset').textContent = T('zoom_fit');
     }});
     svgScroll.addEventListener('dblclick', (e) => {{
       if (e.target.closest('.arch-node')) return;
@@ -2734,7 +3027,7 @@ def render_html(
       }} else {{
         svg.style.width = '';
         svg.classList.add('fit-mode');
-        document.getElementById('btnZoomReset').textContent = '适配';
+        document.getElementById('btnZoomReset').textContent = T('zoom_fit');
       }}
     }});
 
@@ -2789,12 +3082,44 @@ def render_html(
 
     function setPlaying(val) {{
       playing = val;
-      document.getElementById('btnPlay').textContent = playing ? '⏸ 暂停' : '▶ 播放';
+      document.getElementById('btnPlay').textContent = playing ? T('btn_pause') : T('btn_play');
       if (playing) scheduleNext();
       else clearTimeout(timer);
     }}
 
     document.getElementById('btnPlay').addEventListener('click', () => setPlaying(!playing));
+
+    // In-place UI chrome language switcher (when no paired alt-lang HTML link is configured)
+    const btnLang = document.getElementById('btnLang');
+    function applyUiLang(nextLang) {{
+      curLang = nextLang === 'en' ? 'en' : 'zh';
+      document.documentElement.setAttribute('lang', T('html_lang'));
+      document.documentElement.setAttribute('data-lang', curLang);
+      PHASES = (DATA.phases_i18n && DATA.phases_i18n[curLang]) || DATA.phases;
+      document.querySelectorAll('[data-i18n]').forEach(el => {{
+        const key = el.getAttribute('data-i18n');
+        if (key && DATA.i18n[curLang][key]) el.textContent = T(key);
+      }});
+      document.querySelectorAll('.phase-btn').forEach((btn, i) => {{
+        if (PHASES[i]) btn.textContent = PHASES[i].label;
+      }});
+      document.getElementById('btnPlay').textContent = playing ? T('btn_pause') : T('btn_play');
+      if (btnLang) btnLang.textContent = T('btn_lang_switch');
+      if (svg.classList.contains('fit-mode')) {{
+        document.getElementById('btnZoomReset').textContent = T('zoom_fit');
+      }}
+      const btnCovEl = document.getElementById('btnCoverage');
+      if (btnCovEl && DATA.coverage && DATA.coverage.has_diff_summary) {{
+        const cov = DATA.coverage;
+        btnCovEl.textContent = cov.ok
+          ? T('cov_ok_fmt').replace('{{covered}}', cov.covered).replace('{{total}}', cov.total)
+          : T('cov_err_fmt').replace('{{uncovered}}', cov.uncovered.length).replace('{{total}}', cov.total);
+      }}
+      applyPhase(phaseIdx);
+    }}
+    if (btnLang) {{
+      btnLang.addEventListener('click', () => applyUiLang(curLang === 'zh' ? 'en' : 'zh'));
+    }}
 
     // Hold-to-Compare Before button
     const holdBtn = document.getElementById('btnHoldBefore');
@@ -2852,18 +3177,18 @@ def render_html(
         const blocks = [];
         if (cov.uncovered && cov.uncovered.length > 0) {{
           blocks.push(
-            '<div style="color:var(--red);font-weight:600">⚠ 以下 git diff 文件未映射到任何节点或静音桶（请审查是否遗漏）：</div>' +
+            '<div style="color:var(--red);font-weight:600">' + escHtml(T('cov_drawer_uncovered')) + '</div>' +
             '<div class="cov-list">' + cov.uncovered.map(f =>
               escHtml((f.repo ? f.repo + ':' : '') + f.path + ' (+' + f.added + '/-' + f.deleted + ')')
             ).join('<br>') + '</div>'
           );
         }} else {{
-          blocks.push('<div style="color:var(--green);font-weight:600">✓ 确定性校验通过：git diff 全部 ' + cov.total + ' 个改动文件均已归属到图上节点或静音样板桶，无遗漏。</div>');
+          blocks.push('<div style="color:var(--green);font-weight:600">' + escHtml(T('cov_drawer_ok_prefix')) + cov.total + escHtml(T('cov_drawer_ok_suffix')) + '</div>');
         }}
         if (cov.muted_groups && cov.muted_groups.length > 0) {{
           cov.muted_groups.forEach(g => {{
             blocks.push(
-              '<div><strong>静音样板桶 · ' + escHtml(g.group) + '</strong></div>' +
+              '<div><strong>' + escHtml(T('cov_drawer_muted')) + escHtml(g.group) + '</strong></div>' +
               '<div class="cov-list">' + g.files.map(f => escHtml(f.path)).join(' · ') + '</div>'
             );
           }});
@@ -2957,10 +3282,10 @@ def render_html(
       }});
       svg.setAttribute('data-focus-active', 'true');
       if (btnClearFocus) btnClearFocus.classList.add('show');
-      document.getElementById('inspTitle').textContent = '泳道层聚焦 · ' + labelText;
-      document.getElementById('inspTag').textContent = '本层 ' + layerNodes.size + ' 个节点 · 关联 ' + relatedNodes.size + ' 个模块';
+      document.getElementById('inspTitle').textContent = T('focus_lane_title') + labelText;
+      document.getElementById('inspTag').textContent = T('focus_lane_tag_a') + layerNodes.size + T('focus_lane_tag_b') + relatedNodes.size + T('focus_lane_tag_c');
       document.getElementById('inspRight').textContent = '';
-      document.getElementById('inspDesc').textContent = '已高亮该架构层的全部模块及其直接上下游连线；再次点击该层标头或点击空白处恢复全貌。';
+      document.getElementById('inspDesc').textContent = T('focus_lane_desc');
       document.getElementById('inspContract').classList.remove('show');
       document.getElementById('inspSchema').innerHTML = '';
       document.getElementById('inspFiles').innerHTML = '';
@@ -3016,10 +3341,10 @@ def render_html(
         svg.querySelectorAll('.arch-edge, .edge-label').forEach(el => {{
           el.classList.remove('prd-match');
         }});
-        document.getElementById('inspTitle').textContent = '仓库筛选 · ' + targetRepo;
-        document.getElementById('inspTag').textContent = '涉及 ' + matchedCount + ' 个模块节点';
+        document.getElementById('inspTitle').textContent = T('repo_filter_title') + targetRepo;
+        document.getElementById('inspTag').textContent = T('repo_filter_tag_a') + matchedCount + T('repo_filter_tag_b');
         document.getElementById('inspRight').textContent = '';
-        document.getElementById('inspDesc').textContent = '高亮显示归属于仓库 ' + targetRepo + ' 的全部改动模块；点击「全仓」恢复全貌。';
+        document.getElementById('inspDesc').textContent = T('repo_filter_desc_a') + targetRepo + T('repo_filter_desc_b');
         document.getElementById('inspContract').classList.remove('show');
         document.getElementById('inspSchema').innerHTML = '';
         document.getElementById('inspFiles').innerHTML = '';
@@ -3052,9 +3377,9 @@ def render_html(
           el.classList.remove('prd-match');
         }});
         document.getElementById('inspTitle').textContent =
-          '返修版本 · ' + h.version + (h.rework_id ? ' (' + h.rework_id + ')' : '');
-        document.getElementById('inspTag').textContent = h.sha ? 'commit ' + h.sha : '返修记录';
-        document.getElementById('inspRight').textContent = '涉及 ' + targetNodes.size + ' 个模块节点';
+          T('rw_title') + h.version + (h.rework_id ? ' (' + h.rework_id + ')' : '');
+        document.getElementById('inspTag').textContent = h.sha ? 'commit ' + h.sha : T('rw_tag_fallback');
+        document.getElementById('inspRight').textContent = T('repo_filter_tag_a') + targetNodes.size + T('repo_filter_tag_b');
         document.getElementById('inspDesc').textContent = h.summary || '';
         document.getElementById('inspContract').classList.remove('show');
         document.getElementById('inspSchema').innerHTML = '';
@@ -3087,12 +3412,12 @@ def render_html(
         svg.setAttribute('data-prd-active', matchedNodes > 0 ? 'true' : 'false');
         const info = DATA.prds[prd];
         if (info) {{
-          const stLabel = info.status === 'pass' ? '🟢 已对齐' : info.status === 'warn' ? '🟡 需留意' : '🔴 缺口';
-          document.getElementById('inspTitle').textContent = 'PRD 条目 · ' + info.label;
+          const stLabel = info.status === 'pass' ? T('prd_pass') : info.status === 'warn' ? T('prd_warn') : T('prd_gap');
+          document.getElementById('inspTitle').textContent = T('prd_item_title') + info.label;
           document.getElementById('inspTag').textContent = stLabel;
           document.getElementById('inspRight').textContent = info.verify || '';
           document.getElementById('inspDesc').textContent =
-            '要求：' + info.requirement + '  →  实现：' + info.actual;
+            T('prd_req_prefix') + info.requirement + T('prd_actual_sep') + info.actual;
           document.getElementById('inspContract').classList.remove('show');
           document.getElementById('inspSchema').innerHTML = '';
           document.getElementById('inspFiles').innerHTML = '';
@@ -3118,7 +3443,7 @@ def render_html(
         document.getElementById('inspDesc').textContent = info.summary || '';
         const contractEl = document.getElementById('inspContract');
         if (info.contract) {{
-          contractEl.textContent = '表契约 · ' + info.contract;
+          contractEl.textContent = T('contract_prefix') + info.contract;
           contractEl.classList.add('show');
         }} else {{
           contractEl.classList.remove('show');
@@ -3140,7 +3465,7 @@ def render_html(
             const rIdx = (DATA.repos && f.repo && DATA.repos[f.repo] !== undefined) ? DATA.repos[f.repo] : 0;
             const repoTag = f.repo ? '<span class="frepo" style="color:var(--repo-' + rIdx + ')">' + escHtml(f.repo) + '</span>' : '';
             const stat = f.added !== null ? '<span class="fstat">+' + f.added + '/-' + f.deleted + '</span>' : '';
-            const rwDot = f.in_latest_rework ? '<span style="color:var(--amber)">●本轮</span>' : '';
+            const rwDot = f.in_latest_rework ? '<span style="color:var(--amber)">' + escHtml(T('latest_rework_dot')) + '</span>' : '';
             if (f.gitlab_url) {{
               return '<a class="file-chip" href="' + escHtml(f.gitlab_url) + '" target="_blank" rel="noopener">' +
                      repoTag + rwDot + escHtml(shortName) + stat + ' ↗</a>';
@@ -3166,25 +3491,44 @@ def render_mr_handoff_markdown(
     spec: dict[str, Any],
     coverage: dict[str, Any],
     revision: dict[str, Any] | None = None,
+    lang: str = "auto",
 ) -> str:
-    """Generate a concise GitLab MR handoff summary (cleared items vs. focus points)."""
+    """Generate a concise GitLab MR / GitHub PR handoff summary (bilingual ZH / EN)."""
+    eff_lang = detect_lang(spec, lang)
+    is_en = eff_lang == "en"
     rev = revision or resolve_revision(spec, coverage)
     rev_tag = f"[{rev['label']}]" + (f" (`{rev['head_ref']}`)" if rev["head_ref"] else "")
-    lines = [
-        f"## 架构级审阅交接 {rev_tag}：{spec.get('prd_id', '')}（{spec.get('title', '')}）",
-        "",
-    ]
+    if is_en:
+        lines = [
+            f"## Architecture Review Handoff {rev_tag}: {spec.get('prd_id', '')} ({spec.get('title', '')})",
+            "",
+        ]
+    else:
+        lines = [
+            f"## 架构级审阅交接 {rev_tag}：{spec.get('prd_id', '')}（{spec.get('title', '')}）",
+            "",
+        ]
     if rev["summary"]:
-        prev_hint = f"（相对 `{rev['prev_ref']}`）" if rev["prev_ref"] else ""
-        lines.append(f"- **本版返修说明{prev_hint}**：{rev['summary']}")
+        if is_en:
+            prev_hint = f" (vs `{rev['prev_ref']}`)" if rev["prev_ref"] else ""
+            lines.append(f"- **Revision Notes{prev_hint}**: {rev['summary']}")
+        else:
+            prev_hint = f"（相对 `{rev['prev_ref']}`）" if rev["prev_ref"] else ""
+            lines.append(f"- **本版返修说明{prev_hint}**：{rev['summary']}")
     if coverage["has_diff_summary"]:
         cov_icon = "✅" if coverage["ok"] else "⚠️"
-        lines.append(
-            f"- **变更覆盖**：{cov_icon} `{coverage['covered_files']}/{coverage['total_files']}` 文件已映射"
-            f"（`+{coverage['insertions']} / -{coverage['deletions']}` 行）"
-        )
+        if is_en:
+            lines.append(
+                f"- **File Coverage**: {cov_icon} `{coverage['covered_files']}/{coverage['total_files']}` files mapped"
+                f" (`+{coverage['insertions']} / -{coverage['deletions']}` lines)"
+            )
+        else:
+            lines.append(
+                f"- **变更覆盖**：{cov_icon} `{coverage['covered_files']}/{coverage['total_files']}` 文件已映射"
+                f"（`+{coverage['insertions']} / -{coverage['deletions']}` 行）"
+            )
     if spec.get("pre_deploy_alerts"):
-        lines.append("- **上线前置红灯**：")
+        lines.append("- **Pre-Deploy Alerts**:" if is_en else "- **上线前置红灯**：")
         for a in spec["pre_deploy_alerts"]:
             lines.append(f"  - `[{a.get('level', 'ALERT').upper()}]` {a.get('text', '')}")
 
@@ -3194,7 +3538,9 @@ def render_mr_handoff_markdown(
     platform_label = "GitHub" if hosts == ["github"] else ("GitHub / GitLab" if len(hosts) > 1 else "GitLab")
     if focus_nodes or risk_edges:
         lines.append("")
-        lines.append(f"### 需在 {platform_label} 专注核对")
+        lines.append(
+            f"### Focus Review Points on {platform_label}" if is_en else f"### 需在 {platform_label} 专注核对"
+        )
         for n in focus_nodes[:5]:
             efiles = coverage["enriched_node_files"].get(n["id"], [])
             links = []
@@ -3204,34 +3550,48 @@ def render_mr_handoff_markdown(
                 else:
                     links.append(f"`{f['path']}`")
             link_str = " / ".join(links) if links else f"`{n.get('line_hint', '')}`"
-            lines.append(f"- **{n.get('name')}**（`{n.get('state')}`）：{n.get('summary', '')} → {link_str}")
+            if is_en:
+                lines.append(f"- **{n.get('name')}** (`{n.get('state')}`): {n.get('summary', '')} → {link_str}")
+            else:
+                lines.append(f"- **{n.get('name')}**（`{n.get('state')}`）：{n.get('summary', '')} → {link_str}")
         for e in risk_edges:
             if e.get("label"):
-                lines.append(f"- **风险连线**：`{e['from']} → {e['to']}`（{e['label']}）")
+                if is_en:
+                    lines.append(f"- **Risk Edge**: `{e['from']} → {e['to']}` ({e['label']})")
+                else:
+                    lines.append(f"- **风险连线**：`{e['from']} → {e['to']}`（{e['label']}）")
 
     prd_items = spec.get("prd_items", [])
     if prd_items:
         lines.append("")
-        lines.append("### PRD 条目状态")
+        lines.append("### PRD Verification Status" if is_en else "### PRD 条目状态")
         for p in prd_items:
             icon = "🟢" if p.get("status") == "pass" else ("🟡" if p.get("status") == "warn" else "🔴")
-            lines.append(f"- {icon} **{p.get('label')}**：{p.get('actual', '')}（{p.get('verify', '')}）")
+            if is_en:
+                lines.append(f"- {icon} **{p.get('label')}**: {p.get('actual', '')} ({p.get('verify', '')})")
+            else:
+                lines.append(f"- {icon} **{p.get('label')}**：{p.get('actual', '')}（{p.get('verify', '')}）")
 
     unmapped_hints = coverage.get("unmapped_edge_hints") or []
     if unmapped_hints:
         lines.append("")
-        lines.append("### 静态依赖线索提示（未画连线的跨节点引用）")
+        lines.append(
+            "### Static Dependency Hints (Unmapped Cross-Node Refs)"
+            if is_en
+            else "### 静态依赖线索提示（未画连线的跨节点引用）"
+        )
         for uh in unmapped_hints[:8]:
-            ev = f"（`{uh['evidence']}`）" if uh.get("evidence") else ""
+            ev = (f" (`{uh['evidence']}`)" if is_en else f"（`{uh['evidence']}`）") if uh.get("evidence") else ""
             lines.append(f"- `{uh['from_node']}` → `{uh['to_node']}` [{uh.get('kind', 'import')}]{ev}")
 
     if rev["history"]:
         lines.append("")
-        lines.append("### 返修版本历史")
+        lines.append("### Revision History" if is_en else "### 返修版本历史")
         for h in rev["history"]:
             rid = f" ({h['rework_id']})" if h.get("rework_id") else ""
             sha = f" `{h['sha']}`" if h.get("sha") else ""
-            lines.append(f"- **{h.get('version', '')}{rid}**{sha}：{h.get('summary', '')}")
+            sep = ": " if is_en else "："
+            lines.append(f"- **{h.get('version', '')}{rid}**{sha}{sep}{h.get('summary', '')}")
 
     return "\n".join(lines) + "\n"
 
@@ -3261,6 +3621,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", default="", help="Revision version label, e.g. v1, v2, v4 (overrides spec.revision.version)")
     parser.add_argument("--rework-id", default="", help="Optional rework round ID, e.g. RW-001 (overrides spec.revision.rework_id)")
     parser.add_argument(
+        "--lang",
+        default="auto",
+        choices=["auto", "zh", "en"],
+        help="UI language for HTML chrome and PR/MR handoff summary (default: auto-detected from spec)",
+    )
+    parser.add_argument(
+        "--alt-lang-href",
+        default="",
+        help="Optional URL/path to paired translated HTML diagram (turns top-bar language toggle into a direct link)",
+    )
+    parser.add_argument(
+        "--gallery-href",
+        default="",
+        help="Optional URL/path back to a demo gallery index page",
+    )
+    parser.add_argument(
         "--strict-coverage",
         action="store_true",
         help="Exit non-zero if any file in diff-summary.json is not covered by nodes or muted_files",
@@ -3281,9 +3657,17 @@ def main(argv: list[str] | None = None) -> int:
         k, v = item.split("=", 1)
         cli_mr_urls[k.strip()] = v.strip()
 
+    eff_lang = detect_lang(spec, args.lang)
     coverage = reconcile_coverage(spec, diff_summary, cli_mr_urls)
     revision = resolve_revision(spec, coverage, cli_version=args.version, cli_rework_id=args.rework_id)
-    html_out = render_html(spec, coverage, revision=revision)
+    html_out = render_html(
+        spec,
+        coverage,
+        revision=revision,
+        lang=eff_lang,
+        alt_lang_href=args.alt_lang_href,
+        gallery_href=args.gallery_href,
+    )
 
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -3292,10 +3676,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.mr_summary:
         mr_path = Path(args.mr_summary)
         mr_path.parent.mkdir(parents=True, exist_ok=True)
-        mr_path.write_text(render_mr_handoff_markdown(spec, coverage, revision=revision), encoding="utf-8")
+        mr_path.write_text(
+            render_mr_handoff_markdown(spec, coverage, revision=revision, lang=eff_lang),
+            encoding="utf-8",
+        )
 
     status_msg = {
         "output": str(out_path),
+        "lang": eff_lang,
         "version": revision["version"],
         "rework_id": revision["rework_id"],
         "head_ref": revision["head_ref"],
