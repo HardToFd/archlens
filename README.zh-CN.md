@@ -1,10 +1,10 @@
-# PRD Arch Diff (v2.2)
+# ArchLens · 架构透视镜 (v2.2)
 
 [**English**](./README.md) | **简体中文**
 
-[![CI](https://github.com/HardToFd/prd-arch-diff/actions/workflows/ci.yml/badge.svg)](https://github.com/HardToFd/prd-arch-diff/actions/workflows/ci.yml)
-[![在线示例 中文](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E7%A4%BA%E4%BE%8B-18%20%E8%AF%AD%E8%A8%80%20(%E4%B8%AD%E6%96%87)-38bdf8.svg)](https://hardtofd.github.io/prd-arch-diff/index.zh.html)
-[![Live Demos EN](https://img.shields.io/badge/Live%20Demos-18%20Languages%20(EN)-0ea5e9.svg)](https://hardtofd.github.io/prd-arch-diff/)
+[![CI](https://github.com/HardToFd/archlens/actions/workflows/ci.yml/badge.svg)](https://github.com/HardToFd/archlens/actions/workflows/ci.yml)
+[![在线示例 中文](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E7%A4%BA%E4%BE%8B-18%20%E8%AF%AD%E8%A8%80%20(%E4%B8%AD%E6%96%87)-38bdf8.svg)](https://hardtofd.github.io/archlens/index.zh.html)
+[![Live Demos EN](https://img.shields.io/badge/Live%20Demos-18%20Languages%20(EN)-0ea5e9.svg)](https://hardtofd.github.io/archlens/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Python 3.9+ stdlib](https://img.shields.io/badge/Python-3.9%2B%20stdlib%20only-3776AB.svg)](./scripts/extract_diff_summary.py)
 
@@ -14,7 +14,7 @@
 
 ---
 
-## 为什么需要 `prd-arch-diff`？
+## 为什么需要 `archlens`？
 
 当 AI 一次性产出跨多文件甚至跨多仓库的改动时，人类审阅者真正的痛点往往不是单行语法，而是**系统级核验**：
 - *架构图有没有漏画某个被改到的文件？* → **`--strict-coverage`** 与真实 `git diff` 做 100% 确定性对账，只要有任意文件未被节点或静音样板桶覆盖，直接以退出码 `2` 阻断。
@@ -38,28 +38,28 @@
 
 ## 全编程语言在线交互式 HTML 示例画廊（18 生态 · 中文 & English）
 
-直接浏览完整在线画廊：**[简体中文画廊 ↗](https://hardtofd.github.io/prd-arch-diff/index.zh.html)** | **[English Gallery ↗](https://hardtofd.github.io/prd-arch-diff/)**，或点击下方任意语言的 **中文 / EN** 链接，直接在浏览器打开由真实公开提交生成、100% 通过 `--strict-coverage` 与零视觉碰撞审计的动态架构图（每张图顶部均可一键切换 `🌐 中文 / EN`、`L0–L5` 图层开关、按住看改前，并可点击文件胶囊直跳 GitHub `#diff-<sha256>`）：
+直接浏览完整在线画廊：**[简体中文画廊 ↗](https://hardtofd.github.io/archlens/index.zh.html)** | **[English Gallery ↗](https://hardtofd.github.io/archlens/)**，或点击下方任意语言的 **中文 / EN** 链接，直接在浏览器打开由真实公开提交生成、100% 通过 `--strict-coverage` 与零视觉碰撞审计的动态架构图（每张图顶部均可一键切换 `🌐 中文 / EN`、`L0–L5` 图层开关、按住看改前，并可点击文件胶囊直跳 GitHub `#diff-<sha256>`）：
 
 | 编程语言生态 | 真实开源仓库 | 真实提交 / PR | 已做好交互式 HTML 图（中文 / EN） | 布局 / 覆盖率 |
 | :--- | :--- | :--- | :--- | :--- |
-| **Rust + TS + Python** | [`openai/codex`](https://github.com/openai/codex) | [`58c431d`](https://github.com/openai/codex/commit/58c431d48970ad6c3cbfba8098be01933634bbf7) ([PR #68467](https://github.com/openai/codex/pull/68467)) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/rust-codex.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/rust-codex.html) | `layered` · `20/20` ✓ |
-| **Go + TSX + CUE** | [`grafana/grafana`](https://github.com/grafana/grafana) | [`7d3e4e7`](https://github.com/grafana/grafana/commit/7d3e4e7de3f0782eafb2be82f3abea6e52509684) ([PR #138956](https://github.com/grafana/grafana/pull/138956)) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/go-grafana.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/go-grafana.html) | `layered` · `30/30` ✓ |
-| **Java + Scala + JSON** | [`apache/kafka`](https://github.com/apache/kafka) | [`bcf27bd`](https://github.com/apache/kafka/commit/bcf27bde7e98d9d79a7dcf0439ce6b31ce89481a) ([PR #24531](https://github.com/apache/kafka/pull/24531)) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/java-kafka.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/java-kafka.html) | `layered` · `27/27` ✓ |
-| **Python** | [`apache/airflow`](https://github.com/apache/airflow) | [`76594a1`](https://github.com/apache/airflow/commit/76594a13f27bca10b1a74dc08b829419f7563847) (#78210) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/python-airflow.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/python-airflow.html) | `layered` · `4/4` ✓ |
-| **TypeScript / JS** | [`microsoft/TypeScript`](https://github.com/microsoft/TypeScript) | [`f191c11`](https://github.com/microsoft/TypeScript/commit/f191c11d34751f5e5a78d11a2e4a7fbc76265e51) (#65977) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/typescript-ts.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/typescript-ts.html) | `pipeline` · `7/7` ✓ |
-| **C++** | [`duckdb/duckdb`](https://github.com/duckdb/duckdb) | [`91843ab`](https://github.com/duckdb/duckdb/commit/91843abe6b86244aefe63c4820602215a456c309) (#30462) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/cpp-duckdb.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/cpp-duckdb.html) | `layered` · `4/4` ✓ |
-| **C** | [`redis/redis`](https://github.com/redis/redis) | [`6231fc2`](https://github.com/redis/redis/commit/6231fc2f6665a2218cda3b8d42ec0c80f4236343) (#16399) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/c-redis.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/c-redis.html) | `layered` · `7/7` ✓ |
-| **C# / .NET** | [`dotnet/aspnetcore`](https://github.com/dotnet/aspnetcore) | [`1244a9f`](https://github.com/dotnet/aspnetcore/commit/1244a9feb3d2ca23f37646e9a7c019c14a8893ac) (#70081) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/csharp-aspnetcore.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/csharp-aspnetcore.html) | `layered` · `5/5` ✓ |
-| **PHP** | [`laravel/framework`](https://github.com/laravel/framework) | [`14ff938`](https://github.com/laravel/framework/commit/14ff93840fd4352f90bcab2a5601c797b82de233) (#62954) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/php-laravel.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/php-laravel.html) | `layered` · `3/3` ✓ |
-| **Kotlin** | [`ktorio/ktor`](https://github.com/ktorio/ktor) | [`e1b99b9`](https://github.com/ktorio/ktor/commit/e1b99b97f972d7fb087852cf41917ccd34bd40fe) (#6045) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/kotlin-ktor.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/kotlin-ktor.html) | `layered` · `20/20` ✓ |
-| **Ruby** | [`rails/rails`](https://github.com/rails/rails) | [`95057c8`](https://github.com/rails/rails/commit/95057c8d82c23e6bd0b7afc82227531d5f9e7f91) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/ruby-rails.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/ruby-rails.html) | `layered` · `5/5` ✓ |
-| **Swift** | [`vapor/vapor`](https://github.com/vapor/vapor) | [`0740c65`](https://github.com/vapor/vapor/commit/0740c65b45c0dd9db20286e252d59359e4d20059) (#3590) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/swift-vapor.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/swift-vapor.html) | `layered`（增删改齐全）· `24/24` ✓ |
-| **Dart / Flutter** | [`flutter/flutter`](https://github.com/flutter/flutter) | [`654165b`](https://github.com/flutter/flutter/commit/654165be994f484c58e07bf3636763ec0b4bbb57) (#194173) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/dart-flutter.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/dart-flutter.html) | `layered` · `4/4` ✓ |
-| **Elixir** | [`phoenixframework/phoenix`](https://github.com/phoenixframework/phoenix) | [`296abf4`](https://github.com/phoenixframework/phoenix/commit/296abf422aa71ac9c36605e5af8fa747b421ffc1) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/elixir-phoenix.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/elixir-phoenix.html) | `layered` · `7/7` ✓ |
-| **SQL / 数仓建模** | [`dbt-labs/jaffle-shop`](https://github.com/dbt-labs/jaffle-shop) | [`8285cfc`](https://github.com/dbt-labs/jaffle-shop/commit/8285cfc0972acb823495a61552a8ae356ac9bbe7) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/sql-dbt-lineage.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/sql-dbt-lineage.html) | `pipeline / lineage` · `4/4` ✓ |
-| **Protobuf** | [`envoyproxy/data-plane-api`](https://github.com/envoyproxy/data-plane-api) | [`9750c5b`](https://github.com/envoyproxy/data-plane-api/commit/9750c5b1627a763523a14ba953f02936c51fe22c) (#49757) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/protobuf-envoy.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/protobuf-envoy.html) | `pipeline` · `3/3` ✓ |
-| **Lua** | [`Kong/kong`](https://github.com/Kong/kong) | [`6605dd8`](https://github.com/Kong/kong/commit/6605dd81630d5f239514cf0dcdf77b51b878bd24) (#15046) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/lua-kong.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/lua-kong.html) | `layered` · `11/11` ✓ |
-| **Shell** | [`nvm-sh/nvm`](https://github.com/nvm-sh/nvm) | [`2c3c814`](https://github.com/nvm-sh/nvm/commit/2c3c81460220c3164d991cfcd68f130dc85e25e2) (v0.42.0) | [**中文图 ↗**](https://hardtofd.github.io/prd-arch-diff/demos/shell-nvm.zh.html) · [**EN ↗**](https://hardtofd.github.io/prd-arch-diff/demos/shell-nvm.html) | `pipeline` · `4/4` ✓ |
+| **Rust + TS + Python** | [`openai/codex`](https://github.com/openai/codex) | [`58c431d`](https://github.com/openai/codex/commit/58c431d48970ad6c3cbfba8098be01933634bbf7) ([PR #68467](https://github.com/openai/codex/pull/68467)) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/rust-codex.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/rust-codex.html) | `layered` · `20/20` ✓ |
+| **Go + TSX + CUE** | [`grafana/grafana`](https://github.com/grafana/grafana) | [`7d3e4e7`](https://github.com/grafana/grafana/commit/7d3e4e7de3f0782eafb2be82f3abea6e52509684) ([PR #138956](https://github.com/grafana/grafana/pull/138956)) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/go-grafana.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/go-grafana.html) | `layered` · `30/30` ✓ |
+| **Java + Scala + JSON** | [`apache/kafka`](https://github.com/apache/kafka) | [`bcf27bd`](https://github.com/apache/kafka/commit/bcf27bde7e98d9d79a7dcf0439ce6b31ce89481a) ([PR #24531](https://github.com/apache/kafka/pull/24531)) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/java-kafka.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/java-kafka.html) | `layered` · `27/27` ✓ |
+| **Python** | [`apache/airflow`](https://github.com/apache/airflow) | [`76594a1`](https://github.com/apache/airflow/commit/76594a13f27bca10b1a74dc08b829419f7563847) (#78210) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/python-airflow.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/python-airflow.html) | `layered` · `4/4` ✓ |
+| **TypeScript / JS** | [`microsoft/TypeScript`](https://github.com/microsoft/TypeScript) | [`f191c11`](https://github.com/microsoft/TypeScript/commit/f191c11d34751f5e5a78d11a2e4a7fbc76265e51) (#65977) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/typescript-ts.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/typescript-ts.html) | `pipeline` · `7/7` ✓ |
+| **C++** | [`duckdb/duckdb`](https://github.com/duckdb/duckdb) | [`91843ab`](https://github.com/duckdb/duckdb/commit/91843abe6b86244aefe63c4820602215a456c309) (#30462) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/cpp-duckdb.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/cpp-duckdb.html) | `layered` · `4/4` ✓ |
+| **C** | [`redis/redis`](https://github.com/redis/redis) | [`6231fc2`](https://github.com/redis/redis/commit/6231fc2f6665a2218cda3b8d42ec0c80f4236343) (#16399) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/c-redis.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/c-redis.html) | `layered` · `7/7` ✓ |
+| **C# / .NET** | [`dotnet/aspnetcore`](https://github.com/dotnet/aspnetcore) | [`1244a9f`](https://github.com/dotnet/aspnetcore/commit/1244a9feb3d2ca23f37646e9a7c019c14a8893ac) (#70081) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/csharp-aspnetcore.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/csharp-aspnetcore.html) | `layered` · `5/5` ✓ |
+| **PHP** | [`laravel/framework`](https://github.com/laravel/framework) | [`14ff938`](https://github.com/laravel/framework/commit/14ff93840fd4352f90bcab2a5601c797b82de233) (#62954) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/php-laravel.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/php-laravel.html) | `layered` · `3/3` ✓ |
+| **Kotlin** | [`ktorio/ktor`](https://github.com/ktorio/ktor) | [`e1b99b9`](https://github.com/ktorio/ktor/commit/e1b99b97f972d7fb087852cf41917ccd34bd40fe) (#6045) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/kotlin-ktor.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/kotlin-ktor.html) | `layered` · `20/20` ✓ |
+| **Ruby** | [`rails/rails`](https://github.com/rails/rails) | [`95057c8`](https://github.com/rails/rails/commit/95057c8d82c23e6bd0b7afc82227531d5f9e7f91) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/ruby-rails.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/ruby-rails.html) | `layered` · `5/5` ✓ |
+| **Swift** | [`vapor/vapor`](https://github.com/vapor/vapor) | [`0740c65`](https://github.com/vapor/vapor/commit/0740c65b45c0dd9db20286e252d59359e4d20059) (#3590) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/swift-vapor.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/swift-vapor.html) | `layered`（增删改齐全）· `24/24` ✓ |
+| **Dart / Flutter** | [`flutter/flutter`](https://github.com/flutter/flutter) | [`654165b`](https://github.com/flutter/flutter/commit/654165be994f484c58e07bf3636763ec0b4bbb57) (#194173) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/dart-flutter.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/dart-flutter.html) | `layered` · `4/4` ✓ |
+| **Elixir** | [`phoenixframework/phoenix`](https://github.com/phoenixframework/phoenix) | [`296abf4`](https://github.com/phoenixframework/phoenix/commit/296abf422aa71ac9c36605e5af8fa747b421ffc1) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/elixir-phoenix.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/elixir-phoenix.html) | `layered` · `7/7` ✓ |
+| **SQL / 数仓建模** | [`dbt-labs/jaffle-shop`](https://github.com/dbt-labs/jaffle-shop) | [`8285cfc`](https://github.com/dbt-labs/jaffle-shop/commit/8285cfc0972acb823495a61552a8ae356ac9bbe7) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/sql-dbt-lineage.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/sql-dbt-lineage.html) | `pipeline / lineage` · `4/4` ✓ |
+| **Protobuf** | [`envoyproxy/data-plane-api`](https://github.com/envoyproxy/data-plane-api) | [`9750c5b`](https://github.com/envoyproxy/data-plane-api/commit/9750c5b1627a763523a14ba953f02936c51fe22c) (#49757) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/protobuf-envoy.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/protobuf-envoy.html) | `pipeline` · `3/3` ✓ |
+| **Lua** | [`Kong/kong`](https://github.com/Kong/kong) | [`6605dd8`](https://github.com/Kong/kong/commit/6605dd81630d5f239514cf0dcdf77b51b878bd24) (#15046) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/lua-kong.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/lua-kong.html) | `layered` · `11/11` ✓ |
+| **Shell** | [`nvm-sh/nvm`](https://github.com/nvm-sh/nvm) | [`2c3c814`](https://github.com/nvm-sh/nvm/commit/2c3c81460220c3164d991cfcd68f130dc85e25e2) (v0.42.0) | [**中文图 ↗**](https://hardtofd.github.io/archlens/demos/shell-nvm.zh.html) · [**EN ↗**](https://hardtofd.github.io/archlens/demos/shell-nvm.html) | `pipeline` · `4/4` ✓ |
 
 > **10 秒本地复现任意示例**（无 blob 浅克隆，无需下载完整仓库历史）：
 > ```bash
@@ -73,7 +73,7 @@
 
 **生成场景与统一条件**
 - **实测 PR**：[`grafana/grafana` PR #138956（`7d3e4e7`）](https://github.com/grafana/grafana/commit/7d3e4e7de3f0782eafb2be82f3abea6e52509684) — Go + TSX + CUE，横跨 7 层目录共 **30 个改动文件**（`150.9 KB` 原始 diff 经 `0` token 压缩为 `39.3 KB`；最终离线 HTML `~82–105 KB` 为 `0` token 确定性渲染）。
-- **统一空白工作区标准**：全部 11 组模型均在**独立空白工作区**启动（仅含 `prd-arch-diff/` 与克隆仓，无预提取 JSON 与项目规则），自主完成完整端到端流程：`extract_diff_summary.py` → 读 `spec-schema.md` 与 `diff-summary.json` → 编写 `arch-diff.json` → `render_arch_diff.py --strict-coverage`。**11/11 全员通过 `30/30` 严格覆盖**。
+- **统一空白工作区标准**：全部 11 组模型均在**独立空白工作区**启动（仅含 `archlens/` 与克隆仓，无预提取 JSON 与项目规则），自主完成完整端到端流程：`extract_diff_summary.py` → 读 `spec-schema.md` 与 `diff-summary.json` → 编写 `arch-diff.json` → `render_arch_diff.py --strict-coverage`。**11/11 全员通过 `30/30` 严格覆盖**。
 - **坐标单位**：Token 采用 `k tokens`（`1k = 1,000`），端到端耗时采用 `s`（秒），产物大小采用 `KB`。
 
 ![端到端 Token 消耗构成对比](./docs/assets/benchmark-tokens-zh.svg)
@@ -99,7 +99,7 @@
 ## 目录结构
 
 ```text
-prd-arch-diff/
+archlens/
 ├── LICENSE                          # MIT 开源协议
 ├── README.md                        # 英文主文档、18 语言示例与 CI 指南
 ├── README.zh-CN.md                  # 简体中文文档、18 语言示例与 CI 指南
@@ -108,7 +108,7 @@ prd-arch-diff/
 ├── scripts/
 │   ├── extract_diff_summary.py      # 多仓全语言 Diff 与路径级静态依赖线索提取器
 │   ├── render_arch_diff.py          # 零 CDN 双语（中/英）动态 HTML 与 PR/MR 交接渲染器
-│   └── test_prd_arch_diff.py        # 独立单元测试套件（18 项测试）
+│   └── test_archlens.py        # 独立单元测试套件（18 项测试）
 ├── references/
 │   └── spec-schema.md               # arch-diff.json 与 .archdiff.json 完整字段规范
 ├── examples/
@@ -125,7 +125,7 @@ prd-arch-diff/
 运行单元测试并渲染两个内置示例（支持 `--lang zh`、`--lang en` 或默认 `--lang auto` 自动识别）：
 
 ```bash
-python3 scripts/test_prd_arch_diff.py -v
+python3 scripts/test_archlens.py -v
 python3 scripts/render_arch_diff.py --spec examples/layered-service.json --lang zh -o preview-layered.zh.html --pr-summary preview-layered.zh.md
 python3 scripts/render_arch_diff.py --spec examples/pipeline-lineage.json --lang en -o preview-lineage.html --pr-summary preview-lineage.md
 ```
@@ -157,12 +157,12 @@ python3 scripts/render_arch_diff.py --spec arch-diff.en.json --lang en --alt-lan
 
 ## 安装为 Agent Skill
 
-将 `prd-arch-diff/` 克隆或复制到对应编码代理的技能目录即可生效：
+将 `archlens/` 克隆或复制到对应编码代理的技能目录即可生效：
 
-- **Codex**：`git clone https://github.com/HardToFd/prd-arch-diff.git ~/.codex/skills/prd-arch-diff`
-- **Antigravity（工作区级）**：`git clone https://github.com/HardToFd/prd-arch-diff.git <REPO>/.agents/skills/prd-arch-diff`
-- **Antigravity（全局级）**：`git clone https://github.com/HardToFd/prd-arch-diff.git ~/.gemini/config/skills/prd-arch-diff`
-- **Claude Code**：`git clone https://github.com/HardToFd/prd-arch-diff.git ~/.claude/skills/prd-arch-diff`
+- **Codex**：`git clone https://github.com/HardToFd/archlens.git ~/.codex/skills/archlens`
+- **Antigravity（工作区级）**：`git clone https://github.com/HardToFd/archlens.git <REPO>/.agents/skills/archlens`
+- **Antigravity（全局级）**：`git clone https://github.com/HardToFd/archlens.git ~/.gemini/config/skills/archlens`
+- **Claude Code**：`git clone https://github.com/HardToFd/archlens.git ~/.claude/skills/archlens`
 
 ## 仓库级配置（`.archdiff.json`）
 

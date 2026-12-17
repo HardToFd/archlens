@@ -1,4 +1,4 @@
-name: PRD Arch Diff Review Handoff
+name: ArchLens Review Handoff
 
 on:
   pull_request:
@@ -36,13 +36,13 @@ jobs:
           REPO_NAME: ${{ github.event.repository.name }}
         run: |
           mkdir -p arch-diff-out
-          python3 .agents/skills/prd-arch-diff/scripts/extract_diff_summary.py \
+          python3 .agents/skills/archlens/scripts/extract_diff_summary.py \
             --repo "${REPO_NAME}=.::${BASE_SHA}..${HEAD_SHA}" \
             --pr-url "${REPO_NAME}=${PR_URL}" \
             --host github \
             -o arch-diff-out/diff-summary.json
 
-          python3 .agents/skills/prd-arch-diff/scripts/render_arch_diff.py \
+          python3 .agents/skills/archlens/scripts/render_arch_diff.py \
             --spec .archdiff/arch-diff.json \
             --diff-summary arch-diff-out/diff-summary.json \
             --pr-url "${REPO_NAME}=${PR_URL}" \
@@ -54,7 +54,7 @@ jobs:
         if: steps.spec.outputs.exists == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: prd-arch-diff-pr-${{ github.event.pull_request.number }}
+          name: archlens-pr-${{ github.event.pull_request.number }}
           path: arch-diff-out/arch-diff.html
           retention-days: 14
 
@@ -64,7 +64,7 @@ jobs:
         with:
           script: |
             const fs = require('fs');
-            const marker = '<!-- prd-arch-diff-handoff -->';
+            const marker = '<!-- archlens-handoff -->';
             const body = marker + '\n' + fs.readFileSync('arch-diff-out/pr-handoff.md', 'utf8') +
               '\n> Download the interactive animated HTML diagram from this workflow run\'s **Artifacts** tab.\n';
             const { data: comments } = await github.rest.issues.listComments({

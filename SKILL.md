@@ -1,5 +1,5 @@
 ---
-name: prd-arch-diff
+name: archlens
 description: >-
   Generate 100% offline, zero-dependency animated architecture diff HTML diagrams
   and GitHub PR / GitLab MR review handoffs from single- or multi-repo git diffs.
@@ -13,7 +13,7 @@ metadata:
   runtime: "python3-stdlib"
 ---
 
-# PRD Arch Diff (v2.2 Open-Source Edition)
+# ArchLens (v2.2 Open-Source Edition)
 
 Turn multi-repo `git diff` ranges and requirement checklists into **100% offline, zero-CDN animated architecture diff HTML** (`arch-diff-vN.html`) plus concise **GitHub PR / GitLab MR handoff Markdown** (`pr-handoff-vN.md`), using only the Python 3 standard library.
 
@@ -92,5 +92,5 @@ python3 <SKILL_DIR>/scripts/render_arch_diff.py \
 ## Verification & Self-Test
 
 ```bash
-python3 <SKILL_DIR>/scripts/test_prd_arch_diff.py -v
+python3 <SKILL_DIR>/scripts/test_archlens.py -v
 ```

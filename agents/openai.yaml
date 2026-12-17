@@ -1,4 +1,4 @@
 interface:
-  display_name: "PRD Arch Diff"
+  display_name: "ArchLens"
   short_description: "Offline animated architecture diff HTML & PR/MR handoff generator with 100% file coverage."
-  default_prompt: "Use $prd-arch-diff to extract the multi-repo git diff summary, build arch-diff.json with 100% strict file coverage, and render an offline animated architecture diff HTML and PR/MR handoff summary."
+  default_prompt: "Use $archlens to extract the multi-repo git diff summary, build arch-diff.json with 100% strict file coverage, and render an offline animated architecture diff HTML and PR/MR handoff summary."

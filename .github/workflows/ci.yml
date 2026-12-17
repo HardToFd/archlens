@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Run standalone unit tests (zero dependencies)
-        run: python -B scripts/test_prd_arch_diff.py -v
+        run: python -B scripts/test_archlens.py -v
       - name: Smoke-render built-in examples
         run: |
           python -B scripts/render_arch_diff.py --spec examples/layered-service.json -o preview-layered.html --pr-summary preview-layered.md

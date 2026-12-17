@@ -1,5 +1,5 @@
 # Include or adapt this job in your repository's .gitlab-ci.yml
-prd_arch_diff:
+archlens:
   stage: test
   image: python:3.11-slim
   variables:
@@ -11,13 +11,13 @@ prd_arch_diff:
   script:
     - mkdir -p arch-diff-out
     - |
-      python3 .agents/skills/prd-arch-diff/scripts/extract_diff_summary.py \
+      python3 .agents/skills/archlens/scripts/extract_diff_summary.py \
         --repo "${CI_PROJECT_NAME}=.::${CI_MERGE_REQUEST_DIFF_BASE_SHA}..${CI_COMMIT_SHA}" \
         --mr-url "${CI_PROJECT_NAME}=${CI_PROJECT_URL}/-/merge_requests/${CI_MERGE_REQUEST_IID}" \
         --host gitlab \
         -o arch-diff-out/diff-summary.json
     - |
-      python3 .agents/skills/prd-arch-diff/scripts/render_arch_diff.py \
+      python3 .agents/skills/archlens/scripts/render_arch_diff.py \
         --spec .archdiff/arch-diff.json \
         --diff-summary arch-diff-out/diff-summary.json \
         --mr-url "${CI_PROJECT_NAME}=${CI_PROJECT_URL}/-/merge_requests/${CI_MERGE_REQUEST_IID}" \

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone open-source unit tests for prd-arch-diff extractor and renderer."""
+"""Standalone open-source unit tests for ArchLens extractor and renderer."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import extract_diff_summary as extractor
 import render_arch_diff as renderer
 
 
-class PrdArchDiffOssTests(unittest.TestCase):
+class ArchLensOssTests(unittest.TestCase):
     def test_parse_repo_arg_windows_and_posix(self) -> None:
         self.assertEqual(
             extractor.parse_repo_arg(r"order-api=D:\work\repo::abc..def"),
