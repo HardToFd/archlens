@@ -23,8 +23,7 @@ python3 scripts/extract_diff_summary.py
   - GitHub (`github.com` or `/pull/`): `/compare/<base>...<head>#diff-<sha256(path)>` or `<pr_url>/files#diff-<sha256(path)>`.
   - GitLab (default for non-GitHub hosts): `/compare/<base>...<head>#<sha1(path)>` or `<mr_url>/diffs#<sha1(path)>`.
 - **Categories**: `ddl` (`*.sql`, `migrations/`), `boilerplate` (lockfiles, `*.pb.go`, `*_pb2.py`, `mock_*.go`, `vendor/`, `node_modules/`, `dist/`, plus `.archdiff.json` custom patterns), `deleted`, `added`, `renamed`, `modified`.
-- **Symbols**: Extracts newly added functions, classes, interfaces, structs, traits, enums, records, and SQL tables/views across Go, Python, PHP, TypeScript/JavaScript, Java, Rust, and SQL.
-- **Static dependency hints (`edge_hints[]`)**: Scans changed files for code imports/requires/uses and SQL `FROM/JOIN/INTO/UPDATE` references pointing to other changed files in the diff.
+- **Symbols & Polyglot Hints**: Extracts symbols, per-repo `languages` counts, and path-accurate `edge_hints[]` across Go, Rust, TypeScript/JavaScript, Python, Java/Kotlin/Scala (cross-package + same-package), C/C++ (`#include`), C# (`using` + same-namespace), PHP (PSR-4 `use` + same-namespace), Ruby (`require_relative`/`require`), Swift, Dart (`package:`/relative), Elixir, Protobuf, Lua, Shell, and SQL (`CREATE/ALTER TABLE`, `CREATE VIEW`, `sql_columns`, `FROM/JOIN/INTO`).
 
 ---
 

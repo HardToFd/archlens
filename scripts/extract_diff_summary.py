@@ -28,14 +28,21 @@ COMMON_BOILERPLATE_PATTERNS = (
     re.compile(r"(^|/)MODULE\.bazel\.lock$"),
     re.compile(r"(^|/)gradle\.lockfile$"),
     re.compile(r"(^|/)Gemfile\.lock$"),
+    re.compile(r"(^|/)Package\.resolved$"),
+    re.compile(r"(^|/)Podfile\.lock$"),
+    re.compile(r"(^|/)pubspec\.lock$"),
+    re.compile(r"(^|/)mix\.lock$"),
+    re.compile(r"(^|/)packages\.lock\.json$"),
     re.compile(r"(^|/)flake\.lock$"),
     re.compile(r"(^|/)bun\.lockb?$"),
     re.compile(r"(^|/)poetry\.lock$"),
     re.compile(r"(^|/)uv\.lock$"),
-    re.compile(r"\.pb\.go$"),
-    re.compile(r"_pb2\.py$"),
+    re.compile(r"\.pb\.(?:go|cc|h)$"),
+    re.compile(r"_pb2(?:_grpc)?\.py$"),
     re.compile(r"\.gen\.(?:d\.ts|ts|tsx|js|go)$"),
     re.compile(r"_gen\.(?:go|json|csv|ts)$"),
+    re.compile(r"\.(?:g|freezed)\.dart$"),
+    re.compile(r"\.(?:Designer|g)\.cs$"),
     re.compile(r"\.snap$"),
     re.compile(r"\.zst$"),
     re.compile(r"(^|/)mock_[^/]+\.go$"),
@@ -55,13 +62,26 @@ DDL_PATTERNS = (
 )
 
 SYMBOL_PATTERNS = (
+    # PHP / JS / TS / Lua / Shell functions
     re.compile(r"^\+\s*(?:public|protected|private)?\s*(?:static\s+)?function\s+([A-Za-z_]\w*)\s*\("),
-    re.compile(r"^\+\s*func\s+(?:\([^)]+\)\s*)?([A-Za-z_]\w*)\s*\("),
-    re.compile(r"^\+\s*(?:async\s+)?def\s+([A-Za-z_]\w*)\s*\("),
-    re.compile(r"^\+\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s+([A-Za-z_]\w*)\s*\("),
-    re.compile(r"^\+\s*(?:export\s+)?(?:default\s+)?(?:abstract\s+)?(?:class|interface|trait|type|enum|record)\s+([A-Za-z_]\w*)"),
-    re.compile(r"^\+\s*(?:public|protected|private)\s+(?:static\s+|final\s+|abstract\s+)*(?:class|interface|enum|record)\s+([A-Za-z_]\w*)"),
+    # Go / Swift func
+    re.compile(r"^\+\s*(?:(?:public|internal|private|fileprivate|open|static|override|final|mutating)\s+)*func\s+(?:\([^)]+\)\s*)?([A-Za-z_]\w*)\s*[(<]"),
+    # Python / Ruby / Scala / Elixir def
+    re.compile(r"^\+\s*(?:async\s+)?(?:defp?|defmodule)\s+(?:self\.)?([A-Za-z_][\w\.]*)"),
+    # Kotlin fun
+    re.compile(r"^\+\s*(?:(?:public|internal|private|protected|override|suspend|inline|operator)\s+)*fun\s+(?:<[^>]+>\s*)?(?:[A-Za-z_]\w*\.)?([A-Za-z_]\w*)\s*\("),
+    # JS / TS export function
+    re.compile(r"^\+\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s+([A-Za-z_]\w*)\s*[(<]"),
+    # Multi-language type declarations (TS/JS/Java/C#/Kotlin/Scala/PHP/Ruby/Swift/Dart/C++)
+    re.compile(
+        r"^\+\s*(?:(?:export|default|public|protected|private|internal|fileprivate|open|static|final|abstract|sealed|partial|data|value|case)\s+)*"
+        r"(?:class|interface|trait|type|enum(?:\s+class)?|record|struct|protocol|actor|mixin|extension|module|namespace|object|typedef)\s+([A-Za-z_][\w\.:]*)"
+    ),
+    # Rust pub fn / struct / enum / trait
     re.compile(r"^\+\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(?:fn|struct|enum|trait)\s+([A-Za-z_]\w*)"),
+    # Protobuf message / service / rpc
+    re.compile(r"^\+\s*(?:message|service|rpc)\s+([A-Za-z_]\w*)"),
+    # SQL DDL
     re.compile(r"^\+\s*CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([`\"'\w\.]+)", re.IGNORECASE),
     re.compile(r"^\+\s*CREATE\s+(?:OR\s+REPLACE\s+)?VIEW\s+(?:IF\s+NOT\s+EXISTS\s+)?([`\"'\w\.]+)", re.IGNORECASE),
     re.compile(r"^\+\s*ALTER\s+TABLE\s+([`\"'\w\.]+)", re.IGNORECASE),
@@ -103,13 +123,39 @@ SQL_TABLE_REF_RE = re.compile(
     re.IGNORECASE,
 )
 
-JVM_EXTS = {".java", ".kt", ".scala"}
+JVM_EXTS = {".java", ".kt", ".kts", ".scala"}
 JVM_PACKAGE_RE = re.compile(r"^\s*package\s+([A-Za-z_][A-Za-z0-9_.]*)\s*;?", re.MULTILINE)
 JVM_IMPORT_RE = re.compile(
     r"^\s*import\s+(static\s+)?([A-Za-z_][A-Za-z0-9_.{}\s,*=>]+?)\s*(?:;|$)",
     re.MULTILINE,
 )
 JVM_SRC_ROOT_RE = re.compile(r"(?:^|/)src/(?:main|test|testFixtures)/(?:java|kotlin|scala)/(.+)$")
+
+CPP_EXTS = {".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".hxx", ".mm", ".m"}
+CPP_INCLUDE_RE = re.compile(r'^\s*#\s*include\s*([<"])([^>"]+)[>"]', re.MULTILINE)
+CS_NAMESPACE_RE = re.compile(r"^\s*namespace\s+([A-Za-z_][A-Za-z0-9_.]*)\s*[;{]", re.MULTILINE)
+CS_USING_RE = re.compile(r"^\s*(?:global\s+)?using\s+(?:static\s+)?([A-Za-z_][A-Za-z0-9_.]*)\s*;", re.MULTILINE)
+PHP_NAMESPACE_RE = re.compile(r"^\s*namespace\s+([A-Za-z_][A-Za-z0-9_\\]*)\s*[;{]", re.MULTILINE)
+PHP_USE_RE = re.compile(r"^\s*use\s+([A-Za-z_][A-Za-z0-9_\\{}\s,]+?)\s*;", re.MULTILINE)
+RUBY_REQ_REL_RE = re.compile(r"""^\s*require_relative\s*\(?\s*['"]([^'"]+)['"]""", re.MULTILINE)
+RUBY_REQ_RE = re.compile(r"""^\s*require\s*\(?\s*['"]([^'"]+)['"]""", re.MULTILINE)
+DART_IMPORT_RE = re.compile(r"""^\s*(?:import|export|part)\s+['"]([^'"]+)['"]""", re.MULTILINE)
+SWIFT_IMPORT_RE = re.compile(r"^\s*(?:@testable\s+)?import\s+(?:(?:class|struct|enum|protocol|func|typealias)\s+)?([A-Za-z_]\w*)", re.MULTILINE)
+ELIXIR_USE_RE = re.compile(r"^\s*(?:alias|import|use|require)\s+([A-Za-z_][A-Za-z0-9_.{} \t,]+)", re.MULTILINE)
+PROTO_IMPORT_RE = re.compile(r'^\s*import\s+(?:public\s+|weak\s+)?"([^"]+)"\s*;', re.MULTILINE)
+LUA_REQ_RE = re.compile(r"""require\s*\(?\s*['"]([^'"]+)['"]""")
+SHELL_SOURCE_RE = re.compile(r"""^\s*(?:source|\.)\s+['"]?([^\s'"]+)['"]?""", re.MULTILINE)
+
+EXT_TO_LANGUAGE = {
+    ".go": "go", ".rs": "rust", ".ts": "typescript", ".tsx": "typescript",
+    ".js": "javascript", ".jsx": "javascript", ".mjs": "javascript", ".cjs": "javascript",
+    ".py": "python", ".java": "java", ".kt": "kotlin", ".kts": "kotlin", ".scala": "scala",
+    ".c": "c", ".h": "c/c++", ".cc": "cpp", ".cpp": "cpp", ".cxx": "cpp",
+    ".hpp": "cpp", ".hh": "cpp", ".hxx": "cpp", ".m": "objc", ".mm": "objcpp",
+    ".cs": "csharp", ".php": "php", ".rb": "ruby", ".swift": "swift", ".dart": "dart",
+    ".ex": "elixir", ".exs": "elixir", ".lua": "lua", ".sh": "shell", ".bash": "shell",
+    ".zsh": "shell", ".sql": "sql", ".proto": "protobuf", ".cue": "cue",
+}
 
 
 def resolve_boilerplate_patterns(
@@ -298,7 +344,7 @@ def extract_symbols_and_hunks(
             ctx = hm.group(2).strip()
             if ctx and len(symbols) < 8:
                 fn_m = re.search(
-                    r"(?:function|func|def|fn|class|interface|struct|enum|trait|impl(?:\s*<[^>]+>)?|type|CREATE\s+(?:OR\s+REPLACE\s+)?(?:TABLE|VIEW))\s+(?:IF\s+NOT\s+EXISTS\s+)?([`\"'A-Za-z_][\w\.`\"']*)",
+                    r"(?:function|func|fun|defp?|defmodule|fn|class|interface|struct|enum|trait|protocol|actor|mixin|extension|module|namespace|object|message|service|rpc|impl(?:\s*<[^>]+>)?|type|CREATE\s+(?:OR\s+REPLACE\s+)?(?:TABLE|VIEW))\s+(?:IF\s+NOT\s+EXISTS\s+)?([`\"'A-Za-z_][\w\.`\"']*)",
                     ctx,
                     re.IGNORECASE,
                 )
@@ -393,7 +439,11 @@ def _posix_normpath(path_str: str) -> str:
 
 def _strip_ext(path_str: str) -> str:
     low = path_str.lower()
-    for ext in (".d.ts", ".tsx", ".ts", ".jsx", ".mjs", ".cjs", ".js", ".py", ".go", ".rs", ".php", ".java", ".kt", ".scala"):
+    for ext in (
+        ".d.ts", ".tsx", ".ts", ".jsx", ".mjs", ".cjs", ".js", ".py", ".go", ".rs", ".php",
+        ".java", ".kts", ".kt", ".scala", ".cpp", ".cxx", ".hpp", ".hxx", ".cc", ".hh", ".c", ".h",
+        ".mm", ".m", ".cs", ".rb", ".swift", ".dart", ".exs", ".ex", ".proto", ".lua", ".bash", ".zsh", ".sh",
+    ):
         if low.endswith(ext):
             return path_str[: -len(ext)]
     return path_str
@@ -443,15 +493,16 @@ def _is_test_path(fpath: str) -> bool:
     return (
         "/tests/" in low
         or "/test/" in low
+        or "/spec/" in low
         or "/testfixtures/" in low
         or "_tests." in low
         or "_test." in low
+        or "_spec." in low
+        or "_unittest." in low
         or ".test." in low
         or ".spec." in low
         or name.startswith("test_")
-        or name.endswith("test.java")
-        or name.endswith("test.scala")
-        or name.endswith("test.kt")
+        or name.endswith(("test.java", "test.scala", "test.kt", "tests.cs", "test.cs", "test.php", "tests.swift", "test.swift"))
     )
 
 
@@ -463,10 +514,14 @@ def extract_dependency_hints(
     stem_index: dict[str, list[str]] = {}
     symbol_index: dict[str, list[str]] = {}
     table_index: dict[str, list[str]] = {}
-    # Exact extensionless path -> list[fkey], Go package dir -> fkeys, JVM package -> non-test (ClassName, fkey)
+    # Exact path indexes (with & without ext), Go pkg dirs, and namespace/module class indexes
+    fullpath_index: dict[str, list[str]] = {}
     noext_index: dict[str, list[str]] = {}
     go_pkg_dirs: dict[str, list[str]] = {}
     jvm_pkg_classes: dict[str, list[tuple[str, str]]] = {}
+    cs_dir_classes: dict[str, list[tuple[str, str]]] = {}
+    php_dir_classes: dict[str, list[tuple[str, str]]] = {}
+    swift_classes: list[tuple[str, str]] = []
     file_entries: list[tuple[str, str, str, str, dict[str, Any]]] = []
 
     for repo in repos_out:
@@ -480,20 +535,28 @@ def extract_dependency_hints(
             fkey = f"{rname}:{fpath}"
             file_entries.append((rname, rpath, hsha, fkey, f))
 
+            fullpath_index.setdefault(fpath.lower(), []).append(fkey)
             noext = _strip_ext(fpath).lower()
             noext_index.setdefault(noext, []).append(fkey)
 
             ext = Path(fpath).suffix.lower()
-            if ext == ".go":
-                pdir = fpath.rsplit("/", 1)[0].lower() if "/" in fpath else ""
-                if pdir:
-                    go_pkg_dirs.setdefault(pdir, []).append(fkey)
+            pdir = fpath.rsplit("/", 1)[0].lower() if "/" in fpath else ""
+            if ext == ".go" and pdir:
+                go_pkg_dirs.setdefault(pdir, []).append(fkey)
 
-            if ext in JVM_EXTS and not _is_test_path(fpath):
-                pkg_name = _jvm_package_from_path(fpath)
-                cls_name = Path(fpath).stem
-                if pkg_name and len(cls_name) >= 8 and cls_name.lower() not in GENERIC_SYMBOLS:
-                    jvm_pkg_classes.setdefault(pkg_name, []).append((cls_name, fkey))
+            cls_name = Path(fpath).stem
+            valid_cls = len(cls_name) >= 7 and cls_name[:1].isupper() and cls_name.lower() not in GENERIC_SYMBOLS
+            if not _is_test_path(fpath):
+                if ext in JVM_EXTS:
+                    pkg_name = _jvm_package_from_path(fpath)
+                    if pkg_name and len(cls_name) >= 8 and cls_name.lower() not in GENERIC_SYMBOLS:
+                        jvm_pkg_classes.setdefault(pkg_name, []).append((cls_name, fkey))
+                elif ext == ".cs" and valid_cls:
+                    cs_dir_classes.setdefault(pdir, []).append((cls_name, fkey))
+                elif ext == ".php" and valid_cls:
+                    php_dir_classes.setdefault(pdir, []).append((cls_name, fkey))
+                elif ext == ".swift" and valid_cls:
+                    swift_classes.append((cls_name, fkey))
 
             stem = Path(fpath).stem.lower()
             if (
@@ -648,7 +711,187 @@ def extract_dependency_hints(
                             return hints
             continue
 
-        # Rust / PHP / other languages: brace-expanded symbol + stem resolution
+        if src_ext in CPP_EXTS:
+            for m in CPP_INCLUDE_RE.finditer(content):
+                delim, raw_inc = m.group(1), m.group(2).strip().replace("\\", "/")
+                inc_low = raw_inc.lower()
+                # Relative resolution first for quoted includes
+                if delim == '"':
+                    resolved = _posix_normpath(f"{src_dir}/{raw_inc}").lower()
+                    for target_key in fullpath_index.get(resolved, []):
+                        if add_hint(src_key, target_key, "include", raw_inc):
+                            return hints
+                # Multi-segment suffix match for project headers (skips stdlib <vector>, <stdio.h>, etc.)
+                if "/" in inc_low:
+                    for fp_low, fkeys in fullpath_index.items():
+                        if fp_low == inc_low or fp_low.endswith("/" + inc_low):
+                            for target_key in fkeys:
+                                if Path(target_key.split(":", 1)[-1]).suffix.lower() in CPP_EXTS:
+                                    if add_hint(src_key, target_key, "include", raw_inc):
+                                        return hints
+                elif delim == '"' and len(Path(inc_low).stem) >= 4:
+                    for fp_low, fkeys in fullpath_index.items():
+                        if fp_low.endswith("/" + inc_low) or fp_low == inc_low:
+                            for target_key in fkeys:
+                                if Path(target_key.split(":", 1)[-1]).suffix.lower() in CPP_EXTS:
+                                    if add_hint(src_key, target_key, "include", raw_inc):
+                                        return hints
+            continue
+
+        if src_ext == ".cs":
+            # 1. `using Foo.Bar;` namespace-matched class references
+            usings = [m.group(1).strip() for m in CS_USING_RE.finditer(content)]
+            for u_ns in usings:
+                ns_slash = u_ns.replace(".", "/").lower()
+                if "/" not in ns_slash:
+                    continue
+                tail_seg = ns_slash.rsplit("/", 1)[-1]
+                for cdir, clist in cs_dir_classes.items():
+                    if cdir.endswith("/" + tail_seg) or cdir == tail_seg or ns_slash in cdir:
+                        for cls_name, target_key in clist:
+                            if target_key != src_key and re.search(rf"\b{re.escape(cls_name)}\b", content):
+                                if add_hint(src_key, target_key, "using_ref", f"{u_ns}.{cls_name}"):
+                                    return hints
+            # 2. Same-directory / same-namespace C# class references
+            for cls_name, target_key in cs_dir_classes.get(src_dir.lower(), []):
+                if target_key != src_key and re.search(rf"\b{re.escape(cls_name)}\b", content):
+                    if add_hint(src_key, target_key, "same_ns_ref", cls_name):
+                        return hints
+            continue
+
+        if src_ext == ".php":
+            # 1. PSR-4 `use App\Services\BillingService;` or grouped `use App\Services\{A, B};`
+            for m in PHP_USE_RE.finditer(content):
+                raw_u = re.sub(r"\s+", " ", m.group(1)).strip()
+                expanded_php: list[str] = []
+                if "{" in raw_u and "}" in raw_u:
+                    prefix = raw_u[: raw_u.find("{")].rstrip("\\ ")
+                    for part in raw_u[raw_u.find("{") + 1 : raw_u.rfind("}")].split(","):
+                        seg = part.strip().split(" as ")[0].strip()
+                        if seg:
+                            expanded_php.append(f"{prefix}\\{seg}" if prefix else seg)
+                else:
+                    expanded_php.append(raw_u.split(" as ")[0].strip())
+                for fqcn in expanded_php:
+                    slash_u = fqcn.replace("\\", "/").lstrip("/").lower()
+                    segs = [s for s in slash_u.split("/") if s]
+                    if len(segs) < 2:
+                        continue
+                    tail2 = "/".join(segs[-2:])
+                    for noext_path, fkeys in noext_index.items():
+                        if noext_path.endswith("/" + tail2) or noext_path == tail2:
+                            for target_key in fkeys:
+                                if target_key.lower().endswith(".php"):
+                                    if add_hint(src_key, target_key, "import", fqcn):
+                                        return hints
+            # 2. Same-directory/namespace PHP class references
+            for cls_name, target_key in php_dir_classes.get(src_dir.lower(), []):
+                if target_key != src_key and re.search(rf"\b{re.escape(cls_name)}\b", content):
+                    if add_hint(src_key, target_key, "same_ns_ref", cls_name):
+                        return hints
+            continue
+
+        if src_ext == ".rb":
+            for m in RUBY_REQ_REL_RE.finditer(content):
+                raw_r = m.group(1).strip()
+                resolved = _posix_normpath(f"{src_dir}/{_strip_ext(raw_r)}").lower()
+                for target_key in noext_index.get(resolved, []):
+                    if target_key.lower().endswith(".rb"):
+                        if add_hint(src_key, target_key, "require", raw_r):
+                            return hints
+            for m in RUBY_REQ_RE.finditer(content):
+                raw_r = _strip_ext(m.group(1).strip()).replace("\\", "/").lower()
+                if "/" not in raw_r:
+                    continue
+                for noext_path, fkeys in noext_index.items():
+                    if noext_path == raw_r or noext_path.endswith("/" + raw_r):
+                        for target_key in fkeys:
+                            if target_key.lower().endswith(".rb"):
+                                if add_hint(src_key, target_key, "require", m.group(1).strip()):
+                                    return hints
+            continue
+
+        if src_ext == ".dart":
+            for m in DART_IMPORT_RE.finditer(content):
+                raw_d = m.group(1).strip()
+                if raw_d.startswith("dart:"):
+                    continue
+                if raw_d.startswith("package:"):
+                    sub = raw_d.split("/", 1)[-1].lower() if "/" in raw_d else ""
+                    if sub:
+                        for fp_low, fkeys in fullpath_index.items():
+                            if fp_low == sub or fp_low.endswith("/" + sub):
+                                for target_key in fkeys:
+                                    if target_key.lower().endswith(".dart"):
+                                        if add_hint(src_key, target_key, "import", raw_d):
+                                            return hints
+                else:
+                    resolved = _posix_normpath(f"{src_dir}/{raw_d}").lower()
+                    for target_key in fullpath_index.get(resolved, []):
+                        if target_key.lower().endswith(".dart"):
+                            if add_hint(src_key, target_key, "import", raw_d):
+                                return hints
+            continue
+
+        if src_ext == ".swift":
+            # Same-module or imported-target Swift type references
+            for cls_name, target_key in swift_classes:
+                if target_key != src_key and re.search(rf"\b{re.escape(cls_name)}\b", content):
+                    if add_hint(src_key, target_key, "swift_ref", cls_name):
+                        return hints
+            continue
+
+        if src_ext in (".ex", ".exs"):
+            for m in ELIXIR_USE_RE.finditer(content):
+                raw_e = m.group(1).strip()
+                for mod in _expand_jvm_imports(raw_e, is_static=False):
+                    # Convert CamelCase Elixir module segments to snake_case file suffix
+                    snake_segs = [re.sub(r"(?<!^)(?=[A-Z])", "_", s).lower() for s in mod.split(".") if s]
+                    if len(snake_segs) < 2:
+                        continue
+                    tail2 = "/".join(snake_segs[-2:])
+                    for noext_path, fkeys in noext_index.items():
+                        if noext_path.endswith("/" + tail2) or noext_path == tail2:
+                            for target_key in fkeys:
+                                if target_key.lower().endswith((".ex", ".exs")):
+                                    if add_hint(src_key, target_key, "alias", mod):
+                                        return hints
+            continue
+
+        if src_ext == ".proto":
+            for m in PROTO_IMPORT_RE.finditer(content):
+                raw_p = m.group(1).strip().replace("\\", "/").lower()
+                for fp_low, fkeys in fullpath_index.items():
+                    if fp_low == raw_p or fp_low.endswith("/" + raw_p):
+                        for target_key in fkeys:
+                            if target_key.lower().endswith(".proto"):
+                                if add_hint(src_key, target_key, "import", m.group(1).strip()):
+                                    return hints
+            continue
+
+        if src_ext == ".lua":
+            for m in LUA_REQ_RE.finditer(content):
+                raw_l = m.group(1).strip()
+                slash_l = raw_l.replace(".", "/").lower()
+                if "/" in slash_l:
+                    for noext_path, fkeys in noext_index.items():
+                        if noext_path == slash_l or noext_path.endswith("/" + slash_l):
+                            for target_key in fkeys:
+                                if target_key.lower().endswith(".lua"):
+                                    if add_hint(src_key, target_key, "require", raw_l):
+                                        return hints
+            continue
+
+        if src_ext in (".sh", ".bash", ".zsh"):
+            for m in SHELL_SOURCE_RE.finditer(content):
+                raw_s = m.group(1).strip()
+                resolved = _posix_normpath(f"{src_dir}/{raw_s}").lower()
+                for target_key in fullpath_index.get(resolved, []):
+                    if add_hint(src_key, target_key, "source", raw_s):
+                        return hints
+            continue
+
+        # Rust / other languages: brace-expanded symbol + stem resolution
         for pat in CODE_IMPORT_PATTERNS:
             for m in pat.finditer(content):
                 raw_imp = re.sub(r"\s+", " ", m.group(1)).strip()
@@ -762,6 +1005,7 @@ def extract_repo_summary(
     total_add = 0
     total_del = 0
     category_counts: dict[str, int] = {}
+    language_counts: dict[str, int] = {}
 
     for line in numstat_out.splitlines():
         if not line.strip():
@@ -778,6 +1022,9 @@ def extract_repo_summary(
         git_st = status_map.get(path, "M")
         cat = classify_file(path, git_st, boilerplate_patterns=bp_patterns, ddl_patterns=ddl_patterns)
         category_counts[cat] = category_counts.get(cat, 0) + 1
+        lang = EXT_TO_LANGUAGE.get(Path(path).suffix.lower(), "")
+        if lang:
+            language_counts[lang] = language_counts.get(lang, 0) + 1
 
         symbols, hunk_lines, sql_cols = ([], [], [])
         if cat != "boilerplate":
@@ -831,6 +1078,7 @@ def extract_repo_summary(
         "insertions": total_add,
         "deletions": total_del,
         "category_counts": category_counts,
+        "languages": language_counts,
         "files": files,
     }
 

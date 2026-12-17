@@ -679,6 +679,62 @@ class PrdArchDiffOssTests(unittest.TestCase):
             self.assertIn(("HeadersStoreBuilder.java", "HeadersStoreAdapter.java", "same_pkg_ref"), triples)
             self.assertIn(("HeadersStoreAdapterTest.java", "HeadersStoreAdapter.java", "same_pkg_ref"), triples)
 
+    def test_polyglot_cpp_csharp_php_ruby_swift_dart_elixir_proto_lua_shell(self) -> None:
+        oss_bp = extractor.resolve_boilerplate_patterns(profile="oss")
+        for bp_file in (
+            "Package.resolved", "Podfile.lock", "pubspec.lock", "mix.lock",
+            "packages.lock.json", "lib/models/user.g.dart", "lib/models/user.freezed.dart",
+            "Forms/MainForm.Designer.cs", "proto/order.pb.cc", "proto/order.pb.h",
+        ):
+            self.assertEqual(extractor.classify_file(bp_file, "M", boilerplate_patterns=oss_bp), "boilerplate", bp_file)
+
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            files_content = {
+                "cpp/storage/page_cache.hpp": "class PageCache {};\n",
+                "cpp/storage/engine.cpp": '#include <vector>\n#include "storage/page_cache.hpp"\n',
+                "dotnet/Services/PaymentGateway.cs": "namespace Acme.Services;\npublic class PaymentGateway {}\n",
+                "dotnet/Controllers/OrderController.cs": "using Acme.Services;\npublic class OrderController { PaymentGateway g; }\n",
+                "php/app/Services/BillingService.php": "<?php\nnamespace App\\Services;\nclass BillingService {}\n",
+                "php/app/Http/OrderController.php": "<?php\nuse App\\Services\\BillingService;\nclass OrderController {}\n",
+                "ruby/lib/acme/rate_limiter.rb": "module Acme\n  class RateLimiter; end\nend\n",
+                "ruby/lib/acme/api_client.rb": "require_relative 'rate_limiter'\nclass ApiClient; end\n",
+                "swift/Sources/Core/SessionManager.swift": "public actor SessionManager {}\n",
+                "swift/Sources/App/AuthFlow.swift": "import Core\nclass AuthFlow { let s: SessionManager }\n",
+                "dart/lib/data/cart_repository.dart": "class CartRepository {}\n",
+                "dart/lib/ui/cart_page.dart": "import 'package:shop/data/cart_repository.dart';\nclass CartPage {}\n",
+                "elixir/lib/my_app/billing/invoice.ex": "defmodule MyApp.Billing.Invoice do\nend\n",
+                "elixir/lib/my_app/web/checkout.ex": "defmodule MyApp.Web.Checkout do\n  alias MyApp.Billing.Invoice\nend\n",
+                "proto/common/money.proto": "syntax = \"proto3\";\nmessage Money {}\n",
+                "proto/orders/order.proto": 'import "common/money.proto";\nmessage Order {}\n',
+                "lua/net/retry_policy.lua": "local M = {}\nreturn M\n",
+                "lua/net/http_worker.lua": 'local r = require("net.retry_policy")\n',
+                "scripts/lib/env_check.sh": "check_env() { :; }\n",
+                "scripts/deploy.sh": "source ./lib/env_check.sh\n",
+            }
+            entries = []
+            for rel, body in files_content.items():
+                p = td_path / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(body, encoding="utf-8")
+                entries.append({"repo": "poly", "path": rel, "git_status": "M", "category": "modified", "symbols": []})
+
+            hints = extractor.extract_dependency_hints([{"name": "poly", "repo_path": str(td_path), "files": entries}])
+            pairs = {(h["from"].split("/")[-1], h["to"].split("/")[-1]) for h in hints}
+            for expected in (
+                ("engine.cpp", "page_cache.hpp"),
+                ("OrderController.cs", "PaymentGateway.cs"),
+                ("OrderController.php", "BillingService.php"),
+                ("api_client.rb", "rate_limiter.rb"),
+                ("AuthFlow.swift", "SessionManager.swift"),
+                ("cart_page.dart", "cart_repository.dart"),
+                ("checkout.ex", "invoice.ex"),
+                ("order.proto", "money.proto"),
+                ("http_worker.lua", "retry_policy.lua"),
+                ("deploy.sh", "env_check.sh"),
+            ):
+                self.assertIn(expected, pairs, f"Missing polyglot hint: {expected} in {pairs}")
+
 
 if __name__ == "__main__":
     unittest.main()

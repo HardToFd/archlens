@@ -8,12 +8,12 @@ description: >-
   verifying static dependency edge hints, or tracking multi-round review revisions.
 license: MIT
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
   baseline: "oss"
   runtime: "python3-stdlib"
 ---
 
-# PRD Arch Diff (v2.1 Open-Source Edition)
+# PRD Arch Diff (v2.2 Open-Source Edition)
 
 Turn multi-repo `git diff` ranges and requirement checklists into **100% offline, zero-CDN animated architecture diff HTML** (`arch-diff-vN.html`) plus concise **GitHub PR / GitLab MR handoff Markdown** (`pr-handoff-vN.md`), using only the Python 3 standard library.
 
@@ -49,7 +49,7 @@ Key options:
 - **GitHub & GitLab auto-detection**: Reads `git remote get-url origin` and automatically generates GitHub `/compare/<base>...<head>#diff-<sha256>` or GitLab `/compare/<base>...<head>#<sha1>` links. Pass `--pr-url NAME=<URL>` (or `--mr-url`) for direct PR `/files#diff-<sha256>` or MR `/diffs#<sha1>` anchors, or `--host github|gitlab` to override.
 - **External config (`.archdiff.json`)**: Auto-loaded from the repository root (or passed via `--config`) to declare project-specific `boilerplate_patterns`, `ddl_patterns`, and `host`. See [examples/archdiff.config.example.json](./examples/archdiff.config.example.json).
 - **Review iterations**: Pass `--prev-summary <prev-diff-summary.json>` (or `--prev-ref NAME=PREV_SHA`) to tag newly modified files with `in_latest_rework: true`.
-- **Static dependency hints**: Automatically scans changed code imports and SQL `FROM/JOIN/INTO` references to emit `edge_hints[]` (disable with `--no-edge-hints`).
+- **Static dependency hints (polyglot)**: Automatically scans changed files across Go, Rust, TS/JS, Python, Java/Kotlin/Scala, C/C++, C#, PHP, Ruby, Swift, Dart, Elixir, Protobuf, Lua, Shell, and SQL to emit `edge_hints[]` and per-repo `languages` counts (disable with `--no-edge-hints`).
 
 ### Step 2: Author Compact `arch-diff.json`
 
