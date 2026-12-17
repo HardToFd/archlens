@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-label="Token 消耗构成对比（11 模型 · 统一空白工作区端到端实测）">
+<defs>
+  <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1120"/><stop offset="100%" stop-color="#111827"/></linearGradient>
+  <style>
+    .f { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+</defs>
+<rect x="0" y="0" width="1120" height="560" rx="14" fill="url(#bg1)" stroke="#1f2937" stroke-width="1.4"/>
+<text x="28" y="38" class="f" font-size="19" font-weight="700" fill="#f8fafc">Token 消耗构成对比（11 模型 · 统一空白工作区端到端实测）</text>
+<text x="28" y="60" class="f" font-size="12.5" fill="#94a3b8">样本：grafana/grafana PR #138956（30 文件，150.9 KB diff → 39.3 KB） · 全部 11 组均 30/30 通过</text>
+<rect x="28" y="76" width="12" height="12" rx="3" fill="#38bdf8"/>
+<text x="45" y="86" class="f" font-size="12" fill="#cbd5e1">新增输入 (Uncached)</text>
+<rect x="235" y="76" width="12" height="12" rx="3" fill="#a78bfa"/>
+<text x="252" y="86" class="f" font-size="12" fill="#cbd5e1">缓存命中 (Cache Read)</text>
+<rect x="464" y="76" width="12" height="12" rx="3" fill="#34d399"/>
+<text x="481" y="86" class="f" font-size="12" fill="#cbd5e1">输出含思考 (Output)</text>
+<line x1="176.0" y1="114.0" x2="176.0" y2="492.0" stroke="#475569" stroke-width="1"/>
+<text x="176.0" y="510.0" text-anchor="middle" class="m" font-size="11" fill="#94a3b8">0k</text>
+<line x1="247.1" y1="114.0" x2="247.1" y2="492.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="247.1" y="510.0" text-anchor="middle" class="m" font-size="11" fill="#94a3b8">50k</text>
+<line x1="318.2" y1="114.0" x2="318.2" y2="492.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="318.2" y="510.0" text-anchor="middle" class="m" font-size="11" fill="#94a3b8">100k</text>
+<line x1="389.3" y1="114.0" x2="389.3" y2="492.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="389.3" y="510.0" text-anchor="middle" class="m" font-size="11" fill="#94a3b8">150k</text>
+<line x1="460.4" y1="114.0" x2="460.4" y2="492.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="460.4" y="510.0" text-anchor="middle" class="m" font-size="11" fill="#94a3b8">200k</text>
+<line x1="531.6" y1="114.0" x2="531.6" y2="492.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="531.6" y="510.0" text-anchor="middle" class="m" font-size="11" fill="#94a3b8">250k</text>
+<line x1="602.7" y1="114.0" x2="602.7" y2="492.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="602.7" y="510.0" text-anchor="middle" class="m" font-size="11" fill="#94a3b8">300k</text>
+<line x1="673.8" y1="114.0" x2="673.8" y2="492.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="673.8" y="510.0" text-anchor="middle" class="m" font-size="11" fill="#94a3b8">350k</text>
+<line x1="744.9" y1="114.0" x2="744.9" y2="492.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="744.9" y="510.0" text-anchor="middle" class="m" font-size="11" fill="#94a3b8">400k</text>
+<line x1="816.0" y1="114.0" x2="816.0" y2="492.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="816.0" y="510.0" text-anchor="middle" class="m" font-size="11" fill="#94a3b8">450k</text>
+<rect x="818.0" y="114.0" width="16" height="378.0" fill="#0d1526"/>
+<line x1="822.0" y1="498.0" x2="828.0" y2="486.0" stroke="#64748b" stroke-width="1.4"/>
+<line x1="827.0" y1="498.0" x2="833.0" y2="486.0" stroke="#64748b" stroke-width="1.4"/>
+<line x1="920.4" y1="114.0" x2="920.4" y2="492.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="920.4" y="510.0" text-anchor="middle" class="m" font-size="11" fill="#94a3b8">1,200k</text>
+<line x1="176.0" y1="492.0" x2="816.0" y2="492.0" stroke="#64748b" stroke-width="1.3"/>
+<line x1="836.0" y1="492.0" x2="926.0" y2="492.0" stroke="#64748b" stroke-width="1.3"/>
+<line x1="176.0" y1="114.0" x2="176.0" y2="492.0" stroke="#64748b" stroke-width="1.3"/>
+<text x="551.0" y="534.0" text-anchor="middle" class="f" font-size="12" fill="#cbd5e1">累计总 Token（单位：k tokens / 千 token；450k 右侧为断轴扩展至 1,250k）</text>
+<text x="22" y="303.0" text-anchor="middle" class="f" font-size="12" fill="#cbd5e1" transform="rotate(-90 22 303.0)">模型</text>
+<text x="164.0" y="135.2" text-anchor="end" class="m" font-size="12" font-weight="600" fill="#e2e8f0">GPT-6.2-Astra</text>
+<rect x="176.0" y="121.2" width="38.5" height="20.0" rx="3" fill="#38bdf8"/>
+<rect x="214.5" y="121.2" width="168.4" height="20.0" fill="#a78bfa"/>
+<rect x="382.9" y="121.2" width="2.5" height="20.0" rx="3" fill="#34d399"/>
+<text x="393.4" y="135.2" class="m" font-size="11" fill="#cbd5e1">147.1k (出 1.6k · 6轮)</text>
+<text x="164.0" y="169.5" text-anchor="end" class="m" font-size="12" font-weight="600" fill="#e2e8f0">GPT-5.6-Luna</text>
+<rect x="176.0" y="155.5" width="30.5" height="20.0" rx="3" fill="#38bdf8"/>
+<rect x="206.5" y="155.5" width="223.7" height="20.0" fill="#a78bfa"/>
+<rect x="430.3" y="155.5" width="4.4" height="20.0" rx="3" fill="#34d399"/>
+<text x="442.7" y="169.5" class="m" font-size="11" fill="#cbd5e1">181.9k (出 3.1k · 11轮)</text>
+<text x="164.0" y="203.9" text-anchor="end" class="m" font-size="12" font-weight="600" fill="#e2e8f0">DeepSeek-Chat</text>
+<rect x="176.0" y="189.9" width="19.1" height="20.0" rx="3" fill="#38bdf8"/>
+<rect x="195.1" y="189.9" width="241.2" height="20.0" fill="#a78bfa"/>
+<rect x="436.3" y="189.9" width="9.5" height="20.0" rx="3" fill="#34d399"/>
+<text x="453.8" y="203.9" class="m" font-size="11" fill="#cbd5e1">189.7k (出 6.7k · 10轮)</text>
+<text x="164.0" y="238.3" text-anchor="end" class="m" font-size="12" font-weight="600" fill="#e2e8f0">GPT-6.3-Astra</text>
+<rect x="176.0" y="224.3" width="30.9" height="20.0" rx="3" fill="#38bdf8"/>
+<rect x="206.9" y="224.3" width="263.9" height="20.0" fill="#a78bfa"/>
+<rect x="470.8" y="224.3" width="3.4" height="20.0" rx="3" fill="#34d399"/>
+<text x="482.3" y="238.3" class="m" font-size="11" fill="#cbd5e1">209.7k (出 2.4k · 11轮)</text>
+<text x="164.0" y="272.6" text-anchor="end" class="m" font-size="12" font-weight="600" fill="#e2e8f0">Gemini Flash</text>
+<rect x="176.0" y="258.6" width="71.5" height="20.0" rx="3" fill="#38bdf8"/>
+<rect x="247.5" y="258.6" width="239.5" height="20.0" fill="#a78bfa"/>
+<rect x="486.9" y="258.6" width="15.2" height="20.0" rx="3" fill="#34d399"/>
+<text x="510.2" y="272.6" class="m" font-size="11" fill="#cbd5e1">229.3k (出 10.7k · 8轮)</text>
+<text x="164.0" y="307.0" text-anchor="end" class="m" font-size="12" font-weight="600" fill="#e2e8f0">GPT-6-Luna</text>
+<rect x="176.0" y="293.0" width="35.2" height="20.0" rx="3" fill="#38bdf8"/>
+<rect x="211.2" y="293.0" width="328.2" height="20.0" fill="#a78bfa"/>
+<rect x="539.4" y="293.0" width="4.0" height="20.0" rx="3" fill="#34d399"/>
+<text x="551.4" y="307.0" class="m" font-size="11" fill="#cbd5e1">258.3k (出 2.8k · 14轮)</text>
+<text x="164.0" y="341.4" text-anchor="end" class="m" font-size="12" font-weight="600" fill="#e2e8f0">Gemini Flash-Lite</text>
+<rect x="176.0" y="327.4" width="81.9" height="20.0" rx="3" fill="#38bdf8"/>
+<rect x="257.9" y="327.4" width="356.3" height="20.0" fill="#a78bfa"/>
+<rect x="614.2" y="327.4" width="11.0" height="20.0" rx="3" fill="#34d399"/>
+<text x="633.2" y="341.4" class="m" font-size="11" fill="#cbd5e1">315.8k (出 7.7k · 16轮)</text>
+<text x="164.0" y="375.7" text-anchor="end" class="m" font-size="12" font-weight="600" fill="#e2e8f0">DeepSeek-V4-Flash</text>
+<rect x="176.0" y="361.7" width="39.9" height="20.0" rx="3" fill="#38bdf8"/>
+<rect x="215.9" y="361.7" width="442.0" height="20.0" fill="#a78bfa"/>
+<rect x="657.9" y="361.7" width="13.3" height="20.0" rx="3" fill="#34d399"/>
+<text x="679.3" y="375.7" class="m" font-size="11" fill="#cbd5e1">348.2k (出 9.4k · 14轮)</text>
+<text x="164.0" y="410.1" text-anchor="end" class="m" font-size="12" font-weight="600" fill="#e2e8f0">MiniMax-M4</text>
+<rect x="176.0" y="396.1" width="44.3" height="20.0" rx="3" fill="#38bdf8"/>
+<rect x="220.3" y="396.1" width="466.4" height="20.0" fill="#a78bfa"/>
+<rect x="686.7" y="396.1" width="8.2" height="20.0" rx="3" fill="#34d399"/>
+<text x="702.9" y="410.1" class="m" font-size="11" fill="#cbd5e1">364.8k (出 5.8k · 14轮)</text>
+<text x="164.0" y="444.5" text-anchor="end" class="m" font-size="12" font-weight="600" fill="#e2e8f0">GPT-6.2-Sol</text>
+<rect x="176.0" y="430.5" width="44.5" height="20.0" rx="3" fill="#38bdf8"/>
+<rect x="220.5" y="430.5" width="520.6" height="20.0" fill="#a78bfa"/>
+<rect x="741.1" y="430.5" width="5.0" height="20.0" rx="3" fill="#34d399"/>
+<text x="754.2" y="444.5" class="m" font-size="11" fill="#cbd5e1">400.9k (出 3.5k · 15轮)</text>
+<text x="164.0" y="478.8" text-anchor="end" class="m" font-size="12" font-weight="600" fill="#e2e8f0">Gemini Pro</text>
+<rect x="176.0" y="464.8" width="68.5" height="20.0" rx="3" fill="#38bdf8"/>
+<rect x="244.5" y="464.8" width="654.3" height="20.0" fill="#a78bfa"/>
+<rect x="898.8" y="464.8" width="22.1" height="20.0" rx="3" fill="#34d399"/>
+<line x1="822.0" y1="486.8" x2="829.0" y2="462.8" stroke="#0b1120" stroke-width="4.5"/>
+<line x1="828.0" y1="486.8" x2="835.0" y2="462.8" stroke="#0b1120" stroke-width="4.5"/>
+<text x="928.9" y="478.8" class="m" font-size="11" fill="#cbd5e1">1205.0k (出 35.8k · 20轮)</text>
+</svg>

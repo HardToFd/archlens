@@ -71,47 +71,28 @@ Browse the full gallery in **[English ↗](https://hardtofd.github.io/prd-arch-d
 
 ## Token Cost & Multi-Model Benchmark
 
-Because `prd-arch-diff` splits work into **deterministic extraction (`0` LLM tokens) → AI `arch-diff.json` authoring → deterministic HTML rendering (`0` LLM tokens)**, token usage stays compact even on large multi-layer PRs.
+**Scenario & Conditions**
+- **Target PR**: [`grafana/grafana` PR #138956 (`7d3e4e7`)](https://github.com/grafana/grafana/commit/7d3e4e7de3f0782eafb2be82f3abea6e52509684) — Go + TSX + CUE, **30 changed files** across 7 directory levels (`150.9 KB` raw diff → `39.3 KB` `diff-summary.json` at `0` LLM tokens; final HTML `~82–105 KB` at `0` LLM tokens).
+- **Unified Clean-Workspace Standard**: Every model ran in an **isolated empty workspace** containing only `prd-arch-diff/` and the cloned repo, autonomously executing the full pipeline: `extract_diff_summary.py` → read `spec-schema.md` & `diff-summary.json` → author `arch-diff.json` → `render_arch_diff.py --strict-coverage`. All **11/11** models passed `30/30` strict coverage.
+- **Units**: `k tokens` (`1k = 1,000` tokens), `s` (end-to-end wall seconds), `KB` (artifact size).
 
-![PRD Arch Diff 11-Model Token Cost & Latency Benchmark](./docs/assets/token-benchmark-en.svg)
+![End-to-End Token Usage Breakdown](./docs/assets/benchmark-tokens-en.svg)
 
-### Benchmark Target & Units
-- **Real Commit**: [`grafana/grafana` PR #138956 (`7d3e4e7`)](https://github.com/grafana/grafana/commit/7d3e4e7de3f0782eafb2be82f3abea6e52509684) — **Go + TSX + CUE**, **30 changed files** across 7 directory levels (`+2,380 / -281` lines, `31` extracted static `edge_hints`, `3` auto-generated `toggles_gen.*` boilerplate files).
-- **Units**: Token axes use **`k tokens`** (`1k = 1,000` tokens, separating Uncached Input, Prompt Cache Read, and Output incl. thinking); Latency axis uses **`s`** (measured seconds); payload sizes use **`KB`**.
-- **Stage 1 Compression (`extract_diff_summary.py`, `0` tokens)**: Raw `git diff` **`150.9 KB` (`3,546` lines)** → structured `diff-summary.json` **`39.3 KB`** (**`-74.0%` input payload reduction**).
-- **Stage 3 Expansion (`render_arch_diff.py`, `0` tokens)**: Model outputs a `~5.7–18.8 KB` JSON spec → deterministically rendered into a **`~88.7–112.3 KB`** interactive animated HTML diagram (**`~6–15×` zero-token expansion**).
+![End-to-End Efficiency Frontier](./docs/assets/benchmark-efficiency-en.svg)
 
-### 1. Single-Shot Spec Authoring (`--no-tools`, `--thinking low`, 1 turn — 8 Models)
-
-All 8 models received the identical prompt (`spec-schema.md` `4.9 KB` + `diff-summary.json` `39.3 KB`) in a clean working directory; outputs were graded deterministically by `render_arch_diff.py --strict-coverage` and our 5-invariant SVG overlap audit:
-
-| Model | Uncached Input | Cache Read | Output (incl. thinking) | Total Tokens | API Latency | `--strict-coverage` (1st pass) | Graph (`Nodes / Edges / Unmapped Hints`) | Visual Overlaps | Rendered HTML |
-| :--- | ---: | ---: | ---: | ---: | ---: | :---: | :---: | :---: | ---: |
-| **GPT-6-Luna** | 19.3k | 0 | **1.6k** | **20.9k** | 31.3s | **30/30 ✓** | `7 / 11 / 2` | **0 ✓** | 98.4 KB |
-| **GPT-6.2-Astra** | 19.4k | 0 | 2.3k | 21.8k | 54.2s | **30/30 ✓** | `9 / 17 / 0` | 2 labels | 104.3 KB |
-| **GPT-5.6-Luna** | 19.3k | 0 | 3.4k | 22.7k | 63.3s | 29/30 ✗ (1 missed)\* | `9 / 14 / 6` | **0 ✓** | 104.4 KB |
-| **MiniMax-M4** | 21.6k | 0.2k | 5.3k | 27.2k | 44.5s | **30/30 ✓** | `8 / 12 / 0` | 1 label | 102.1 KB |
-| **GPT-6.3-Astra** | 22.8k | 0 | 4.4k | 27.2k | 90.7s | **30/30 ✓** | `10 / 18 / 0` | 2 labels | 112.3 KB |
-| **GPT-6.2-Sol** | 24.8k | 0 | 2.8k | 27.6k | 58.7s | **30/30 ✓** | `9 / 13 / 4` | 3 labels | 103.6 KB |
-| **DeepSeek-V4-Flash** | 17.9k | 5.6k | 4.9k | 28.4k | **15.0s** | **30/30 ✓** | `9 / 14 / 6` | **0 ✓** | 104.4 KB |
-| **DeepSeek-Chat** | 23.5k | 0 | 7.6k | 31.2k | 24.0s | **30/30 ✓** | `9 / 16 / 1` | **0 ✓** | 105.4 KB |
-
-*\*`GPT-5.6-Luna` omitted 1 of 30 files (`pkg/services/ngalert/prom/groupwriter/sequences.go`) on its single-shot pass — immediately caught by `--strict-coverage` (exit code `2`) before handoff.*
-
-### 2. Full Agent Skill Loop (Multi-Turn Tool Use: Read Schema + Read Diff + Write Spec + Run `--strict-coverage` — 3 Tiers)
-
-End-to-end autonomous agent execution (reading files via tools, authoring `arch-diff.json`, and executing `render_arch_diff.py --strict-coverage`):
-
-| Model Tier | Turns | Uncached Input | Cache Read | Output (incl. thinking) | Total Tokens | Wall Time | `--strict-coverage` | Graph (`Nodes / Edges / Unmapped Hints`) | Visual Overlaps |
-| :--- | :---: | ---: | ---: | ---: | ---: | ---: | :---: | :---: | :---: |
-| **Gemini (`Flash-Lite` tier)** | 7 | **28.9k** | 75.5k | **3.0k** | **107.4k** | **12.0s** | **30/30 ✓** | `5 / 4 / 3` | **0 ✓** |
-| **Gemini (`Flash` tier)** | 6 | 45.7k | 140.6k | 8.8k | 195.1k | 44.0s | **30/30 ✓** | `8 / 16 / 0` | 1 label |
-| **Gemini (`Pro` tier)** | 6 | 57.6k | 164.5k | 20.7k | 242.9k | 86.0s | **30/30 ✓** | `9 / 16 / 0` | 1 label |
-
-> **Practical takeaways from 11 real model runs**:
-> - **Sweet Spot for routine PRs (`< 35s` & `< 6k` output)**: **`GPT-6-Luna`** (`20.9k` total, `1.6k` output), **`DeepSeek-V4-Flash`** (`15.0s`), and **`Gemini Flash-Lite`** (`12.0s`, `3.0k` output) all hit `30/30` strict coverage and `0` visual overlaps.
-> - **Best architecture-graph fidelity at low token spend**: **`GPT-6.2-Astra`** achieved **`21.8k`** total (`2.3k` output) while mapping **all 31 static `edge_hints` with `0` unmapped hints** (`9` nodes / `17` edges); **`GPT-6.3-Astra`** produced the richest topology (`10` nodes / `18` edges / `0` unmapped hints) at higher latency (`90.7s`).
-> - **Prompt caching dominates multi-turn skill loops**: Across 6–7 tool turns, **72%–75%** of cumulative input tokens hit prompt cache (`75.5k–164.5k` cached vs `28.9k–57.6k` fresh uncached input).
+| Model | Turns | Uncached Input | Cache Read | Output (incl. thinking) | Total Tokens | Wall Time | `--strict-coverage` | Graph (`Nodes / Edges / Unmapped`) | Visual Overlaps | HTML |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: | :---: | :---: | :---: | ---: |
+| **GPT-6.2-Astra** | **6** | 27.1k | 118.4k | **1.6k** | **147.1k** | 84.3s | 30/30 ✓ | `9 / 17 / 0` | 3 labels | 103.7 KB |
+| **GPT-5.6-Luna** | 11 | 21.5k | 157.3k | 3.1k | 181.9k | 89.1s | 30/30 ✓ | `8 / 15 / 0` | **0 ✓** | 101.1 KB |
+| **DeepSeek-Chat** | 10 | **13.4k** | 169.6k | 6.7k | 189.7k | **40.6s** | 30/30 ✓ | `8 / 12 / 0` | **0 ✓** | 101.3 KB |
+| **GPT-6.3-Astra** | 11 | 21.7k | 185.6k | 2.4k | 209.7k | 101.9s | 30/30 ✓ | `9 / 17 / 0` | **0 ✓** | 102.3 KB |
+| **Gemini Flash** | 8 | 50.2k | 168.4k | 10.7k | 229.3k | 60.0s | 30/30 ✓ | `9 / 17 / 0` | **0 ✓** | 105.0 KB |
+| **GPT-6-Luna** | 14 | 24.7k | 230.8k | 2.8k | 258.3k | 85.6s | 30/30 ✓ | `7 / 8 / 6` | **0 ✓** | 93.8 KB |
+| **Gemini Flash-Lite** | 16 | 57.6k | 250.5k | 7.7k | 315.8k | 46.0s | 30/30 ✓ | `5 / 4 / 10` | **0 ✓** | 81.5 KB |
+| **DeepSeek-V4-Flash** | 14 | 28.1k | 310.8k | 9.4k | 348.2k | 70.8s | 30/30 ✓ | `8 / 13 / 0` | **0 ✓** | 102.3 KB |
+| **MiniMax-M4** | 14 | 31.1k | 327.9k | 5.8k | 364.8k | 67.4s | 30/30 ✓ | `8 / 11 / 0` | **0 ✓** | 100.5 KB |
+| **GPT-6.2-Sol** | 15 | 31.3k | 366.1k | 3.5k | 400.9k | 116.8s | 30/30 ✓ | `9 / 17 / 0` | 3 labels | 103.6 KB |
+| **Gemini Pro** | 20 | 110.9k | 1,058.3k | 35.8k | 1,205.0k | 184.0s | 30/30 ✓ | `9 / 14 / 3` | 1 label | 102.9 KB |
 
 ---
 
