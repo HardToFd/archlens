@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[v1 · 95057c8] ActionDispatch Journey 精简路由结构替代缓存膨胀</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    html[data-theme="dark"] {
+      --bg: #0b0d11;
+      --surface: #12151c;
+      --surface-soft: #171b24;
+      --border: #2a303d;
+      --border-soft: #1f2430;
+      --text: #e6ebf2;
+      --muted: #8b95a7;
+      --dot: rgba(255, 255, 255, 0.08);
+      --primary: #58a6ff;
+      --primary-bg: rgba(88, 166, 255, 0.14);
+      --primary-fg: #0b0d11;
+      --green: #3fb950;
+      --green-bg: rgba(63, 185, 80, 0.16);
+      --amber: #e3a23a;
+      --amber-bg: rgba(227, 162, 58, 0.16);
+      --red: #f85149;
+      --red-bg: rgba(248, 81, 73, 0.15);
+      --pill-fg: #0b0d11;
+      --repo-0: #58a6ff;
+      --repo-1: #bc8cff;
+      --repo-2: #39c5cf;
+      --repo-3: #f0883e;
+      --repo-4: #f778ba;
+      --repo-5: #7ee787;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-soft: #f0f3f7;
+      --border: #d0d7de;
+      --border-soft: #e4e8ee;
+      --text: #1f2328;
+      --muted: #656d76;
+      --dot: rgba(31, 35, 40, 0.09);
+      --primary: #0969da;
+      --primary-bg: rgba(9, 105, 218, 0.11);
+      --primary-fg: #ffffff;
+      --green: #1a7f37;
+      --green-bg: rgba(26, 127, 55, 0.12);
+      --amber: #b06c00;
+      --amber-bg: rgba(176, 108, 0, 0.12);
+      --red: #cf222e;
+      --red-bg: rgba(207, 34, 46, 0.12);
+      --pill-fg: #ffffff;
+      --repo-0: #0969da;
+      --repo-1: #8250df;
+      --repo-2: #0d7490;
+      --repo-3: #bc4c00;
+      --repo-4: #bf3989;
+      --repo-5: #1a7f37;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px 20px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1 {
+      margin: 4px 0 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 500;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn.holding {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .cov-badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .cov-ok {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    .cov-err {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: var(--red);
+    }
+    .rev-badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--primary);
+      background: var(--primary-bg);
+      color: var(--primary);
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+    }
+    .rw-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+    }
+    .rw-pill.active {
+      background: var(--primary-bg);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .repo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+    .repo-pill.active {
+      background: var(--primary-bg);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .repo-pill.static { cursor: default; font-weight: 600; }
+    .file-chip .frepo {
+      padding: 0 5px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
+    .seg {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .seg button {
+      padding: 5px 9px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .seg button.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .filter-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+    .pills-label { color: var(--muted); margin-right: 2px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+      font-weight: 500;
+    }
+    .pdot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .stage-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.1px, transparent 1.1px);
+      background-size: 20px 20px;
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--surface);
+      font-size: 12px;
+    }
+
+    .phase-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+    }
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .svg-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding: 16px 18px 14px;
+      cursor: grab;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    .svg-scroll::-webkit-scrollbar { height: 7px; }
+    .svg-scroll::-webkit-scrollbar-track { background: transparent; }
+    .svg-scroll::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+    }
+    .svg-scroll.dragging { cursor: grabbing; }
+    svg#archSvg {
+      width: 1096px;
+      max-width: none;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      user-select: none;
+      transition: width 0.2s ease;
+    }
+    svg#archSvg.fit-mode {
+      width: 100%;
+      min-width: 0;
+    }
+    .zoom-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 6px;
+    }
+    .zoom-bar button {
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+    .zoom-bar button:hover { border-color: var(--primary); }
+
+    .timeline-track {
+      height: 3px;
+      background: var(--border-soft);
+      width: 100%;
+    }
+    .timeline-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    /* Smooth SVG Animations */
+    .arch-node {
+      cursor: pointer;
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .arch-node rect.card-bg {
+      transition: fill 0.45s ease, stroke 0.45s ease, stroke-width 0.35s ease;
+    }
+    .arch-edge {
+      transition: opacity 0.6s ease, stroke 0.45s ease, stroke-width 0.35s ease;
+    }
+    .arch-pill, .edge-label {
+      transition: opacity 0.4s ease;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    .edge-flowing {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 0.9s linear infinite;
+    }
+
+    /* Phase 0: Before */
+    svg[data-phase="before"] .only-after,
+    svg[data-phase="before"] .only-bridge {
+      opacity: 0;
+      pointer-events: none;
+    }
+    svg[data-phase="before"] .node-add {
+      transform: translateY(10px);
+    }
+
+    /* Phase: Removed (red dashed, video-style!) */
+    svg[data-phase="diff-rem"] .only-after,
+    svg[data-phase="diff-rem"] .only-bridge {
+      opacity: 0;
+      pointer-events: none;
+    }
+    svg[data-phase="diff-rem"] .node-rem rect.card-bg {
+      fill: var(--red-bg);
+      stroke: var(--red);
+      stroke-width: 2;
+      stroke-dasharray: 6 4;
+    }
+    svg[data-phase="diff-rem"] .edge-rem {
+      stroke: var(--red) !important;
+      stroke-width: 2.2;
+      stroke-dasharray: 6 4;
+    }
+    svg[data-phase="diff-rem"] .pill-rem { opacity: 1 !important; }
+
+    /* Phase: Modified / DDL */
+    svg[data-phase="diff-mod"] .only-before {
+      opacity: 0;
+      pointer-events: none;
+    }
+    svg[data-phase="diff-mod"] .only-after,
+    svg[data-phase="diff-mod"] .only-bridge {
+      opacity: 0;
+      pointer-events: none;
+    }
+    svg[data-phase="diff-mod"] .node-mod rect.card-bg {
+      fill: var(--amber-bg);
+      stroke: var(--amber);
+      stroke-width: 2;
+      stroke-dasharray: 6 4;
+    }
+    svg[data-phase="diff-mod"] .node-ddl rect.card-bg {
+      fill: var(--red-bg);
+      stroke: var(--red);
+      stroke-width: 2;
+      stroke-dasharray: 6 4;
+    }
+    svg[data-phase="diff-mod"] .edge-mod {
+      stroke: var(--amber) !important;
+      stroke-width: 2.1;
+    }
+    svg[data-phase="diff-mod"] .pill-mod,
+    svg[data-phase="diff-mod"] .pill-ddl { opacity: 1 !important; }
+
+    /* Phase: Added */
+    svg[data-phase="diff-add"] .only-before,
+    svg[data-phase="diff-add"] .only-bridge {
+      opacity: 0;
+      pointer-events: none;
+    }
+    svg[data-phase="diff-add"] .only-after { opacity: 1; }
+    svg[data-phase="diff-add"] .node-add { transform: translateY(0); }
+    svg[data-phase="diff-add"] .node-add rect.card-bg {
+      fill: var(--green-bg);
+      stroke: var(--green);
+      stroke-width: 2;
+    }
+    svg[data-phase="diff-add"] .edge-add {
+      stroke: var(--green) !important;
+      stroke-width: 2.2;
+    }
+    svg[data-phase="diff-add"] .pill-add { opacity: 1 !important; }
+    svg[data-phase="diff-add"] .node-mod rect.card-bg {
+      fill: var(--amber-bg);
+      stroke: var(--amber);
+      stroke-width: 1.5;
+    }
+    svg[data-phase="diff-add"] .node-ddl rect.card-bg {
+      fill: var(--red-bg);
+      stroke: var(--red);
+      stroke-width: 1.8;
+    }
+    svg[data-phase="diff-add"] .node-ddl.only-after .pill-ddl { opacity: 1 !important; }
+
+    /* Phase: After settled */
+    svg[data-phase="after"] .only-before,
+    svg[data-phase="after"] .only-bridge {
+      opacity: 0;
+      pointer-events: none;
+    }
+    svg[data-phase="after"] .only-after { opacity: 1; }
+    svg[data-phase="after"] .node-add { transform: translateY(0); }
+    svg[data-phase="after"] .risk-edge { stroke: var(--amber) !important; }
+    svg[data-phase="after"] .pill-risk { opacity: 1 !important; }
+    svg[data-phase="after"] .pill-ddl { opacity: 0.9 !important; }
+
+    /* Migration Mode: Dual-write (both old & new visible) -> Cutover (red remove + amber switch) */
+    svg[data-anim="migration"][data-phase="diff-add"] .only-before,
+    svg[data-anim="migration"][data-phase="diff-add"] .only-bridge {
+      opacity: 0.78;
+      pointer-events: auto;
+    }
+    svg[data-anim="migration"][data-phase="diff-cutover"] .only-before,
+    svg[data-anim="migration"][data-phase="diff-cutover"] .only-bridge {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    svg[data-anim="migration"][data-phase="diff-cutover"] .only-after { opacity: 1; }
+    svg[data-anim="migration"][data-phase="diff-cutover"] .node-add { transform: translateY(0); }
+    svg[data-anim="migration"][data-phase="diff-cutover"] .node-rem rect.card-bg {
+      fill: var(--red-bg);
+      stroke: var(--red);
+      stroke-width: 2;
+      stroke-dasharray: 6 4;
+    }
+    svg[data-anim="migration"][data-phase="diff-cutover"] .edge-rem {
+      stroke: var(--red) !important;
+      stroke-width: 2.2;
+      stroke-dasharray: 6 4;
+    }
+    svg[data-anim="migration"][data-phase="diff-cutover"] .node-mod rect.card-bg {
+      fill: var(--amber-bg);
+      stroke: var(--amber);
+      stroke-width: 2;
+      stroke-dasharray: 6 4;
+    }
+    svg[data-anim="migration"][data-phase="diff-cutover"] .node-ddl rect.card-bg {
+      fill: var(--red-bg);
+      stroke: var(--red);
+      stroke-width: 2;
+      stroke-dasharray: 6 4;
+    }
+    svg[data-anim="migration"][data-phase="diff-cutover"] .edge-mod,
+    svg[data-anim="migration"][data-phase="diff-cutover"] .risk-edge {
+      stroke: var(--amber) !important;
+      stroke-width: 2.1;
+    }
+    svg[data-anim="migration"][data-phase="diff-cutover"] .pill-rem,
+    svg[data-anim="migration"][data-phase="diff-cutover"] .pill-mod,
+    svg[data-anim="migration"][data-phase="diff-cutover"] .pill-ddl,
+    svg[data-anim="migration"][data-phase="diff-cutover"] .pill-risk { opacity: 1 !important; }
+
+    /* Lineage Mode: Pure Data Warehouse Modeling (DDL -> Lineage & Metric Impact -> Settled) */
+    svg[data-anim="lineage"][data-phase="diff-ddl"] .only-after { opacity: 1; }
+    svg[data-anim="lineage"][data-phase="diff-ddl"] .node-add { transform: translateY(0); }
+    svg[data-anim="lineage"][data-phase="diff-ddl"] .node-add rect.card-bg {
+      fill: var(--green-bg);
+      stroke: var(--green);
+      stroke-width: 2;
+    }
+    svg[data-anim="lineage"][data-phase="diff-ddl"] .node-ddl rect.card-bg,
+    svg[data-anim="lineage"][data-phase="diff-ddl"] .node-rem rect.card-bg {
+      fill: var(--red-bg);
+      stroke: var(--red);
+      stroke-width: 2;
+      stroke-dasharray: 6 4;
+    }
+    svg[data-anim="lineage"][data-phase="diff-ddl"] .edge-add {
+      stroke: var(--green) !important;
+      stroke-width: 2.1;
+    }
+    svg[data-anim="lineage"][data-phase="diff-ddl"] .pill-add,
+    svg[data-anim="lineage"][data-phase="diff-ddl"] .pill-ddl,
+    svg[data-anim="lineage"][data-phase="diff-ddl"] .pill-rem { opacity: 1 !important; }
+
+    svg[data-anim="lineage"][data-phase="diff-impact"] .only-before {
+      opacity: 0;
+      pointer-events: none;
+    }
+    svg[data-anim="lineage"][data-phase="diff-impact"] .only-after { opacity: 1; }
+    svg[data-anim="lineage"][data-phase="diff-impact"] .node-add { transform: translateY(0); }
+    svg[data-anim="lineage"][data-phase="diff-impact"] .node-ddl rect.card-bg {
+      fill: var(--red-bg);
+      stroke: var(--red);
+      stroke-width: 1.5;
+    }
+    svg[data-anim="lineage"][data-phase="diff-impact"] .node-mod rect.card-bg {
+      fill: var(--amber-bg);
+      stroke: var(--amber);
+      stroke-width: 2;
+      stroke-dasharray: 6 4;
+    }
+    svg[data-anim="lineage"][data-phase="diff-impact"] .edge-mod,
+    svg[data-anim="lineage"][data-phase="diff-impact"] .risk-edge {
+      stroke: var(--amber) !important;
+      stroke-width: 2.3;
+    }
+    svg[data-anim="lineage"][data-phase="diff-impact"] .pill-mod,
+    svg[data-anim="lineage"][data-phase="diff-impact"] .pill-ddl,
+    svg[data-anim="lineage"][data-phase="diff-impact"] .pill-risk { opacity: 1 !important; }
+
+    /* Schema Delta & Contract Chips (Data Warehouse Modeling) */
+    .contract-line {
+      display: none;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--primary);
+      background: var(--primary-bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 10px;
+    }
+    .contract-line.show { display: inline-block; }
+    .schema-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .schema-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .schema-chip.op-add {
+      border-color: var(--green);
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .schema-chip.op-del {
+      border-color: var(--red);
+      background: var(--red-bg);
+      color: var(--red);
+    }
+    .schema-chip.op-mod {
+      border-color: var(--amber);
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+    .schema-chip .snote {
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      opacity: 0.88;
+    }
+
+    /* Semantic SVG Layer Hierarchy & Swimlanes */
+    .layer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--bg);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .layer-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .layer-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: opacity 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .layer-toggle .ztag {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .layer-toggle.active {
+      border-color: var(--primary);
+      background: var(--primary-bg);
+    }
+    .layer-toggle:not(.active) {
+      opacity: 0.48;
+      text-decoration: line-through;
+    }
+    .layer-focus-btn {
+      display: none;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--primary);
+      background: var(--primary-bg);
+      color: var(--primary);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .layer-focus-btn.show { display: inline-flex; align-items: center; gap: 4px; }
+    .swimlane-band {
+      fill: rgba(148, 163, 184, 0.045);
+      stroke: var(--border-soft);
+      stroke-width: 1;
+      stroke-dasharray: 4 4;
+      transition: fill 0.2s ease, stroke 0.2s ease, opacity 0.2s ease;
+    }
+    .swimlane-band.band-alt {
+      fill: rgba(148, 163, 184, 0.085);
+    }
+    [data-theme="light"] .swimlane-band {
+      fill: rgba(15, 23, 42, 0.025);
+    }
+    [data-theme="light"] .swimlane-band.band-alt {
+      fill: rgba(15, 23, 42, 0.052);
+    }
+    .lane-header { cursor: pointer; }
+    .lane-header:hover rect { stroke: var(--primary); }
+    .lane-group.band-focused .swimlane-band {
+      fill: var(--primary-bg);
+      stroke: var(--primary);
+      stroke-dasharray: none;
+    }
+    .lane-group.band-focused .lane-header rect {
+      stroke: var(--primary);
+      stroke-width: 1.5;
+    }
+    .lane-group.band-focused .lane-header text { fill: var(--primary); }
+
+    /* Layer visibility toggles */
+    svg[data-hide-bands="true"] #layer-bands { display: none; }
+    svg[data-hide-edges-base="true"] #layer-edges-base { display: none; }
+    svg[data-hide-edges-risk="true"] #layer-edges-risk { display: none; }
+    svg[data-hide-nodes-anchor="true"] #layer-nodes-anchor { display: none; }
+    svg[data-hide-annotations="true"] #layer-annotations { display: none; }
+
+    /* Neighborhood / Band Focus Elevation Layer */
+    svg[data-focus-active="true"] .arch-node,
+    svg[data-focus-active="true"] .arch-edge,
+    svg[data-focus-active="true"] .edge-label {
+      opacity: 0.14;
+    }
+    svg[data-focus-active="true"] .focus-hit { opacity: 1 !important; }
+    svg[data-focus-active="true"] .arch-edge.focus-hit {
+      stroke: var(--primary) !important;
+      stroke-width: 2.2 !important;
+    }
+    svg[data-focus-active="true"] .arch-edge.risk-edge.focus-hit {
+      stroke: var(--amber) !important;
+    }
+
+    /* PRD Filter Spotlight */
+    svg[data-prd-active="true"] .arch-node,
+    svg[data-prd-active="true"] .arch-edge,
+    svg[data-prd-active="true"] .edge-label {
+      opacity: 0.14;
+    }
+    svg[data-prd-active="true"] .prd-match { opacity: 1 !important; }
+    svg[data-prd-active="true"] .arch-node.prd-match rect.card-bg {
+      stroke: var(--primary) !important;
+      stroke-width: 2.1 !important;
+    }
+    svg[data-prd-active="true"] .arch-edge.prd-match {
+      stroke: var(--primary) !important;
+      stroke-width: 2.2 !important;
+    }
+
+    .selected-node rect.card-bg {
+      stroke: var(--primary) !important;
+      stroke-width: 2.5 !important;
+    }
+
+    /* Pre-deploy red-light strip */
+    .alert-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--red);
+      background: var(--red-bg);
+      font-size: 12px;
+    }
+    .alert-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      color: var(--text);
+    }
+    .alert-tag {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--red);
+      color: var(--pill-fg);
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Bottom Inspector Strip */
+    .inspector {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .insp-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .insp-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .insp-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .insp-desc {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .file-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--primary);
+      text-decoration: none;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+    .file-chip:hover { border-color: var(--primary); }
+    .file-chip .fstat { color: var(--muted); }
+
+    .cov-drawer {
+      display: none;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      padding: 12px 16px;
+      font-size: 12px;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cov-drawer.open { display: flex; }
+    .cov-list {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <div class="meta">
+          <span class="rev-badge">v1 · 95057c8 @ 95057c8d8</span>
+          <span>RAILS-JOURNEY · 5 文件 · +48 / -47 行</span>
+          <button id="btnCoverage" type="button" class="cov-badge cov-ok">文件覆盖 5/5 ✓</button>
+        </div>
+        <h1>ActionDispatch Journey 精简路由结构替代缓存膨胀</h1>
+      </div>
+      <div class="controls">
+        <button id="btnHoldBefore" type="button" class="btn" title="按住瞬间对照改动前结构">👁 按住看改前</button>
+        <button id="btnPlay" type="button" class="btn">⏸ 暂停</button>
+        <div class="seg"><button type="button" data-set-phase="before" class="phase-btn active">改前</button><button type="button" data-set-phase="diff-mod" class="phase-btn">改既有</button><button type="button" data-set-phase="after" class="phase-btn">改后</button></div>
+        <button id="btnTheme" type="button" class="btn">☀️</button>
+      </div>
+    </header>
+
+    <section id="covDrawer" class="cov-drawer"></section>
+
+    <div class="pills"><span class="filter-group"><span class="pills-label">仓库：</span><span class="repo-pill static" style="border-color:var(--repo-0);color:var(--repo-0)"><i class="pdot" style="background:var(--repo-0)"></i>rails @95057c8</span></span></div>
+
+    <div class="pills">
+      <span class="pills-label">PRD 映射：</span>
+      <button type="button" data-prd="all" class="pill active">全貌</button><button type="button" data-prd="AC-1" class="pill"><i class="pdot" style="background:var(--green)"></i>精简路由结构替代缓存</button><button type="button" data-prd="AC-2" class="pill"><i class="pdot" style="background:var(--green)"></i>路由匹配零回归</button>
+    </div>
+
+    <section class="stage-box">
+      <div class="stage-header">
+        <div class="phase-info">
+          <span id="phaseDot" class="dot" style="background: var(--muted)"></span>
+          <strong id="phaseTitle"></strong>
+          <span id="phaseSub" style="color: var(--muted)"></span>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background: var(--red)"></i>移除/DDL</span>
+          <span><i class="dot" style="background: var(--amber)"></i>改既有/风险</span>
+          <span><i class="dot" style="background: var(--green)"></i>新增</span>
+          <span><i class="dot" style="background: var(--muted)"></i>未动</span>
+          <span class="zoom-bar">
+            <button id="btnZoomOut" type="button" title="缩小">−</button>
+            <button id="btnZoomReset" type="button" title="100% 原始清晰尺寸">100%</button>
+            <button id="btnZoomIn" type="button" title="放大">+</button>
+            <button id="btnZoomFit" type="button" title="适配屏幕宽度">适配</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="layer-bar">
+        <div class="layer-bar-left">
+          <span class="pills-label">图层层级：</span>
+          <button type="button" class="layer-toggle active" data-layer-toggle="bands" title="切换 L0 架构泳道底带与层级标尺"><span class="ztag">L0</span>泳道</button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="edges-base" title="切换 L1 常规依赖边（大图去噪）"><span class="ztag">L1</span>普通边</button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="edges-risk" title="切换 L2 琥珀风险边"><span class="ztag">L2</span>风险边</button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="nodes-anchor" title="切换 L3 未动/护栏锚定节点"><span class="ztag">L3</span>锚定节点</button>
+          <button type="button" class="layer-toggle active" data-layer-toggle="annotations" title="切换 L5 连线文字标签"><span class="ztag">L5</span>边标签</button>
+        </div>
+        <button id="btnClearFocus" type="button" class="layer-focus-btn" title="清除节点邻域或泳道层聚焦">✕ 退出聚焦</button>
+      </div>
+
+      <div class="svg-scroll">
+        <svg id="archSvg" viewBox="0 0 1096 578" data-phase="before" data-anim="standard" data-prd-active="false" data-focus-active="false">
+          <defs>
+            <filter id="cardElevation" x="-8%" y="-10%" width="116%" height="128%">
+              <feDropShadow dx="0" dy="3" stdDeviation="3.2" flood-color="#000000" flood-opacity="0.22" />
+            </filter>
+            <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--muted)" />
+            </marker>
+            <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--green)" />
+            </marker>
+            <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--amber)" />
+            </marker>
+            <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--red)" />
+            </marker>
+          </defs>
+          <g id="layer-bands" data-layer="bands"><g class="lane-group" data-band-layer="0"><rect class="swimlane-band" x="8" y="18.0" width="1080.0" height="118.0" rx="12" /><g class="lane-header" data-band-trigger="0"><title>0. Journey 顶层入口</title><rect x="14" y="66.0" width="176.0" height="26.0" rx="6" fill="var(--surface)" stroke="var(--border)" /><text x="102.0" y="83.0" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="600">0. Journey 顶层入口</text></g></g><g class="lane-group" data-band-layer="1"><rect class="swimlane-band band-alt" x="8" y="216.0" width="1080.0" height="118.0" rx="12" /><g class="lane-header" data-band-trigger="1"><title>1. Pattern / Route / Visitors 核心</title><rect x="14" y="264.0" width="176.0" height="26.0" rx="6" fill="var(--surface)" stroke="var(--border)" /><text x="102.0" y="281.0" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="600">1. Pattern / Route / Vi…</text></g></g><g class="lane-group" data-band-layer="2"><rect class="swimlane-band" x="8" y="414.0" width="1080.0" height="118.0" rx="12" /><g class="lane-header" data-band-trigger="2"><title>2. 路由回归测试</title><rect x="14" y="462.0" width="176.0" height="26.0" rx="6" fill="var(--surface)" stroke="var(--border)" /><text x="102.0" y="479.0" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="600">2. 路由回归测试</text></g></g></g>
+          <g id="layer-edges-base" data-layer="edges-base"><path data-from="journey" data-to="route_pat" data-prds="AC-1" class="arch-edge edge-mod" d="M 648.0 120.0 L 648.0 166.0 Q 648.0 176.0 638.0 176.0 L 445.6 176.0 Q 435.6 176.0 435.6 186.0 L 435.6 232.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrMuted)" /><path data-from="tests" data-to="route_pat" data-prds="" class="arch-edge edge-mod" d="M 648.0 434.0 L 648.0 388.0 Q 648.0 378.0 638.0 378.0 L 445.6 378.0 Q 435.6 378.0 435.6 368.0 L 435.6 322.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrMuted)" /></g>
+          <g id="layer-edges-risk" data-layer="edges-risk"><path data-from="route_pat" data-to="visitors" data-prds="AC-1" class="arch-edge edge-mod risk-edge edge-flowing" d="M 571.5 277.0 L 720.5 277.0" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrAmber)" /></g>
+          <g id="layer-nodes-anchor" data-layer="nodes-anchor"></g>
+          <g id="layer-nodes-active" data-layer="nodes-active"><g data-node="journey" data-layer="0" data-prds="AC-1" data-repos="rails" class="arch-node node-mod"><title>action_dispatch/journey.rb — Ruby 路由引擎入口 [rails]</title><rect class="card-bg" x="512.1" y="38.0" width="271.7" height="82.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="528.1" y="66.0" fill="var(--muted)" font-size="12.5">Ruby 路由引擎入口</text><text x="528.1" y="94.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">action_dispatch/journey.rb</text><g class="repo-tag"><rect x="524.1" y="29.0" width="56.1" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="532.6" cy="38.0" r="3" fill="var(--repo-0)" /><text x="539.6" y="41.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">rails</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="606.0" y="110.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="648.0" y="124.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="route_pat" data-layer="1" data-prds="AC-1" data-repos="rails" class="arch-node node-mod"><title>Journey::Route &amp; Pattern — 路由与路径模式对象 [rails]</title><rect class="card-bg" x="299.8" y="236.0" width="271.7" height="82.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="315.8" y="264.0" fill="var(--muted)" font-size="12.5">路由与路径模式对象</text><text x="315.8" y="292.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">Journey::Route &amp; Pattern</text><g class="repo-tag"><rect x="311.8" y="227.0" width="56.1" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="320.3" cy="236.0" r="3" fill="var(--repo-0)" /><text x="327.3" y="239.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">rails</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="393.6" y="308.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="435.6" y="322.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="visitors" data-layer="1" data-prds="AC-1" data-repos="rails" class="arch-node node-mod"><title>Journey::Visitors — AST 访问器 (+20/-22) [rails]</title><rect class="card-bg" x="724.5" y="236.0" width="271.7" height="82.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="740.5" y="264.0" fill="var(--muted)" font-size="12.5">AST 访问器 (+20/-22)</text><text x="740.5" y="292.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">Journey::Visitors</text><g class="repo-tag"><rect x="736.5" y="227.0" width="56.1" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="745.0" cy="236.0" r="3" fill="var(--repo-0)" /><text x="752.0" y="239.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">rails</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="818.4" y="308.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="860.4" y="322.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g><g data-node="tests" data-layer="2" data-prds="AC-2" data-repos="rails" class="arch-node node-mod"><title>route_set_test.rb — Minitest 路由测试 [rails]</title><rect class="card-bg" x="512.1" y="434.0" width="271.7" height="82.0" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" filter="url(#cardElevation)" /><text x="528.1" y="462.0" fill="var(--muted)" font-size="12.5">Minitest 路由测试</text><text x="528.1" y="490.0" fill="var(--text)" font-size="14.5" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">route_set_test.rb</text><g class="repo-tag"><rect x="524.1" y="425.0" width="56.1" height="18" rx="5" fill="var(--surface)" stroke="var(--repo-0)" stroke-width="1.15" /><circle cx="532.6" cy="434.0" r="3" fill="var(--repo-0)" /><text x="539.6" y="437.5" fill="var(--repo-0)" font-size="11" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">rails</text></g><g class="arch-pill pill-mod" style="opacity:0"><rect x="606.0" y="506.0" width="84" height="20" rx="10" fill="var(--amber)" /><text x="648.0" y="520.0" text-anchor="middle" fill="var(--pill-fg)" font-size="12" font-weight="600">Modified</text></g></g></g>
+          <g id="layer-annotations" data-layer="annotations"><g data-from="journey" data-to="route_pat" data-prds="AC-1" class="edge-label"><rect x="498.3" y="148.0" width="87.0" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1" /><text x="541.8" y="164.5" text-anchor="middle" fill="var(--muted)" font-size="12.5" font-weight="500">构建路由表</text></g><g data-from="route_pat" data-to="visitors" data-prds="AC-1" class="edge-label pill-risk"><rect x="588.5" y="247.0" width="115.0" height="24" rx="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.1" /><text x="646.0" y="263.5" text-anchor="middle" fill="var(--amber)" font-size="12.5" font-weight="500">去缓存直访 AST</text></g><g data-from="tests" data-to="route_pat" data-prds="" class="edge-label"><rect x="498.3" y="350.0" width="87.0" height="24" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1" /><text x="541.8" y="366.5" text-anchor="middle" fill="var(--muted)" font-size="12.5" font-weight="500">路由集回归</text></g></g>
+        </svg>
+      </div>
+      <div class="timeline-track"><div id="timelineFill" class="timeline-fill"></div></div>
+    </section>
+
+    
+
+    <footer id="inspector" class="inspector">
+      <div class="insp-head">
+        <div class="insp-left">
+          <strong id="inspTitle">总览 · 零代码结构导览</strong>
+          <span id="inspTag" class="insp-tag">layered auto-layout</span>
+        </div>
+        <span id="inspRight" class="meta"></span>
+      </div>
+      <p id="inspDesc" class="insp-desc">点击图上任意节点看 1 句业务影响与 GitLab Diff 直跳链接；按住「看改前」或空格键可随时对照基线。</p>
+      <div id="inspContract" class="contract-line"></div>
+      <div id="inspSchema" class="schema-chips"></div>
+      <div id="inspFiles" class="file-chips"></div>
+    </footer>
+  </div>
+
+  <script>
+    const DATA = {"phases": [{"id": "before", "label": "改前", "dot": "var(--muted)", "title": "Before · 改动前结构", "sub": "基线既有结构（未触碰模块全程静止锚定）", "dur": 1900}, {"id": "diff-mod", "label": "改既有", "dot": "var(--amber)", "title": "Diff · 改动既有模块 / 表结构", "sub": "琥珀虚线为既有业务改动，红框为表结构 DDL 变更", "dur": 2200}, {"id": "after", "label": "改后", "dot": "var(--primary)", "title": "After · 最终稳态", "sub": "仅保留琥珀风险边与 DDL 标记；点击节点看 1 句影响与 GitLab 直跳", "dur": 3200}], "nodes": {"journey": {"name": "action_dispatch/journey.rb", "role": "Ruby 路由引擎入口", "state": "modified", "repos": ["rails"], "delta": "+7 / -0", "summary": "调整 Journey 顶层模块定义以配合精简后的路由结构。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "rails", "path": "actionpack/lib/action_dispatch/journey.rb", "added": 7, "deleted": 0, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/rails/rails/commit/95057c8d82c23e6bd0b7afc82227531d5f9e7f91#diff-c8f707aea07edd50bf707ff7bd9a596f71b2aed6d87e422d5b430843b34b8ab1"}]}, "route_pat": {"name": "Journey::Route & Pattern", "role": "路由与路径模式对象", "state": "modified", "repos": ["rails"], "delta": "+18 / -20", "summary": "精简 Route 与 Path::Pattern 内部字段，去掉冗余缓存结构。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "rails", "path": "actionpack/lib/action_dispatch/journey/route.rb", "added": 6, "deleted": 11, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/rails/rails/commit/95057c8d82c23e6bd0b7afc82227531d5f9e7f91#diff-ecab54bba9f8d5d97bdb061e280d6b849498f42956817ad538357e71a7cf3924"}, {"repo": "rails", "path": "actionpack/lib/action_dispatch/journey/path/pattern.rb", "added": 12, "deleted": 9, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/rails/rails/commit/95057c8d82c23e6bd0b7afc82227531d5f9e7f91#diff-b5197cabb760000bb11b71067d918d9b5c246c42a9b47563ee0e7b221add7bfc"}]}, "visitors": {"name": "Journey::Visitors", "role": "AST 访问器 (+20/-22)", "state": "modified", "repos": ["rails"], "delta": "+20 / -22", "summary": "重构 AST Visitor 遍历路径以直接操作紧凑节点。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "rails", "path": "actionpack/lib/action_dispatch/journey/visitors.rb", "added": 20, "deleted": 22, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/rails/rails/commit/95057c8d82c23e6bd0b7afc82227531d5f9e7f91#diff-e2e6e9776134a3920f384104bdfea422915ac2b7d535681b4b28464f4d6a773f"}]}, "tests": {"name": "route_set_test.rb", "role": "Minitest 路由测试", "state": "modified", "repos": ["rails"], "delta": "+3 / -5", "summary": "验证路由匹配与内存结构精简后的行为一致。", "line_hint": "", "contract": "", "schema_delta": [], "in_latest_rework": false, "files": [{"repo": "rails", "path": "actionpack/test/dispatch/routing/route_set_test.rb", "added": 3, "deleted": 5, "git_status": "M", "category": "modified", "in_latest_rework": false, "gitlab_url": "https://github.com/rails/rails/commit/95057c8d82c23e6bd0b7afc82227531d5f9e7f91#diff-ffd9023828098012423093ab24551837314a48698d74de689dfd89e803b61cca"}]}}, "prds": {"AC-1": {"label": "精简路由结构替代缓存", "status": "pass", "requirement": "压缩 Journey Route/Pattern/Visitor 结构减少内存占用", "actual": "4 个核心 Ruby 文件已完成精简重构", "verify": "actionpack test PASS"}, "AC-2": {"label": "路由匹配零回归", "status": "pass", "requirement": "现有 RouteSet 路由解析行为保持一致", "actual": "route_set_test.rb 同步校验通过", "verify": "minitest PASS"}}, "repos": {"rails": 0}, "revision": {"version": "v1", "rework_id": "95057c8", "label": "v1 · 95057c8", "head_ref": "95057c8d8", "prev_ref": "", "summary": "精简 Journey 内部路由对象结构替代额外缓存，降低内存占用", "history": []}, "coverage": {"has_diff_summary": true, "total": 5, "covered": 5, "ok": true, "uncovered": [], "muted_groups": []}};
+    const PHASES = DATA.phases;
+    const svg = document.getElementById('archSvg');
+    const svgScroll = document.querySelector('.svg-scroll');
+    const BASE_W = 1096;
+    let zoomScale = 1.0;
+
+    function applyZoom(scale) {
+      zoomScale = Math.max(0.55, Math.min(1.6, scale));
+      svg.classList.remove('fit-mode');
+      svg.style.width = Math.round(BASE_W * zoomScale) + 'px';
+      document.getElementById('btnZoomReset').textContent = Math.round(zoomScale * 100) + '%';
+    }
+    function initViewport() {
+      const avail = Math.max(320, svgScroll.clientWidth - 36);
+      if (avail >= BASE_W) {
+        applyZoom(1.0);
+      } else {
+        const smart = Math.max(0.76, Math.min(1.0, avail / BASE_W));
+        applyZoom(smart);
+      }
+      svgScroll.scrollLeft = 0;
+    }
+    document.getElementById('btnZoomOut').addEventListener('click', () => applyZoom(zoomScale - 0.15));
+    document.getElementById('btnZoomIn').addEventListener('click', () => applyZoom(zoomScale + 0.15));
+    document.getElementById('btnZoomReset').addEventListener('click', () => applyZoom(1.0));
+    document.getElementById('btnZoomFit').addEventListener('click', () => {
+      svg.style.width = '';
+      svg.classList.add('fit-mode');
+      document.getElementById('btnZoomReset').textContent = '适配';
+    });
+    svgScroll.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.arch-node')) return;
+      if (svg.classList.contains('fit-mode')) {
+        applyZoom(1.0);
+      } else {
+        svg.style.width = '';
+        svg.classList.add('fit-mode');
+        document.getElementById('btnZoomReset').textContent = '适配';
+      }
+    });
+
+    // Drag-to-pan horizontally when canvas exceeds viewport
+    let panDown = false, panStartX = 0, panScrollLeft = 0;
+    svgScroll.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.arch-node')) return;
+      panDown = true;
+      svgScroll.classList.add('dragging');
+      panStartX = e.pageX - svgScroll.offsetLeft;
+      panScrollLeft = svgScroll.scrollLeft;
+    });
+    window.addEventListener('mouseup', () => { panDown = false; svgScroll.classList.remove('dragging'); });
+    svgScroll.addEventListener('mousemove', (e) => {
+      if (!panDown) return;
+      e.preventDefault();
+      const x = e.pageX - svgScroll.offsetLeft;
+      svgScroll.scrollLeft = panScrollLeft - (x - panStartX);
+    });
+
+    let phaseIdx = 0;
+    let playing = true;
+    let timer = null;
+    let savedBeforeHold = null;
+
+    function escHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function applyPhase(idx) {
+      phaseIdx = idx;
+      const p = PHASES[idx];
+      svg.setAttribute('data-phase', p.id);
+      document.getElementById('phaseDot').style.background = p.dot;
+      document.getElementById('phaseTitle').textContent = p.title;
+      document.getElementById('phaseSub').textContent = p.sub;
+      document.querySelectorAll('.phase-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.setPhase === p.id);
+      });
+      const pct = PHASES.length > 1 ? Math.round((idx / (PHASES.length - 1)) * 100) : 100;
+      document.getElementById('timelineFill').style.width = pct + '%';
+    }
+
+    function scheduleNext() {
+      clearTimeout(timer);
+      if (!playing) return;
+      timer = setTimeout(() => {
+        applyPhase((phaseIdx + 1) % PHASES.length);
+        scheduleNext();
+      }, PHASES[phaseIdx].dur);
+    }
+
+    function setPlaying(val) {
+      playing = val;
+      document.getElementById('btnPlay').textContent = playing ? '⏸ 暂停' : '▶ 播放';
+      if (playing) scheduleNext();
+      else clearTimeout(timer);
+    }
+
+    document.getElementById('btnPlay').addEventListener('click', () => setPlaying(!playing));
+
+    // Hold-to-Compare Before button
+    const holdBtn = document.getElementById('btnHoldBefore');
+    function startHold() {
+      if (savedBeforeHold !== null) return;
+      savedBeforeHold = { idx: phaseIdx, playing };
+      setPlaying(false);
+      holdBtn.classList.add('holding');
+      applyPhase(0);
+    }
+    function endHold() {
+      if (savedBeforeHold === null) return;
+      holdBtn.classList.remove('holding');
+      const prev = savedBeforeHold;
+      savedBeforeHold = null;
+      applyPhase(prev.idx);
+      if (prev.playing) setPlaying(true);
+    }
+    holdBtn.addEventListener('mousedown', startHold);
+    holdBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startHold(); });
+    window.addEventListener('mouseup', endHold);
+    window.addEventListener('touchend', endHold);
+
+    // Spacebar to toggle playback
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && (!e.target || e.target.tagName !== 'BUTTON')) {
+        e.preventDefault();
+        setPlaying(!playing);
+      }
+    });
+
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      document.getElementById('btnTheme').textContent = next === 'dark' ? '☀️' : '🌙';
+    });
+
+    document.querySelectorAll('.phase-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setPlaying(false);
+        const idx = PHASES.findIndex(p => p.id === btn.dataset.setPhase);
+        applyPhase(idx >= 0 ? idx : 0);
+      });
+    });
+
+    // Coverage Reconciliation Drawer
+    const btnCov = document.getElementById('btnCoverage');
+    const covDrawer = document.getElementById('covDrawer');
+    if (btnCov) {
+      btnCov.addEventListener('click', () => {
+        const open = covDrawer.classList.toggle('open');
+        if (!open) return;
+        const cov = DATA.coverage;
+        const blocks = [];
+        if (cov.uncovered && cov.uncovered.length > 0) {
+          blocks.push(
+            '<div style="color:var(--red);font-weight:600">⚠ 以下 git diff 文件未映射到任何节点或静音桶（请审查是否遗漏）：</div>' +
+            '<div class="cov-list">' + cov.uncovered.map(f =>
+              escHtml((f.repo ? f.repo + ':' : '') + f.path + ' (+' + f.added + '/-' + f.deleted + ')')
+            ).join('<br>') + '</div>'
+          );
+        } else {
+          blocks.push('<div style="color:var(--green);font-weight:600">✓ 确定性校验通过：git diff 全部 ' + cov.total + ' 个改动文件均已归属到图上节点或静音样板桶，无遗漏。</div>');
+        }
+        if (cov.muted_groups && cov.muted_groups.length > 0) {
+          cov.muted_groups.forEach(g => {
+            blocks.push(
+              '<div><strong>静音样板桶 · ' + escHtml(g.group) + '</strong></div>' +
+              '<div class="cov-list">' + g.files.map(f => escHtml(f.path)).join(' · ') + '</div>'
+            );
+          });
+        }
+        covDrawer.innerHTML = blocks.join('');
+      });
+    }
+
+    // Layer Visibility Toggles (L0..L5) & Focus Layering
+    const btnClearFocus = document.getElementById('btnClearFocus');
+    let activeFocusKey = '';
+
+    function clearFocusLayer() {
+      activeFocusKey = '';
+      svg.setAttribute('data-focus-active', 'false');
+      svg.querySelectorAll('.focus-hit').forEach(el => el.classList.remove('focus-hit'));
+      svg.querySelectorAll('.band-focused').forEach(el => el.classList.remove('band-focused'));
+      svg.querySelectorAll('.selected-node').forEach(n => n.classList.remove('selected-node'));
+      if (btnClearFocus) btnClearFocus.classList.remove('show');
+    }
+
+    function focusNodeNeighborhood(nid) {
+      if (activeFocusKey === 'node:' + nid) {
+        clearFocusLayer();
+        return;
+      }
+      clearFocusLayer();
+      svg.setAttribute('data-prd-active', 'false');
+      svg.querySelectorAll('.prd-match').forEach(el => el.classList.remove('prd-match'));
+      activeFocusKey = 'node:' + nid;
+      const connectedNodes = new Set([nid]);
+      svg.querySelectorAll('.arch-edge').forEach(edge => {
+        const f = edge.dataset.from || '';
+        const t = edge.dataset.to || '';
+        if (f === nid || t === nid) {
+          edge.classList.add('focus-hit');
+          if (f) connectedNodes.add(f);
+          if (t) connectedNodes.add(t);
+        }
+      });
+      svg.querySelectorAll('.edge-label').forEach(lbl => {
+        const f = lbl.dataset.from || '';
+        const t = lbl.dataset.to || '';
+        if (f === nid || t === nid) lbl.classList.add('focus-hit');
+      });
+      svg.querySelectorAll('.arch-node').forEach(node => {
+        if (connectedNodes.has(node.dataset.node)) node.classList.add('focus-hit');
+      });
+      svg.setAttribute('data-focus-active', 'true');
+      if (btnClearFocus) btnClearFocus.classList.add('show');
+    }
+
+    function focusSwimlaneLayer(layerVal, labelText) {
+      if (activeFocusKey === 'band:' + layerVal) {
+        clearFocusLayer();
+        return;
+      }
+      clearFocusLayer();
+      svg.setAttribute('data-prd-active', 'false');
+      svg.querySelectorAll('.prd-match').forEach(el => el.classList.remove('prd-match'));
+      setPlaying(false);
+      applyPhase(PHASES.length - 1);
+      activeFocusKey = 'band:' + layerVal;
+      const layerNodes = new Set();
+      svg.querySelectorAll('.arch-node').forEach(node => {
+        if (String(node.dataset.layer) === String(layerVal)) {
+          layerNodes.add(node.dataset.node);
+          node.classList.add('focus-hit');
+        }
+      });
+      const relatedNodes = new Set(layerNodes);
+      svg.querySelectorAll('.arch-edge').forEach(edge => {
+        const f = edge.dataset.from || '';
+        const t = edge.dataset.to || '';
+        if (layerNodes.has(f) || layerNodes.has(t)) {
+          edge.classList.add('focus-hit');
+          if (f) relatedNodes.add(f);
+          if (t) relatedNodes.add(t);
+        }
+      });
+      svg.querySelectorAll('.edge-label').forEach(lbl => {
+        const f = lbl.dataset.from || '';
+        const t = lbl.dataset.to || '';
+        if (layerNodes.has(f) || layerNodes.has(t)) lbl.classList.add('focus-hit');
+      });
+      svg.querySelectorAll('.arch-node').forEach(node => {
+        if (relatedNodes.has(node.dataset.node)) node.classList.add('focus-hit');
+      });
+      svg.querySelectorAll('.lane-group').forEach(g => {
+        if (String(g.dataset.bandLayer) === String(layerVal)) g.classList.add('band-focused');
+      });
+      svg.setAttribute('data-focus-active', 'true');
+      if (btnClearFocus) btnClearFocus.classList.add('show');
+      document.getElementById('inspTitle').textContent = '泳道层聚焦 · ' + labelText;
+      document.getElementById('inspTag').textContent = '本层 ' + layerNodes.size + ' 个节点 · 关联 ' + relatedNodes.size + ' 个模块';
+      document.getElementById('inspRight').textContent = '';
+      document.getElementById('inspDesc').textContent = '已高亮该架构层的全部模块及其直接上下游连线；再次点击该层标头或点击空白处恢复全貌。';
+      document.getElementById('inspContract').classList.remove('show');
+      document.getElementById('inspSchema').innerHTML = '';
+      document.getElementById('inspFiles').innerHTML = '';
+    }
+
+    document.querySelectorAll('[data-layer-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const layerKey = btn.dataset.layerToggle;
+        const nowActive = btn.classList.toggle('active');
+        svg.setAttribute('data-hide-' + layerKey, nowActive ? 'false' : 'true');
+      });
+    });
+    if (btnClearFocus) {
+      btnClearFocus.addEventListener('click', clearFocusLayer);
+    }
+    svg.querySelectorAll('[data-band-trigger]').forEach(hdr => {
+      hdr.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const lv = hdr.dataset.bandTrigger;
+        const txt = (hdr.querySelector('text') && hdr.querySelector('text').textContent) || ('L' + lv);
+        focusSwimlaneLayer(lv, txt);
+      });
+    });
+    svg.addEventListener('click', (e) => {
+      if (!e.target.closest('.arch-node') && !e.target.closest('[data-band-trigger]')) {
+        if (activeFocusKey) clearFocusLayer();
+      }
+    });
+
+    // Repository Spotlight Filter (multi-repo)
+    document.querySelectorAll('.repo-pill[data-repo]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        clearFocusLayer();
+        const targetRepo = btn.dataset.repo;
+        document.querySelectorAll('.repo-pill[data-repo]').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.pill').forEach(b => b.classList.toggle('active', b.dataset.prd === 'all'));
+        document.querySelectorAll('.rw-pill').forEach(b => b.classList.toggle('active', b.dataset.rw === 'all'));
+        if (targetRepo === 'all') {
+          svg.setAttribute('data-prd-active', 'false');
+          svg.querySelectorAll('.prd-match').forEach(el => el.classList.remove('prd-match'));
+          return;
+        }
+        setPlaying(false);
+        applyPhase(PHASES.length - 1);
+        svg.setAttribute('data-prd-active', 'true');
+        let matchedCount = 0;
+        svg.querySelectorAll('.arch-node').forEach(el => {
+          const rs = (el.dataset.repos || '').split(',').filter(Boolean);
+          const hit = rs.includes(targetRepo);
+          if (hit) matchedCount += 1;
+          el.classList.toggle('prd-match', hit);
+        });
+        svg.querySelectorAll('.arch-edge, .edge-label').forEach(el => {
+          el.classList.remove('prd-match');
+        });
+        document.getElementById('inspTitle').textContent = '仓库筛选 · ' + targetRepo;
+        document.getElementById('inspTag').textContent = '涉及 ' + matchedCount + ' 个模块节点';
+        document.getElementById('inspRight').textContent = '';
+        document.getElementById('inspDesc').textContent = '高亮显示归属于仓库 ' + targetRepo + ' 的全部改动模块；点击「全仓」恢复全貌。';
+        document.getElementById('inspContract').classList.remove('show');
+        document.getElementById('inspSchema').innerHTML = '';
+        document.getElementById('inspFiles').innerHTML = '';
+      });
+    });
+
+    // Rework Version History Spotlight
+    document.querySelectorAll('.rw-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        clearFocusLayer();
+        const rw = btn.dataset.rw;
+        document.querySelectorAll('.rw-pill').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.pill').forEach(b => b.classList.toggle('active', b.dataset.prd === 'all'));
+        document.querySelectorAll('.repo-pill[data-repo]').forEach(b => b.classList.toggle('active', b.dataset.repo === 'all'));
+        if (rw === 'all') {
+          svg.setAttribute('data-prd-active', 'false');
+          svg.querySelectorAll('.prd-match').forEach(el => el.classList.remove('prd-match'));
+          return;
+        }
+        const h = (DATA.revision && DATA.revision.history) ? DATA.revision.history[Number(rw)] : null;
+        if (!h) return;
+        setPlaying(false);
+        applyPhase(PHASES.length - 1);
+        svg.setAttribute('data-prd-active', 'true');
+        const targetNodes = new Set(h.nodes || []);
+        svg.querySelectorAll('.arch-node').forEach(el => {
+          el.classList.toggle('prd-match', targetNodes.has(el.dataset.node));
+        });
+        svg.querySelectorAll('.arch-edge, .edge-label').forEach(el => {
+          el.classList.remove('prd-match');
+        });
+        document.getElementById('inspTitle').textContent =
+          '返修版本 · ' + h.version + (h.rework_id ? ' (' + h.rework_id + ')' : '');
+        document.getElementById('inspTag').textContent = h.sha ? 'commit ' + h.sha : '返修记录';
+        document.getElementById('inspRight').textContent = '涉及 ' + targetNodes.size + ' 个模块节点';
+        document.getElementById('inspDesc').textContent = h.summary || '';
+        document.getElementById('inspContract').classList.remove('show');
+        document.getElementById('inspSchema').innerHTML = '';
+        document.getElementById('inspFiles').innerHTML = '';
+      });
+    });
+
+    // PRD Spotlight + Inspector Sync
+    document.querySelectorAll('.pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        clearFocusLayer();
+        const prd = btn.dataset.prd;
+        document.querySelectorAll('.pill').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.rw-pill').forEach(b => b.classList.toggle('active', b.dataset.rw === 'all'));
+        document.querySelectorAll('.repo-pill[data-repo]').forEach(b => b.classList.toggle('active', b.dataset.repo === 'all'));
+        if (prd === 'all') {
+          svg.setAttribute('data-prd-active', 'false');
+          svg.querySelectorAll('.prd-match').forEach(el => el.classList.remove('prd-match'));
+          return;
+        }
+        setPlaying(false);
+        applyPhase(PHASES.length - 1);
+        let matchedNodes = 0;
+        svg.querySelectorAll('[data-prds]').forEach(el => {
+          const tags = (el.getAttribute('data-prds') || '').split(',').filter(Boolean);
+          const hit = tags.includes(prd);
+          if (hit && el.classList.contains('arch-node')) matchedNodes += 1;
+          el.classList.toggle('prd-match', hit);
+        });
+        svg.setAttribute('data-prd-active', matchedNodes > 0 ? 'true' : 'false');
+        const info = DATA.prds[prd];
+        if (info) {
+          const stLabel = info.status === 'pass' ? '🟢 已对齐' : info.status === 'warn' ? '🟡 需留意' : '🔴 缺口';
+          document.getElementById('inspTitle').textContent = 'PRD 条目 · ' + info.label;
+          document.getElementById('inspTag').textContent = stLabel;
+          document.getElementById('inspRight').textContent = info.verify || '';
+          document.getElementById('inspDesc').textContent =
+            '要求：' + info.requirement + '  →  实现：' + info.actual;
+          document.getElementById('inspContract').classList.remove('show');
+          document.getElementById('inspSchema').innerHTML = '';
+          document.getElementById('inspFiles').innerHTML = '';
+        }
+      });
+    });
+
+    // Node Click Inspector + Neighborhood Focus Layering + Direct GitLab/GitHub Links
+    svg.querySelectorAll('.arch-node').forEach(node => {
+      node.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nid = node.dataset.node;
+        focusNodeNeighborhood(nid);
+        if (activeFocusKey === 'node:' + nid) {
+          node.classList.add('selected-node');
+        }
+        const info = DATA.nodes[nid];
+        if (!info) return;
+        document.getElementById('inspTitle').textContent = info.name;
+        const repoPrefix = (info.repos && info.repos.length > 0) ? '[' + info.repos.join(' + ') + '] · ' : '';
+        document.getElementById('inspTag').textContent = repoPrefix + info.role + (info.delta ? ' · ' + info.delta : '');
+        document.getElementById('inspRight').textContent = info.line_hint || '';
+        document.getElementById('inspDesc').textContent = info.summary || '';
+        const contractEl = document.getElementById('inspContract');
+        if (info.contract) {
+          contractEl.textContent = '表契约 · ' + info.contract;
+          contractEl.classList.add('show');
+        } else {
+          contractEl.classList.remove('show');
+        }
+        const schemaHost = document.getElementById('inspSchema');
+        if (info.schema_delta && info.schema_delta.length > 0) {
+          schemaHost.innerHTML = info.schema_delta.map(s => {
+            const op = s.op === '+' ? 'op-add' : (s.op === '-' ? 'op-del' : 'op-mod');
+            const note = s.note ? '<span class="snote">· ' + escHtml(s.note) + '</span>' : '';
+            return '<span class="schema-chip ' + op + '"><strong>' + escHtml(s.op) + ' ' + escHtml(s.col) + '</strong>' + note + '</span>';
+          }).join('');
+        } else {
+          schemaHost.innerHTML = '';
+        }
+        const filesHost = document.getElementById('inspFiles');
+        if (info.files && info.files.length > 0) {
+          filesHost.innerHTML = info.files.map(f => {
+            const shortName = f.path.split('/').slice(-2).join('/');
+            const rIdx = (DATA.repos && f.repo && DATA.repos[f.repo] !== undefined) ? DATA.repos[f.repo] : 0;
+            const repoTag = f.repo ? '<span class="frepo" style="color:var(--repo-' + rIdx + ')">' + escHtml(f.repo) + '</span>' : '';
+            const stat = f.added !== null ? '<span class="fstat">+' + f.added + '/-' + f.deleted + '</span>' : '';
+            const rwDot = f.in_latest_rework ? '<span style="color:var(--amber)">●本轮</span>' : '';
+            if (f.gitlab_url) {
+              return '<a class="file-chip" href="' + escHtml(f.gitlab_url) + '" target="_blank" rel="noopener">' +
+                     repoTag + rwDot + escHtml(shortName) + stat + ' ↗</a>';
+            }
+            return '<span class="file-chip" title="' + escHtml(f.path) + '">' + repoTag + rwDot + escHtml(shortName) + stat + '</span>';
+          }).join('');
+        } else {
+          filesHost.innerHTML = '';
+        }
+      });
+    });
+
+    initViewport();
+    applyPhase(0);
+    scheduleNext();
+  </script>
+</body>
+</html>
