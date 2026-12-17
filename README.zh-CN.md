@@ -69,6 +69,46 @@
 
 ---
 
+## Token 开销与多模型实测基准
+
+得益于 **`extract_diff_summary.py` 确定性压缩（`0` token）→ AI 仅编写紧凑 `arch-diff.json` → `render_arch_diff.py` 确定性渲染 HTML（`0` token）** 的三段式架构，即使面对 30 文件、7 层深目录的大型 PR，实际 LLM token 消耗依然极低。
+
+### 统一基准样本
+- **真实提交**：[`grafana/grafana` PR #138956（`7d3e4e7`）](https://github.com/grafana/grafana/commit/7d3e4e7de3f0782eafb2be82f3abea6e52509684) — **Go + TSX + CUE**，横跨 7 层目录共 **30 个改动文件**（`+2,380 / -281` 行、`31` 条静态依赖线索 `edge_hints`、含 `3` 个自动生成的 `toggles_gen.*` 样板文件）。
+- **Stage 1 确定性压缩（`0` LLM token）**：原始 `git diff` **`150.9 KB`（`3,546` 行）** → 结构化 `diff-summary.json` **`39.3 KB`**（**输入体积直降 `74.0%`**）。
+- **Stage 3 确定性渲染（`0` LLM token）**：模型仅输出 `~5.7–13.9 KB` JSON → 自动生成 **`~88.7–107.4 KB`** 完整离线交互式动画 HTML（**零输出 token 完成 `7–15×` 产物展开**）。
+
+### 1. 单轮纯 Spec 生成对比（`--no-tools`、`--thinking low`、单轮直出）
+
+5 个模型在干净空工作目录接收完全一致的输入（`spec-schema.md` `4.9 KB` + `diff-summary.json` `39.3 KB`），产出统一由 `render_arch_diff.py --strict-coverage` 与 5 项视觉碰撞脚本自动验收：
+
+| 模型 | 新增输入 (Uncached) | 缓存命中 (Cache Read) | 输出 (含思考) | 总 Token | API 耗时 | `--strict-coverage`（首轮） | 图结构（节点 / 边 / 未连线线索） | 视觉重叠 | 渲染 HTML |
+| :--- | ---: | ---: | ---: | ---: | ---: | :---: | :---: | :---: | ---: |
+| **OpenAI Codex `gpt-6-luna`** | 19,289 | 0 | **1,632** | **20,921** | 31.3s | **30/30 ✓** | `7 / 11 / 2` | **0 ✓** | 98.4 KB |
+| **OpenAI Codex `gpt-5.6-luna`** | 19,291 | 0 | 3,422 | 22,713 | 63.3s | 29/30 ✗（漏 1 文件）\* | `9 / 14 / 6` | **0 ✓** | 104.4 KB |
+| **MiniMax `MiniMax-M4`** | 21,637 | 184 | 5,338 | 27,159 | 44.5s | **30/30 ✓** | `8 / 12 / 0` | 1 处标签 | 102.1 KB |
+| **DeepSeek `deepseek-v4-flash`** | 17,913 | 5,632 | 4,857 | 28,402 | **15.0s** | **30/30 ✓** | `9 / 14 / 6` | **0 ✓** | 104.4 KB |
+| **DeepSeek `deepseek-chat`** | 23,543 | 0 | 7,624 | 31,167 | 24.0s | **30/30 ✓** | `9 / 16 / 1` | **0 ✓** | 105.4 KB |
+
+*\*`gpt-5.6-luna` 单轮生成时遗漏了 30 个文件中的 1 个（`pkg/services/ngalert/prom/groupwriter/sequences.go`），在渲染前即被 `--strict-coverage` 以退出码 `2` 精准拦截，直观验证了确定性覆盖率校验的必要性。*
+
+### 2. 完整 Agent Skill 闭环对比（多轮工具调用：读 Schema + 读 Diff + 写 Spec + 跑 `--strict-coverage`）
+
+端到端自主代理执行（包含工具读文件、写 `arch-diff.json` 并调用 `render_arch_diff.py --strict-coverage` 校验闭环）：
+
+| 模型档位 | 工具轮次 | 新增输入 (Uncached) | 缓存命中 (Cache Read) | 输出 (含思考) | 总 Token | 端到端耗时 | `--strict-coverage` | 图结构（节点 / 边 / 未连线线索） | 视觉重叠 |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: | :---: | :---: | :---: |
+| **Gemini（`Flash-Lite` 档）** | 7 | **28,874** | 75,477 | **3,007** | **107,358** | **12.0s** | **30/30 ✓** | `5 / 4 / 3` | **0 ✓** |
+| **Gemini（`Flash` 档）** | 6 | 45,699 | 140,610 | 8,793 | 195,102 | 44.0s | **30/30 ✓** | `8 / 16 / 0` | 1 处标签 |
+| **Gemini（`Pro` 档）** | 6 | 57,634 | 164,525 | 20,747 | 242,906 | 86.0s | **30/30 ✓** | `9 / 16 / 0` | 1 处标签 |
+
+> **基于实测数据的选型建议**：
+> - **日常 PR 优先用轻量/高速模型**：`gpt-6-luna`（总耗 `20.9K` token、输出仅 `1.6K`）、`deepseek-v4-flash`（`15.0s`）与 `Gemini Flash-Lite`（`12.0s`、输出仅 `3.0K`）均在 30 文件、7 层深目录 Go PR 上实现 `30/30` 严格覆盖与 `0` 视觉重叠，无需为常规 PR 消耗高价重推理模型。
+> - **多轮 Skill 闭环中 Prompt Cache 贡献占比高达 72%–75%**：6–7 轮工具交互中，累计缓存命中 `75K–165K` token，实际新增非缓存输入控制在 `29K–58K` token。
+> - **重推理模型换取更密的依赖边还原**：`deepseek-chat`、`MiniMax-M4`、`Gemini Flash/Pro` 消耗更多思考/输出 token（`5K–21K`）将 31 条静态 `edge_hints` 几乎全部连线落地（`0–1` 条未连线）；日常推荐「高速模型 + `--strict-coverage` 兜底」，仅对超大型跨仓迁移改用旗舰推理模型。
+
+---
+
 ## 目录结构
 
 ```text

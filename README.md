@@ -69,6 +69,46 @@ Browse the full gallery in **[English ↗](https://hardtofd.github.io/prd-arch-d
 
 ---
 
+## Token Cost & Multi-Model Benchmark
+
+Because `prd-arch-diff` splits work into **deterministic extraction (`0` LLM tokens) → AI `arch-diff.json` authoring → deterministic HTML rendering (`0` LLM tokens)**, token usage stays compact even on large multi-layer PRs.
+
+### Benchmark Target
+- **Real Commit**: [`grafana/grafana` PR #138956 (`7d3e4e7`)](https://github.com/grafana/grafana/commit/7d3e4e7de3f0782eafb2be82f3abea6e52509684) — **Go + TSX + CUE**, **30 changed files** across 7 directory levels (`+2,380 / -281` lines, `31` extracted static `edge_hints`, `3` auto-generated `toggles_gen.*` boilerplate files).
+- **Stage 1 Compression (`extract_diff_summary.py`, `0` tokens)**: Raw `git diff` **`150.9 KB` (`3,546` lines)** → structured `diff-summary.json` **`39.3 KB`** (**`-74.0%` input payload reduction**).
+- **Stage 3 Expansion (`render_arch_diff.py`, `0` tokens)**: Model outputs a `~5.7–13.9 KB` JSON spec → deterministically rendered into a **`~88.7–107.4 KB`** interactive animated HTML diagram (**`~7–15×` zero-token expansion**).
+
+### 1. Single-Shot Spec Authoring (`--no-tools`, `--thinking low`, 1 turn)
+
+All 5 models received the identical prompt (`spec-schema.md` `4.9 KB` + `diff-summary.json` `39.3 KB`) in a clean working directory; outputs were graded deterministically by `render_arch_diff.py --strict-coverage` and our 5-invariant SVG overlap audit:
+
+| Model | Uncached Input | Cache Read | Output (incl. thinking) | Total Tokens | API Latency | `--strict-coverage` (1st pass) | Graph (`Nodes / Edges / Unmapped Hints`) | Visual Overlaps | Rendered HTML |
+| :--- | ---: | ---: | ---: | ---: | ---: | :---: | :---: | :---: | ---: |
+| **OpenAI Codex `gpt-6-luna`** | 19,289 | 0 | **1,632** | **20,921** | 31.3s | **30/30 ✓** | `7 / 11 / 2` | **0 ✓** | 98.4 KB |
+| **OpenAI Codex `gpt-5.6-luna`** | 19,291 | 0 | 3,422 | 22,713 | 63.3s | 29/30 ✗ (1 missed)\* | `9 / 14 / 6` | **0 ✓** | 104.4 KB |
+| **MiniMax `MiniMax-M4`** | 21,637 | 184 | 5,338 | 27,159 | 44.5s | **30/30 ✓** | `8 / 12 / 0` | 1 label | 102.1 KB |
+| **DeepSeek `deepseek-v4-flash`** | 17,913 | 5,632 | 4,857 | 28,402 | **15.0s** | **30/30 ✓** | `9 / 14 / 6` | **0 ✓** | 104.4 KB |
+| **DeepSeek `deepseek-chat`** | 23,543 | 0 | 7,624 | 31,167 | 24.0s | **30/30 ✓** | `9 / 16 / 1` | **0 ✓** | 105.4 KB |
+
+*\*`gpt-5.6-luna` omitted 1 of 30 files (`pkg/services/ngalert/prom/groupwriter/sequences.go`) on its single-shot pass — immediately caught by `--strict-coverage` (exit code `2`) before handoff.*
+
+### 2. Full Agent Skill Loop (Multi-Turn Tool Use: Read Schema + Read Diff + Write Spec + Run `--strict-coverage`)
+
+End-to-end autonomous agent execution (reading files via tools, authoring `arch-diff.json`, and executing `render_arch_diff.py --strict-coverage`):
+
+| Model Tier | Turns | Uncached Input | Cache Read | Output (incl. thinking) | Total Tokens | Wall Time | `--strict-coverage` | Graph (`Nodes / Edges / Unmapped Hints`) | Visual Overlaps |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: | :---: | :---: | :---: |
+| **Gemini (`Flash-Lite` tier)** | 7 | **28,874** | 75,477 | **3,007** | **107,358** | **12.0s** | **30/30 ✓** | `5 / 4 / 3` | **0 ✓** |
+| **Gemini (`Flash` tier)** | 6 | 45,699 | 140,610 | 8,793 | 195,102 | 44.0s | **30/30 ✓** | `8 / 16 / 0` | 1 label |
+| **Gemini (`Pro` tier)** | 6 | 57,634 | 164,525 | 20,747 | 242,906 | 86.0s | **30/30 ✓** | `9 / 16 / 0` | 1 label |
+
+> **Practical takeaways from real measurements**:
+> - **Fast/mid-tier models are the sweet spot**: `gpt-6-luna` (`20.9K` total tokens, `1.6K` output), `deepseek-v4-flash` (`15.0s`), and `Gemini Flash-Lite` (`12.0s`, `3.0K` output) all hit `30/30` strict coverage and `0` visual overlaps on a 30-file, 7-level Go PR.
+> - **Prompt caching dominates multi-turn skill loops**: In 6–7 turn agent sessions, **72%–75%** of total input tokens are served from prompt cache (`75K–165K` cached vs `29K–58K` fresh uncached input).
+> - **Reasoning depth trades tokens for edge density**: Heavier tiers (`deepseek-chat`, `Gemini Flash/Pro`, `MiniMax-M4`) spend more thinking/output tokens (`5K–21K`) to resolve nearly every static `edge_hints` pair (`0–1` unmapped out of `31`), while `--strict-coverage` acts as a deterministic safety net for any model.
+
+---
+
 ## Directory Layout
 
 ```text
